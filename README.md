@@ -58,7 +58,11 @@ Labeldroid exists because other people took these printers apart first. Thank yo
 - [phomemo_d30](https://github.com/polskafan/phomemo_d30) by polskafan: the D30 print protocol
 - [phomemo-tools](https://github.com/vivier/phomemo-tools) by Laurent Vivier: the groundwork that phomemo_d30 builds on
 
-**Also inside:** [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, and many wonderful open fonts. Their licenses are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
+**Also inside:** [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, and many wonderful open fonts.
+
+## License
+
+Labeldroid is released under the [MIT License](LICENSE). The bundled fonts and third-party components keep their own licenses, see [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
 
 ## Disclaimer
 
