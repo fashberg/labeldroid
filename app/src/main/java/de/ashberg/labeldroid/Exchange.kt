@@ -28,8 +28,8 @@ object Exchange {
 
     class Label(val name: String, val template: Boolean, val doc: Doc, val recent: Boolean = false)
 
-    /** [failed] zählt Etiketten einer Bibliothek, die sich nicht lesen ließen. */
-    class Content(val labels: List<Label>, val failed: Int, val library: Boolean)
+    /** [failed] zählt Etiketten einer Bibliothek, die sich nicht lesen ließen. [lossy]: Einzelheiten fremder Dateien fehlen. */
+    class Content(val labels: List<Label>, val failed: Int, val library: Boolean, val lossy: Boolean = false)
 
     /** Die Datei stammt aus einer neueren App. */
     class Newer : IOException()
@@ -151,13 +151,13 @@ object Exchange {
     }
 
     /** Lehnt Werte ab, die der Editor nie erzeugt und an denen das Zeichnen scheitern würde. */
-    private fun check(d: Doc): Doc {
+    fun check(d: Doc): Doc {
         fun need(ok: Boolean) { if (!ok) throw IOException("ungültiges Etikett") }
         need(d.lengthMm in Layout.LENGTHS && d.tapeMm in Layout.TAPES && d.marginDots in 0..HEAD_DOTS && d.elements.size <= MAX_ELEMENTS)
         for (e in d.elements) {
             // Vergleiche mit NaN sind immer falsch.
             need(listOf(e.x, e.y).all { it in -10_000f..10_000f } && listOf(e.w, e.h, e.maxW, e.maxH, e.maxSize).all { it in 0f..5_000f })
-            need(e.size in 1f..1_000f && e.stroke in 0f..200f && e.rot in 0..3 && e.threshold in 0..255 && e.text.length <= 5_000)
+            need(e.lineGap in 0f..20f && e.size in 1f..1_000f && e.stroke in 0f..200f && e.rot in 0..3 && e.threshold in 0..255 && e.text.length <= 5_000)
             if (e.kind == Kind.IMAGE) need(e.w >= 1 && e.h >= 1 && e.w * e.h <= 4_000_000)
         }
         val ids = d.elements.map { it.id }

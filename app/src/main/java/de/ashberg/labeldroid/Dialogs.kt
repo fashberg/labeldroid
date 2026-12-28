@@ -266,7 +266,7 @@ fun TemplateDialog(vm: EditorViewModel, close: () -> Unit) {
 }
 
 /** Dateiauswahl des Systems für Export und Import. */
-class ExchangeActions(val export: (Exchange.Label) -> Unit, val exportAll: () -> Unit, val import: (onPicked: () -> Unit) -> Unit)
+class ExchangeActions(val export: (Exchange.Label) -> Unit, val niimBlue: (List<Exchange.Label>) -> Unit, val exportAll: () -> Unit, val import: (onPicked: () -> Unit) -> Unit)
 
 @Composable
 fun rememberExchange(vm: EditorViewModel): ExchangeActions {
@@ -274,6 +274,10 @@ fun rememberExchange(vm: EditorViewModel): ExchangeActions {
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         vm.exporting?.let { if (uri != null) vm.export(uri, it) }
         vm.exporting = null
+    }
+    val createJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        vm.exportingJson?.let { if (uri != null) vm.exportNiimBlue(uri, it) }
+        vm.exportingJson = null
     }
     val createAll = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) vm.exportAll(uri)
@@ -284,6 +288,10 @@ fun rememberExchange(vm: EditorViewModel): ExchangeActions {
     }
     return ExchangeActions(
         { l -> vm.exporting = l; vm.exchangeNote = null; create.launch("${Library.cleanName(l.name) ?: "Label"}.${Exchange.EXTENSION}") },
+        { l ->
+            vm.exportingJson = l; vm.exchangeNote = null
+            createJson.launch((l.singleOrNull()?.let { Library.cleanName(it.name) ?: "Label" } ?: "Labeldroid ${java.time.LocalDate.now()}") + ".json")
+        },
         { vm.exchangeNote = null; createAll.launch("Labeldroid ${java.time.LocalDate.now()}.zip") },
         { done -> picked = done; vm.exchangeNote = null; pick.launch(arrayOf("*/*")) },
     )

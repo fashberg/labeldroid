@@ -78,6 +78,9 @@ fun EditorScreen(vm: EditorViewModel) {
                             DropdownMenuItem({ Text(stringResource(R.string.export_open)) }, close {
                                 exchange.export(Exchange.Label(vm.name ?: vm.str(R.string.untitled), false, vm.doc))
                             })
+                            DropdownMenuItem({ Text(stringResource(R.string.export_niimblue)) }, close {
+                                exchange.niimBlue(listOf(Exchange.Label(vm.name ?: vm.str(R.string.untitled), false, vm.doc)))
+                            })
                             DropdownMenuItem({ Text(stringResource(R.string.import_open)) }, close { exchange.import { dialog = Dialog.LIBRARY } })
                             DropdownMenuItem({ Text(stringResource(R.string.select_all)) }, close { vm.selectAll() })
                         }

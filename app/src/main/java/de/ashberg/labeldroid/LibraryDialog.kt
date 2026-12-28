@@ -86,6 +86,8 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
                 DropdownMenuItem({ Text(stringResource(R.string.import_open)) }, { menu = false; exchange.import {} })
                 DropdownMenuItem({ Text(stringResource(R.string.export_all)) }, { menu = false; exchange.exportAll() },
                     enabled = vm.library.run { saved.size + own.size + recent.size } > 0)
+                DropdownMenuItem({ Text(stringResource(R.string.export_all_niimblue)) }, { menu = false; exchange.niimBlue(vm.allForNiimBlue()) },
+                    enabled = vm.library.run { saved.size + own.size } > 0)
             }
         }
     }) {
@@ -118,7 +120,8 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
                 if (empty != null) Text(empty, Modifier.padding(24.dp))
                 @Composable
                 fun entry(e: Library.Entry, title: String, sub: String, name: String, open: () -> Unit) = Tile(vm, e.doc, title, sub, TileMenu(
-                    { exchange.export(Exchange.Label(name, page == 2, e.doc)) }, { toDelete = e })) { open(); dismiss() }
+                    { exchange.export(Exchange.Label(name, page == 2, e.doc)) },
+                    { exchange.niimBlue(listOf(Exchange.Label(name, page == 2, e.doc))) }, { toDelete = e })) { open(); dismiss() }
                 key(category, allSizes) {
                     LazyVerticalGrid(
                         GridCells.Adaptive(160.dp), Modifier.weight(1f), contentPadding = PaddingValues(12.dp),
@@ -162,7 +165,7 @@ private fun LazyGridScope.heading(key: String, text: @Composable () -> String) =
     Text(text(), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
 }
 
-class TileMenu(val export: () -> Unit, val delete: () -> Unit)
+class TileMenu(val export: () -> Unit, val niimBlue: () -> Unit, val delete: () -> Unit)
 
 @Composable
 fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMenu? = null, open: () -> Unit) {
@@ -187,6 +190,7 @@ fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMe
                 Action(Icons.Default.MoreVert, stringResource(R.string.menu_x, title)) { shown = true }
                 DropdownMenu(shown, { shown = false }) {
                     DropdownMenuItem({ Text(stringResource(R.string.export_open)) }, { shown = false; menu.export() })
+                    DropdownMenuItem({ Text(stringResource(R.string.export_niimblue)) }, { shown = false; menu.niimBlue() })
                     DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { shown = false; menu.delete() })
                 }
             }

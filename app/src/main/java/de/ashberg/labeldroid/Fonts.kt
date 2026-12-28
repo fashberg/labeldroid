@@ -21,6 +21,7 @@ class Fonts(private val ctx: Context) {
         FontDef("sans-condensed", "Roboto Condensed", R.string.fonts_plain),
         FontDef("serif", "Serif", R.string.fonts_plain),
         FontDef("monospace", "Monospace", R.string.fonts_plain),
+        FontDef("notosans", "Noto Sans", R.string.fonts_plain),
         FontDef("lato", "Lato", R.string.fonts_plain),
         FontDef("montserrat", "Montserrat", R.string.fonts_plain),
         FontDef("poppins", "Poppins", R.string.fonts_plain),
@@ -92,7 +93,7 @@ class Fonts(private val ctx: Context) {
     /** Variable Schriften: Ohne Angabe zeigen manche nur ihren dünnsten Schnitt. */
     private val variable = setOf(
         "montserrat", "oswald", "raleway", "playfairdisplay", "cinzel", "librebaskerville", "josefinsans", "quicksand",
-        "comfortaa", "archivonarrow", "dancingscript", "merienda", "fredoka", "caveat", SYMBOL_FONT,
+        "comfortaa", "archivonarrow", "dancingscript", "merienda", "fredoka", "caveat", "notosans", SYMBOL_FONT,
     )
 
     var all by mutableStateOf(load())

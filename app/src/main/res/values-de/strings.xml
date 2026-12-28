@@ -360,7 +360,7 @@
     <string name="exported">„%1$s“ exportiert</string>
     <string name="export_failed">Export fehlgeschlagen</string>
     <string name="imported">„%1$s“ importiert</string>
-    <string name="import_failed">Das ist keine gültige Labeldroid-Datei</string>
+    <string name="import_failed">Das ist keine gültige Datei von Labeldroid oder NiimBlue</string>
     <string name="import_newer">Die Datei stammt aus einer neueren Version. Bitte Labeldroid aktualisieren.</string>
     <string name="field_add">Datum, Uhrzeit, Zähler</string>
     <string name="field_text">Text mit Platzhalter</string>
@@ -396,4 +396,10 @@
     <string name="shutdown_2">30 Minuten</string>
     <string name="shutdown_3">45 oder 60 Min. (je nach Modell)</string>
     <string name="shutdown_4">60 Min. oder nie (je nach Modell)</string>
+    <string name="export_niimblue">Für NiimBlue exportieren (JSON) …</string>
+    <string name="export_all_niimblue">Alle für NiimBlue exportieren (JSON) …</string>
+    <string name="exported_count">%1$d Etiketten exportiert</string>
+    <string name="niimblue_counter">Zähler sind dort fester Text.</string>
+    <string name="imported_lossy">Nicht alles ließ sich genau übernehmen. Bitte das Ergebnis prüfen.</string>
+    <string name="niimblue_fonts">Texte in Schriften, die NiimBlue nicht hat, wurden zu Bildern.</string>
 </resources>

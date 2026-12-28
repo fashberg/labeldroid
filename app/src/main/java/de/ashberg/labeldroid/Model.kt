@@ -40,6 +40,7 @@ data class Element(
     val bold: Boolean = false,
     val italic: Boolean = false,
     val align: HAlign = HAlign.CENTER,
+    /** Weiß statt schwarz; bei Bildern: Weiße Stellen decken, statt durchsichtig zu sein. */
     val white: Boolean = false,
     val filled: Boolean = false,
     val stroke: Float = 3f,
@@ -56,6 +57,8 @@ data class Element(
     val maxW: Float = 0f,
     val maxH: Float = 0f,
     val maxSize: Float = 0f,
+    /** Zeilenabstand als Vielfaches der Schriftgröße, 0 = wie es die Schrift vorsieht. */
+    val lineGap: Float = 0f,
 ) {
     val isSymbol get() = kind == Kind.TEXT && font == SYMBOL_FONT
     val box get() = Box(x, y, w, h)
@@ -97,6 +100,7 @@ fun Doc.toJson(): String = JSONObject()
             .put("image", e.image).put("dither", e.dither).put("threshold", e.threshold)
             .put("style", e.style).put("placeholder", e.placeholder)
             .put("maxW", e.maxW.toDouble()).put("maxH", e.maxH.toDouble()).put("maxSize", e.maxSize.toDouble())
+            .put("lineGap", e.lineGap.toDouble())
     })).toString()
 
 fun docFromJson(json: String): Doc {
@@ -119,7 +123,7 @@ fun docFromJson(json: String): Doc {
                 image = e.getString("image"), dither = e.getBoolean("dither"), threshold = e.getInt("threshold"),
                 style = e.optString("style"), placeholder = e.optBoolean("placeholder"),
                 maxW = e.optDouble("maxW", 0.0).toFloat(), maxH = e.optDouble("maxH", 0.0).toFloat(),
-                maxSize = e.optDouble("maxSize", 0.0).toFloat(),
+                maxSize = e.optDouble("maxSize", 0.0).toFloat(), lineGap = e.optDouble("lineGap", 0.0).toFloat(),
             )
         },
     )

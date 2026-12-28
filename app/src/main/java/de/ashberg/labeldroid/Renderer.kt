@@ -50,7 +50,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Misst die tatsächliche Tinte statt der Schriftmetrik, damit „bündig“ wirklich bündig ist. */
     private fun layout(e: Element, p: Paint): TextLayout {
-        val spacing = p.fontSpacing
+        val spacing = if (e.lineGap > 0) e.size * e.lineGap else p.fontSpacing
         val lines = Fields.expand(e.text).split("\n").mapIndexed { i, s ->
             Line(s, Rect().also { p.getTextBounds(s, 0, s.length, it) }, i * spacing)
         }.filter { !it.ink.isEmpty }
@@ -58,6 +58,34 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val top = lines.minOf { it.baseline + it.ink.top }
         val bottom = lines.maxOf { it.baseline + it.ink.bottom }
         return TextLayout(lines, lines.maxOf { it.ink.width() }.toFloat(), top, ceil(bottom - top))
+    }
+
+    /**
+     * Lage der Schrift im Kasten eines ungedrehten Textes: Grundlinie der ersten Zeile, Zeilenabstand und für die breiteste
+     * Zeile der Beginn der Tinte sowie die Laufweite.
+     */
+    class Metrics(val baseline: Float, val spacing: Float, val inkLeft: Float, val advance: Float)
+
+    fun metrics(e: Element): Metrics {
+        val p = paint(e)
+        val l = layout(e, p)
+        val widest = l.lines.maxByOrNull { it.ink.width() }
+        return Metrics(-l.top, if (e.lineGap > 0) e.size * e.lineGap else p.fontSpacing, widest?.ink?.left?.toFloat() ?: 0f,
+            widest?.let { p.measureText(it.text) } ?: 0f)
+    }
+
+    fun textPaint(e: Element) = paint(e)
+
+    /** Ein einzelnes Element, wie es gedruckt wird, auf durchsichtigem Grund. */
+    fun picture(raw: Element): Bitmap {
+        val e = raw.copy(x = 0f, y = 0f, text = Fields.expand(raw.text))
+        val b = Bitmap.createBitmap(max(1, ceil(e.w).toInt()), max(1, ceil(e.h).toInt()), Bitmap.Config.ARGB_8888)
+        draw(Canvas(b), e)
+        val px = IntArray(b.width * b.height)
+        b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+        for (i in px.indices) px[i] = if (Color.alpha(px[i]) < 128) Color.TRANSPARENT else if (Color.green(px[i]) < 128) Color.BLACK else Color.WHITE
+        b.setPixels(px, 0, b.width, 0, 0, b.width, b.height)
+        return b
     }
 
     // ---- Codes ------------------------------------------------------------------------------
@@ -314,7 +342,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Skaliert auf Zielgröße und wandelt in Schwarzweiß (Floyd-Steinberg oder Schwellwert). */
     private fun image(e: Element, w: Int, h: Int): Bitmap? {
-        val key = "${e.image}|$w|$h|${e.dither}|${e.threshold}"
+        val key = "${e.image}|$w|$h|${e.dither}|${e.threshold}|${e.white}"
         dithered[key]?.let { return it }
         val src = BitmapFactory.decodeFile(File(imageDir, e.image).path) ?: return null
         // Stufenweise halbieren, damit beim starken Verkleinern keine Details ausfallen.
@@ -332,7 +360,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         for (y in 0 until h) for (x in 0 until w) {
             val i = y * w + x
             val black = lum[i] < e.threshold
-            px[i] = if (black) Color.BLACK else Color.TRANSPARENT
+            px[i] = if (black) Color.BLACK else if (e.white && Color.alpha(px[i]) >= 128) Color.WHITE else Color.TRANSPARENT
             if (e.dither) {
                 val err = lum[i] - if (black) 0f else 255f
                 if (x + 1 < w) lum[i + 1] += err * 7 / 16

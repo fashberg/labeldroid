@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.io.IOException
 import java.time.ZonedDateTime
 import java.util.UUID
 import kotlin.math.abs
@@ -391,6 +392,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Wartet auf die Dateiauswahl; hier, damit es ein Drehen des Geräts übersteht. */
     var exporting: Exchange.Label? = null
 
+    /** Dasselbe für NiimBlue, mit einem oder mehreren Etiketten. */
+    var exportingJson: List<Exchange.Label>? = null
+
     /** Ergebnis von Export und Import für die Bibliothek; true = Fehler. */
     var exchangeNote by mutableStateOf<Pair<String, Boolean>?>(null)
     /** Reiter, den die Bibliothek nach einem Import zeigen soll. */
@@ -406,6 +410,49 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             val text = if (r.isSuccess) str(R.string.exported, label.name) else str(R.string.export_failed)
             exchangeNote = text to r.isFailure
             message = text
+        }
+    }
+
+    fun exportNiimBlue(uri: Uri, labels: List<Exchange.Label>) {
+        viewModelScope.launch {
+            val r = runCatching {
+                withContext(Dispatchers.IO) {
+                    val json = NiimBlue(renderer, fonts).write(labels)
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray()) }
+                }
+            }
+            val counter = labels.any { l -> l.doc.elements.any { e -> Fields.find(e.text).any { it.type == Fields.Type.COUNTER } } }
+            val text = if (r.isFailure) str(R.string.export_failed)
+                else (if (labels.size == 1) str(R.string.exported, labels[0].name) else str(R.string.exported_count, labels.size)) +
+                    (if (labels.any { l -> l.doc.elements.any(NiimBlue(renderer, fonts)::asPicture) }) " " + str(R.string.niimblue_fonts) else "") +
+                    if (counter) " " + str(R.string.niimblue_counter) else ""
+            exchangeNote = text to r.isFailure
+            message = text
+        }
+    }
+
+    /** Gespeicherte Etiketten und eigene Vorlagen als eine NiimBlue-Datei. */
+    fun allForNiimBlue() = library.saved.map { Exchange.Label(it.name, false, it.doc) } + library.own.map { Exchange.Label(it.name, true, it.doc) }
+
+    /** Liest unsere ZIP-Dateien und JSON aus NiimBlue; entschieden wird nach dem Inhalt, nicht nach dem Namen. */
+    private fun readFile(uri: Uri): Exchange.Content {
+        val app = getApplication<Application>()
+        app.contentResolver.openInputStream(uri)!!.buffered().use { s ->
+            s.mark(2)
+            val zip = s.read() == 'P'.code && s.read() == 'K'.code
+            s.reset()
+            if (zip) return Exchange.read(s, renderer.imageDir, fonts, app.cacheDir)
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = s.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > 40_000_000) throw IOException("zu groß")
+            }
+            val name = app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            return NiimBlue(renderer, fonts).read(out.toString("UTF-8"), name?.substringBeforeLast('.') ?: "NiimBlue")
         }
     }
 
@@ -430,19 +477,19 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             exchangeNote = runCatching {
                 withContext(Dispatchers.IO) {
                     library.refresh()
-                    val app = getApplication<Application>()
-                    val c = app.contentResolver.openInputStream(uri)!!.use { Exchange.read(it, renderer.imageDir, fonts, app.cacheDir) }
+                    val c = readFile(uri)
+                    val hint = if (c.lossy) " " + str(R.string.imported_lossy) else ""
                     // Was sich nicht zeichnen lässt, kommt nicht in die Bibliothek.
                     val good = c.labels.filter { l -> runCatching { renderer.render(l.doc) }.isSuccess }
                     if (!c.library) {
                         val l = good.single()
                         val name = library.add(l)
                         showTab = if (l.template) 2 else 1
-                        return@withContext str(if (name == null) R.string.import_known else R.string.imported, name ?: l.name) to false
+                        return@withContext str(if (name == null) R.string.import_known else R.string.imported, name ?: l.name) + hint to false
                     }
                     val added = good.count { library.add(it) != null }
                     val failed = c.failed + c.labels.size - good.size
-                    str(R.string.imported_all, added, good.size - added) + (if (failed > 0) " " + str(R.string.imported_bad, failed) else "") to (failed > 0)
+                    str(R.string.imported_all, added, good.size - added) + (if (failed > 0) " " + str(R.string.imported_bad, failed) else "") + hint to (failed > 0)
                 }
             }.getOrElse { str(if (it is Exchange.Newer) R.string.import_newer else R.string.import_failed) to true }
         }
