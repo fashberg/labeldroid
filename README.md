@@ -11,7 +11,7 @@
 ## Why you'll love it
 
 - **More than 100 built-in templates** for office, network cables, birthdays, Christmas and the jam jars in your kitchen. Each one is laid out separately for every label size, so ornaments stay crisp instead of being stretched.
-- **A real editor.** Drag things around and they snap to edges, centers and each other. Align, distribute, rotate, layer, undo. Or nudge by a single print dot (0.125 mm) with the arrow pad.
+- **A real editor.** Drag things around and they snap to edges, centers and each other. Align, distribute, rotate, layer, undo. Pinch to zoom in for the fine work, or nudge by a single print dot (0.125 mm) with the arrow pad.
 - **Text boxes and free rotation.** Pull the handle below a text to make it taller: it wraps and grows to fill the box, aligned to the top, middle or bottom. Every element can be turned to any angle.
 - **What you see is what you print.** The preview shows the exact dots that go to the printer.
 - **60+ fonts**, plus decorative frames, lines, symbols, photos, QR codes and barcodes (Code 128, EAN-13). You can add your own TTF and OTF fonts.

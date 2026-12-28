@@ -160,6 +160,18 @@ class TemplatesTest {
         for (l in listOf(30, 25)) { check(free, l); check(fitted, l) }
     }
 
+    /** Wie oft auch die Größe wechselt und der Inhalt länger wird: Der QR-Code bleibt ganz auf der Druckfläche. */
+    @Test fun codeStaysPrintable() {
+        val list = listOf(22, 30, 40, 50)
+        for (from in list) for (t in build("de", from).filter { t -> t.doc.elements.any { it.kind == Kind.QR } }) for (mid in list) for (to in list) {
+            var d = renderer.adapt(t.doc, mid, 15)
+            d = d.copy(elements = d.elements.map { if (it.kind == Kind.QR && it.refs.isEmpty()) renderer.retext(it, "https://www.ashberg.de/labeldroid", d) else it })
+            d = renderer.adapt(d, to, 15)
+            for (q in d.elements.filter { it.kind == Kind.QR })
+                assertTrue("${t.name} $from $mid $to ${q.box}", q.y >= -0.5f && q.box.b <= d.h + 0.5f && q.x >= -0.5f && q.box.r <= d.w + 0.5f)
+        }
+    }
+
     @Test fun adaptScalesFreeText() {
         fun doc(l: Int, x: (Doc, Element) -> Float) = Doc(l).let { d ->
             val e = renderer.fitSize(Element(1, Kind.TEXT, text = "D30", size = 64f))

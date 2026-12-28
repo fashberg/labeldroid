@@ -102,6 +102,9 @@ Die App merkt sich alle gewählten Drucker (`printers` in den Einstellungen). Ve
 
 `Element.tilt` (-45 bis 45°) kommt zu den Vierteldrehungen `rot` hinzu und dreht um die Mitte. `frame` ist die ungekippte Lage, `box` der Umriss, an dem ausgerichtet und eingerastet wird. Beim Anpassen an kürzere Etiketten behalten hohe QR-Codes und Bilder ihre Höhe (`Renderer.adapt`, `rigid`).
 
+## Zoom im Editor (ab 1.13)
+Zwei Finger vergrößern bis zum Zehnfachen (`LabelCanvas`). Kommt der zweite Finger innerhalb von 400 ms nach dem ersten, wird eine schon begonnene Verschiebung verworfen (`cancelDrag`). Die Einrastschwelle zählt in Bildschirmpunkten und wird beim Vergrößern entsprechend feiner.
+
 ## Google Play (ab 1.12)
 Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/play` (Gradle Play Publisher). `./lint.sh` prüft wie Google vor jeder Veröffentlichung: Release-Lint, targetSdk, 16-KB-Speicherseiten und Barrierefreiheit mit der Bibliothek des Pre-Launch-Berichts (`AccessibilityTest`, braucht ein Gerät mit englischer Sprache). `./publish-play.sh` ruft es auf und lädt dann hoch: `--app` das Bundle in den internen Test, `--listing` Texte und Bilder.
 

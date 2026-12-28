@@ -416,4 +416,5 @@
     <string name="text_top">Szöveg felül</string>
     <string name="text_middle">Szöveg középen</string>
     <string name="text_bottom">Szöveg alul</string>
+    <string name="zoom_reset">Teljes címke megjelenítése</string>
 </resources>

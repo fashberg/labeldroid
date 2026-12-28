@@ -416,4 +416,5 @@
     <string name="text_top">Текст горе</string>
     <string name="text_middle">Текст в средата</string>
     <string name="text_bottom">Текст долу</string>
+    <string name="zoom_reset">Показване на целия етикет</string>
 </resources>

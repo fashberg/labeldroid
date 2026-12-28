@@ -352,6 +352,33 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         doc = s.copy(elements = s.elements.map { if (it.id == e.id) n else it })
     }
 
+    /**
+     * Zieht die rechte Kante eines Textes. Freier Text behält dabei seine Schriftgröße und wird so hoch, wie es der Umbruch
+     * braucht; ein Textkasten behält seine Höhe.
+     */
+    fun dragWidth(dx: Float, dy: Float, threshold: Float) {
+        val s = dragStart ?: return
+        val old = s.elements.find { it.id == selection.singleOrNull() } ?: return
+        val e = renderer.toBox(old, s)
+        val odd = e.rot % 2 != 0
+        val upright = e.rot == 0 && e.tilt == 0f
+        var w = max(16f, (if (odd) e.h else e.w) + Layout.turn(dx, dy, -e.rot * 90 - e.tilt).first)
+        val snap = if (snapping && upright) Layout.snapResize(
+            Box(e.x, e.y, w, e.h), s.elements.filter { it.id != e.id }.map { it.box },
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+        ) else Snap(0f, 0f, emptyList())
+        w = max(16f, w + snap.dx)
+        var n = if (odd) e.copy(h = w) else e.copy(w = w)
+        if (!old.boxed) {
+            val h = max(10f, min(renderer.wrappedHeight(n, old.size), if (upright) s.h.toFloat() else 400f))
+            n = if (odd) n.copy(w = h) else n.copy(h = h)
+        }
+        n = Layout.pin(e, n, 0f, 0f)
+        if (upright) n = Layout.inside(n, s)
+        dragGuides = snap.guides.filter { it.vertical }
+        doc = s.copy(elements = s.elements.map { if (it.id == e.id) renderer.fitSize(n) else it })
+    }
+
     /** Dreht das gewählte Element um seine Mitte; [delta] zählt ab Beginn der Geste. Nahe 45°-Schritten rastet es ein. */
     fun dragRotate(delta: Float) {
         val s = dragStart ?: return
@@ -360,6 +387,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val step = (wanted / 45).roundToInt() * 45f
         val deg = if (snapping && abs(wanted - step) < 4) step else wanted.roundToInt().toFloat()
         doc = s.copy(elements = s.elements.map { if (it.id == e.id) Layout.rotated(it, deg) else it })
+    }
+
+    /** Verwirft die laufende Geste. */
+    fun cancelDrag() {
+        doc = dragStart ?: return
+        dragStart = null
+        dragGuides = emptyList()
     }
 
     fun endDrag() {

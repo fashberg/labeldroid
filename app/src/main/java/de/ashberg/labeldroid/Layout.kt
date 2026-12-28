@@ -148,11 +148,16 @@ object Layout {
         // Ausdrücklich links- oder rechtsbündige Texte behalten ihre Kante, auch wenn sie zufällig mittig liegen.
         if (n.kind == Kind.TEXT && n.align != HAlign.CENTER) return placeText(n, old.box)
         val fallback = if (n.kind == Kind.TEXT && n.rot == 0 || n.kind == Kind.QR) 0.5f else 0f
-        return n.copy(
+        val moved = n.copy(
             x = reanchor(old.x, old.w, n.w, d.w.toFloat(), d.w.toFloat(), d.marginX.toFloat(), fallback),
             y = reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), d.marginDots.toFloat(), if (n.kind == Kind.QR) 0.5f else 0f),
         )
+        return if (n.kind == Kind.QR) inside(moved, d) else moved
     }
+
+    /** Schiebt ein Element in die Druckhöhe, sofern es hineinpasst; ein angeschnittener QR-Code ist nicht lesbar. */
+    fun inside(e: Element, d: Doc): Element =
+        if (e.tilt != 0f || e.h > d.h) e else e.copy(y = e.y.coerceIn(0f, d.h - e.h))
 
     fun align(b: Box, to: AlignTo, ref: Box): Box = when (to) {
         AlignTo.LEFT -> b.copy(x = ref.x)

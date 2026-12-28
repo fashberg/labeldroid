@@ -416,4 +416,5 @@
     <string name="text_top">Tekst gore</string>
     <string name="text_middle">Tekst u sredini</string>
     <string name="text_bottom">Tekst dolje</string>
+    <string name="zoom_reset">Prikaži cijelu naljepnicu</string>
 </resources>

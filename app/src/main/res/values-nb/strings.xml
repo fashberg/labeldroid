@@ -416,4 +416,5 @@
     <string name="text_top">Tekst øverst</string>
     <string name="text_middle">Tekst i midten</string>
     <string name="text_bottom">Tekst nederst</string>
+    <string name="zoom_reset">Vis hele etiketten</string>
 </resources>

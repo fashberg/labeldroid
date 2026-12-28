@@ -88,6 +88,9 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         return n.copy(boxed = true, valign = VAlign.CENTER, maxW = 0f, maxH = 0f, maxSize = MAX_TEXT)
     }
 
+    /** Höhe, die der Text in Schriftgröße [size] braucht, wenn er in der Breite des Kastens umbricht. */
+    fun wrappedHeight(box: Element, size: Float): Float = box.copy(size = size).let { layout(it, paint(it)).h }
+
     /** Gegenstück zu [toBox]: freier Text mit festen Zeilenumbrüchen, der genauso aussieht. */
     fun unbox(e: Element): Element {
         if (!e.boxed) return e
@@ -347,9 +350,12 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             val s = if (keep && e in rigid) tall else k
             val f = when (e.kind) {
                 Kind.TEXT -> fitSize(e.copy(size = (e.size * s).coerceIn(6f, 400f)))
+                // Der gemerkte Platz kann größer sein als der Code gerade ist, aber nicht höher als das Etikett.
+                Kind.QR -> fitSize(e.copy(w = e.w * s, h = e.h * s, maxW = min(e.maxW * s, max(e.w * s, nh - 2 * gap))))
                 else -> fitSize(e.copy(w = e.w * s, h = e.h * s, maxW = e.maxW * s))
             }
             f.copy(x = if (keep) f.x + toX(e.box.x) - f.box.x else place(e.x, e.w, b.x, b.w, bx, bw, f.w), y = place(e.y, e.h, b.y, b.h, by, bh, f.h))
+                .let { if (e.kind == Kind.QR) Layout.inside(it, n) else it }
         })
     }
 

@@ -416,4 +416,5 @@
     <string name="text_top">Text oben</string>
     <string name="text_middle">Text mittig</string>
     <string name="text_bottom">Text unten</string>
+    <string name="zoom_reset">Ganzes Etikett zeigen</string>
 </resources>

@@ -417,4 +417,5 @@
     <string name="text_top">Text at the top</string>
     <string name="text_middle">Text in the middle</string>
     <string name="text_bottom">Text at the bottom</string>
+    <string name="zoom_reset">Show the whole label</string>
 </resources>

@@ -176,8 +176,11 @@ fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMe
             Alignment.Center,
         ) {
             bmp?.let {
-                Image(it.asImageBitmap(), null, Modifier.aspectRatio(doc.w / doc.h.toFloat()).clip(RoundedCornerShape(3.dp)).background(Color.White)
-                    .border(0.5.dp, Color.Gray, RoundedCornerShape(3.dp)), contentScale = ContentScale.Fit)
+                // Das ganze Etikett: Breitere haben oben und unten einen Streifen, den der Druckkopf nicht erreicht.
+                Box(Modifier.aspectRatio(doc.w / doc.tapeDots.toFloat()).clip(RoundedCornerShape(3.dp)).background(Color.White)
+                    .border(0.5.dp, Color.Gray, RoundedCornerShape(3.dp)), Alignment.Center) {
+                    Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(doc.w / doc.h.toFloat()), contentScale = ContentScale.Fit)
+                }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

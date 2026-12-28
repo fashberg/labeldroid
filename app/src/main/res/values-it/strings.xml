@@ -416,4 +416,5 @@
     <string name="text_top">Testo in alto</string>
     <string name="text_middle">Testo al centro</string>
     <string name="text_bottom">Testo in basso</string>
+    <string name="zoom_reset">Mostra tutta l’etichetta</string>
 </resources>
