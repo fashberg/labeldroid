@@ -79,7 +79,9 @@ class Printer(private val ctx: Context) {
         /** Ob der Drucker Statusmeldungen schickt; der D30 tut das nur, wenn er gekoppelt ist. */
         val status: Boolean = false,
         /** Eingelegte Rolle, nur bei NIIMBOT. */
-        val roll: Niimbot.Roll? = null, val niimbot: Niimbot.Details? = null)
+        val roll: Niimbot.Roll? = null, val niimbot: Niimbot.Details? = null,
+        /** Erst nach [settings] bekannt. */
+        val settings: Niimbot.Settings? = null)
 
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
@@ -250,6 +252,16 @@ class Printer(private val ctx: Context) {
             val roll = n.roll()
             if (live === s) info.update { it.copy(roll = roll) }
         } catch (_: IOException) { /* Der nächste Druck verbindet neu. */ }
+    }
+
+    /** Liest die Einstellungen des Druckers, auf Wunsch nach einer Änderung. Angezeigt wird, was der Drucker danach meldet. */
+    suspend fun settings(change: (suspend (Niimbot) -> Unit)? = null) = mutex.withLock {
+        val s = live ?: return@withLock
+        val n = s.niimbot ?: return@withLock
+        val failed = try { change?.invoke(n); null } catch (e: Niimbot.Failure) { e }
+        val now = n.settings()
+        if (live === s) info.update { it.copy(settings = now) }
+        if (failed != null) throw translate(failed)
     }
 
     /** Überträgt Firmware auf den verbundenen Drucker; danach startet er neu und die Verbindung ist weg. */

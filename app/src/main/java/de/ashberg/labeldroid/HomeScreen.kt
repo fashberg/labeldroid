@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
 
-private enum class Page { NONE, LIBRARY, SETTINGS, ABOUT }
+private enum class Page { NONE, LIBRARY, SETTINGS, PRINTER, ABOUT }
 
 /** Hauptmenü: neues Etikett, Bibliothek, letzte Etiketten, Einstellungen. */
 @Composable
@@ -43,7 +43,7 @@ fun HomeScreen(vm: EditorViewModel) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (page != Page.SETTINGS) PrinterCard(vm)
+                if (page != Page.SETTINGS && page != Page.PRINTER) PrinterCard(vm) { page = Page.PRINTER }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(Icons.Default.Add, R.string.new_label, true, Modifier.weight(1f)) { vm.newDoc() }
                     BigButton(Icons.Default.CollectionsBookmark, R.string.library, false, Modifier.weight(1f)) { page = Page.LIBRARY }
@@ -73,6 +73,7 @@ fun HomeScreen(vm: EditorViewModel) {
     when (page) {
         Page.LIBRARY -> LibraryDialog(vm) { page = Page.NONE }
         Page.SETTINGS -> SettingsDialog(vm) { page = Page.NONE }
+        Page.PRINTER -> PrinterSettings(vm) { page = Page.NONE }
         Page.ABOUT -> AboutDialog { page = Page.NONE }
         Page.NONE -> Unit
     }
@@ -105,13 +106,13 @@ private fun MenuRow(icon: ImageVector, label: Int, onClick: () -> Unit) = Row(
     Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
 }
 
+/** Alles, was zum Drucker gehört: Auswahl, Rolle, Feinabstimmung, Einstellungen im Gerät und Firmware. */
 @Composable
-private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
-    val ctx = LocalContext.current
+private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
     val withBluetooth = rememberBluetooth(vm)
     var sizeDialog by remember { mutableStateOf(false) }
     val dismiss = { if (!vm.printing) { vm.stopScan(); vm.printError = null; close() } }
-    FullScreen(stringResource(R.string.settings), dismiss) {
+    FullScreen(stringResource(R.string.printer_settings), dismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(8.dp)) {
             Heading(R.string.printer)
             PrinterPicker(vm, withBluetooth)
@@ -139,6 +140,8 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             HorizontalDivider()
 
             if (vm.device?.niimbot == true) {
+                DeviceSettings(vm)
+                HorizontalDivider()
                 var firmware by rememberSaveable { mutableStateOf(false) }
                 Heading(R.string.firmware)
                 Text(stringResource(R.string.fw_short), style = MaterialTheme.typography.bodySmall)
@@ -146,6 +149,59 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
                 if (firmware) FirmwareDialog(vm) { firmware = false }
                 HorizontalDivider()
             }
+
+        }
+    }
+    if (sizeDialog) SizeDialog(
+        stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
+    ) { p, _ -> vm.chooseRoll(p) }
+}
+
+/** Töne und Abschaltzeit, die der Drucker selbst speichert. */
+@Composable
+private fun DeviceSettings(vm: EditorViewModel) {
+    val state by vm.printer.state.collectAsState()
+    val info by vm.printer.info.collectAsState()
+    val connected = state == Printer.State.CONNECTED
+    LaunchedEffect(connected) { if (connected) vm.printerSettings() }
+    Heading(R.string.device_settings)
+    val s = info.settings
+    if (!connected) return Text(stringResource(R.string.device_connect), style = MaterialTheme.typography.bodySmall)
+    if (s == null) return Text(stringResource(R.string.device_reading), style = MaterialTheme.typography.bodySmall)
+    if (s == Niimbot.Settings()) return Text(stringResource(R.string.device_none), style = MaterialTheme.typography.bodySmall)
+    val ready = !vm.printing && !vm.settingsBusy
+    @Composable
+    fun toggle(label: Int, on: Boolean?, set: suspend (Niimbot, Boolean) -> Unit) {
+        if (on != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(label), Modifier.weight(1f))
+            Switch(on, { v -> vm.printerSettings { set(it, v) } }, enabled = ready)
+        }
+    }
+    toggle(R.string.sound_power, s.powerSound) { n, v -> n.setPowerSound(v) }
+    toggle(R.string.sound_connect, s.connectSound) { n, v -> n.setConnectSound(v) }
+    if (s.shutdown != null) Row(verticalAlignment = Alignment.CenterVertically) {
+        val steps = listOf(R.string.shutdown_1, R.string.shutdown_2, R.string.shutdown_3, R.string.shutdown_4)
+        var menu by remember { mutableStateOf(false) }
+        Text(stringResource(R.string.shutdown), Modifier.weight(1f))
+        Box {
+            TextButton({ menu = true }, enabled = ready) { Text(stringResource(steps[s.shutdown - 1])); Icon(Icons.Default.ArrowDropDown, null) }
+            DropdownMenu(menu, { menu = false }) {
+                steps.forEachIndexed { i, label ->
+                    DropdownMenuItem({ Text(stringResource(label)) }, { menu = false; vm.printerSettings { it.setShutdown(i + 1) } })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
+    val ctx = LocalContext.current
+    var printer by rememberSaveable { mutableStateOf(false) }
+    FullScreen(stringResource(R.string.settings), close) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            MenuRow(Icons.Default.Print, R.string.printer_settings) { printer = true }
+            HorizontalDivider()
 
             Heading(R.string.editor)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,9 +220,7 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             }) { Text(stringResource(R.string.change)) }
         }
     }
-    if (sizeDialog) SizeDialog(
-        stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
-    ) { p, _ -> vm.chooseRoll(p) }
+    if (printer) PrinterSettings(vm) { printer = false }
 }
 
 @Composable

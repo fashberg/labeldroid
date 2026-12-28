@@ -15,6 +15,7 @@
 - **What you see is what you print.** The preview shows the exact dots that go to the printer.
 - **60+ fonts**, plus decorative frames, lines, symbols, photos, QR codes and barcodes (Code 128, EAN-13). You can add your own TTF and OTF fonts.
 - **Placeholders** for date, time and counters. Print ten copies and get `001` to `010`. It also counts `a`, `b`, `c`.
+- **Printer settings** for NIIMBOT: sounds and automatic power-off.
 - **Calibration with one test label.** Print it, answer a few questions, and Labeldroid corrects offset and even slanted lines.
 - **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.
 - English and German, light and dark.

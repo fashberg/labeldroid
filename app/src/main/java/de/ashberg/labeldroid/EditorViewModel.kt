@@ -801,6 +801,28 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---- Einstellungen im Drucker -------------------------------------------------------------
+
+    var settingsBusy by mutableStateOf(false)
+        private set
+
+    fun printerSettings(change: (suspend (Niimbot) -> Unit)? = null) {
+        if (printing || settingsBusy) return
+        settingsBusy = true
+        if (change != null) printError = null
+        viewModelScope.launch {
+            try {
+                printer.settings(change)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                printError = e.message ?: str(R.string.print_failed)
+            } finally {
+                settingsBusy = false
+            }
+        }
+    }
+
     // ---- Firmware -----------------------------------------------------------------------------
 
     /** Geprüfte Datei oder der Grund der Ablehnung. */

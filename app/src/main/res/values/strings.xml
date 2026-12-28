@@ -268,7 +268,7 @@
     <string name="frames_shapes">Shapes</string>
     <string name="frame_x">Frame: %1$s</string>
     <string name="align_help">How to align</string>
-    <string name="align_steps">1. Insert the roll, printing side facing left.\n2. Pull out 5 mm and close the cover.\n3. Turn the printer on: hold the button for 3 seconds.\n4. Press the button once. A blank label comes out, done.\n\nRepeat after every roll change. If prints are always off by the same amount: Settings → Fine-tuning.\n\nContinuous tape: just pull it to the opening and skip step 4.</string>
+    <string name="align_steps">1. Insert the roll, printing side facing left.\n2. Pull out 5 mm and close the cover.\n3. Turn the printer on: hold the button for 3 seconds.\n4. Press the button once. A blank label comes out, done.\n\nRepeat after every roll change. If prints are always off by the same amount: Printer settings → Fine-tuning.\n\nContinuous tape: just pull it to the opening and skip step 4.</string>
     <string name="skew">Slant</string>
     <string name="skew_hint">Slant: if vertical lines lean right at the top, set it to left.</string>
     <string name="left">left</string>
@@ -331,7 +331,7 @@
     <string name="fw_wrong_model">Wrong model: the file is for %1$s, your printer is a %2$s.</string>
     <string name="fw_wrong_major">Blocked: version %1$s has a different major version than your %2$s and would make the printer unusable.</string>
     <string name="fw_no_version">The printer does not report its version. Flashing is too risky without it.</string>
-    <string name="no_chip_fix">With firmware %1$s the D110 needs the chip, with %2$s it also printed without. See Settings → Firmware.</string>
+    <string name="no_chip_fix">With firmware %1$s the D110 needs the chip, with %2$s it also printed without. See Printer settings → Firmware.</string>
     <string name="fw_chip">Exception for labels without a chip: the D110 needs the chip with %1$s, but not with %2$s. Tested on one device.</string>
     <string name="field_date">Date</string>
     <string name="field_time">Time</string>
@@ -385,4 +385,16 @@
     <string name="move_right">Move right</string>
     <string name="backup_switch">Back up to the Google account</string>
     <string name="backup_off">Off. At its next backup, Android replaces the older copy in your account with an empty one.</string>
+    <string name="printer_settings">Printer settings</string>
+    <string name="device_settings">Sound and power</string>
+    <string name="device_connect">Connect the printer to change its settings.</string>
+    <string name="device_reading">Reading …</string>
+    <string name="device_none">The printer does not report these settings.</string>
+    <string name="sound_power">Sound when turning on and off</string>
+    <string name="sound_connect">Sound when connecting</string>
+    <string name="shutdown">Turn off automatically after</string>
+    <string name="shutdown_1">15 minutes</string>
+    <string name="shutdown_2">30 minutes</string>
+    <string name="shutdown_3">45 or 60 min (by model)</string>
+    <string name="shutdown_4">60 min or never (by model)</string>
 </resources>

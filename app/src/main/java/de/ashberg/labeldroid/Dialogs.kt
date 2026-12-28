@@ -98,7 +98,7 @@ fun printerStatus(vm: EditorViewModel): String {
 /** Drucker-Karte für die Startseite: Name, Zustand, Verbinden und Trennen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PrinterCard(vm: EditorViewModel) {
+fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
     val withBluetooth = rememberBluetooth(vm)
     val ctx = LocalContext.current
     val state by vm.printer.state.collectAsState()
@@ -135,8 +135,8 @@ fun PrinterCard(vm: EditorViewModel) {
             var calibrate by rememberSaveable { mutableStateOf(false) }
             var askSize by remember { mutableStateOf(false) }
             var changeSize by rememberSaveable { mutableStateOf(false) }
-            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                val pad = PaddingValues(horizontal = 8.dp)
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                val pad = PaddingValues(horizontal = 6.dp)
                 if (d != null) TextButton({ changeSize = true }, enabled = !vm.printing, contentPadding = pad) {
                     Text(vm.rollPaper?.let { paperName(it) } ?: stringResource(R.string.choose_size))
                     Icon(Icons.Default.Edit, stringResource(R.string.loaded_labels), Modifier.padding(start = 6.dp).size(16.dp))
@@ -147,6 +147,11 @@ fun PrinterCard(vm: EditorViewModel) {
                     { if (vm.roll == null) askSize = true else calibrate = true },
                     enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH, contentPadding = pad,
                 ) { Text(stringResource(R.string.calibrate_short)) }
+                Hint(stringResource(R.string.printer_settings)) {
+                    IconButton(openSettings, Modifier.size(40.dp), enabled = !vm.printing) {
+                        Icon(Icons.Default.Settings, stringResource(R.string.printer_settings), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
             if (changeSize) SizeDialog(stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { changeSize = false }) { p, _ ->
                 vm.chooseRoll(p)

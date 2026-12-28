@@ -50,6 +50,7 @@ Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimblue
 - Nur Etiketten mit Lücken, kein Endlosband.
 - Die Feinabstimmung wird je Drucker gespeichert.
 - Rolle erkennen (ab 1.6.1): `Niimbot.roll()` liest den RFID-Chip (Barcode, Zähler) und fragt die Papiermaße ab. Die Maße kennt nicht jedes Modell; sonst merkt sich die App die bestätigte Größe zum Barcode (`label@…`).
+- Einstellungen im Drucker (ab 1.10): `Niimbot.settings()` liest Töne (`58`) und Abschaltzeit (`40 07`, setzen mit `27`). Nach jeder Änderung wird neu gelesen. Für den D30 ist nichts dergleichen dokumentiert.
 - Fehler 20 (`WriteRfidFail`): Je nach Modell und Firmware druckt der Drucker nur mit gültigem RFID-Chip, siehe niimblue #81.
 
 ## Firmware flashen (ab 1.7, nur NIIMBOT)

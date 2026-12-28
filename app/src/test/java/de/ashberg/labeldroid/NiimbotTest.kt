@@ -198,6 +198,22 @@ class NiimbotTest {
             assertNull(Firmware.withoutChip(d))
     }
 
+    /** Pakete wie von niimbluelib 0.50.1; Antwort auf die Abschaltzeit aus einem Mitschnitt. */
+    @Test fun printerSettings() = runBlocking {
+        val sound = Niimbot.packet(0x68, byteArrayOf(2, 2, 1))
+        val f = Fake(model(2304), 2, special = mapOf(0x58 to sound, 0x40 to bytes("5555470103 45aaaa"), 0x27 to Niimbot.packet(0x37, byteArrayOf(1))))
+        assertEquals(Niimbot.Settings(true, true, 3), f.printer.settings())
+        f.printer.setPowerSound(true); f.printer.setConnectSound(false); f.printer.setShutdown(3)
+        assertEquals(listOf("555558030202015aaaaa", "5555580302010159aaaa", "555540010746aaaa", "5555580301020159aaaa", "555558030101005baaaa", "555527010325aaaa"),
+            f.sent.map(::hex))
+        // Unbekannte Kommandos lehnt der Drucker ab: beim Lesen kein Fehler, beim Ändern schon.
+        val refused = Niimbot.packet(0, byteArrayOf(1))
+        val old = Fake(model(2304), 2, special = mapOf(0x58 to refused, 0x40 to refused, 0x27 to refused)).printer
+        assertEquals(Niimbot.Settings(), old.settings())
+        assertEquals(Niimbot.Failure.REFUSED, failure { old.setShutdown(1) })
+        assertNull(Fake(model(2304), 2, special = mapOf(0x58 to refused, 0x40 to Niimbot.packet(0x47, byteArrayOf(9)))).printer.settings().shutdown)
+    }
+
     /** Nur mit den Originaldateien: FIRMWARE_DIR=… ./gradlew testDebugUnitTest */
     @Test fun recognisesOriginalFiles() {
         val dir = System.getenv("FIRMWARE_DIR")?.let(::File)

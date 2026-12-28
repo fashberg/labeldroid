@@ -267,7 +267,7 @@
     <string name="frames_shapes">Formen</string>
     <string name="frame_x">Rahmen: %1$s</string>
     <string name="align_help">So ausrichten</string>
-    <string name="align_steps">1. Rolle einlegen, Druckseite nach links.\n2. 5 mm herausziehen, Deckel schließen.\n3. Drucker einschalten: Knopf 3 Sekunden halten.\n4. Knopf einmal kurz drücken. Ein leeres Etikett kommt heraus, fertig.\n\nNach jedem Rollenwechsel wiederholen. Sitzt der Druck immer gleich versetzt: Einstellungen → Feinabstimmung.\n\nEndlosband: nur bis zur Öffnung ziehen, Schritt 4 entfällt.</string>
+    <string name="align_steps">1. Rolle einlegen, Druckseite nach links.\n2. 5 mm herausziehen, Deckel schließen.\n3. Drucker einschalten: Knopf 3 Sekunden halten.\n4. Knopf einmal kurz drücken. Ein leeres Etikett kommt heraus, fertig.\n\nNach jedem Rollenwechsel wiederholen. Sitzt der Druck immer gleich versetzt: Druckereinstellungen → Feinabstimmung.\n\nEndlosband: nur bis zur Öffnung ziehen, Schritt 4 entfällt.</string>
     <string name="skew">Schräge</string>
     <string name="skew_hint">Schräge: Kippen senkrechte Linien oben nach rechts, auf links stellen.</string>
     <string name="left">links</string>
@@ -330,7 +330,7 @@
     <string name="fw_wrong_model">Falsches Modell: Die Datei ist für %1$s, dein Drucker ist ein %2$s.</string>
     <string name="fw_wrong_major">Gesperrt: Version %1$s hat eine andere Hauptversion als deine %2$s und würde den Drucker unbrauchbar machen.</string>
     <string name="fw_no_version">Der Drucker meldet seine Version nicht. Ohne sie ist Flashen zu riskant.</string>
-    <string name="no_chip_fix">Mit Firmware %1$s verlangt der D110 den Chip, mit %2$s druckte er auch ohne. Siehe Einstellungen → Firmware.</string>
+    <string name="no_chip_fix">Mit Firmware %1$s verlangt der D110 den Chip, mit %2$s druckte er auch ohne. Siehe Druckereinstellungen → Firmware.</string>
     <string name="fw_chip">Ausnahme für Etiketten ohne Chip: Mit %1$s verlangt der D110 den Chip, mit %2$s nicht. An einem Gerät erprobt.</string>
     <string name="field_date">Datum</string>
     <string name="field_time">Uhrzeit</string>
@@ -384,4 +384,16 @@
     <string name="move_right">Nach rechts schieben</string>
     <string name="backup_switch">Im Google-Konto sichern</string>
     <string name="backup_off">Aus. Bei der nächsten Sicherung ersetzt Android die ältere Kopie in deinem Konto durch eine leere.</string>
+    <string name="printer_settings">Druckereinstellungen</string>
+    <string name="device_settings">Ton und Abschalten</string>
+    <string name="device_connect">Zum Ändern den Drucker verbinden.</string>
+    <string name="device_reading">Wird gelesen …</string>
+    <string name="device_none">Der Drucker meldet diese Einstellungen nicht.</string>
+    <string name="sound_power">Ton beim Ein- und Ausschalten</string>
+    <string name="sound_connect">Ton beim Verbinden</string>
+    <string name="shutdown">Automatisch ausschalten nach</string>
+    <string name="shutdown_1">15 Minuten</string>
+    <string name="shutdown_2">30 Minuten</string>
+    <string name="shutdown_3">45 oder 60 Min. (je nach Modell)</string>
+    <string name="shutdown_4">60 Min. oder nie (je nach Modell)</string>
 </resources>

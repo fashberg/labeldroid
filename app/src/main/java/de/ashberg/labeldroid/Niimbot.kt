@@ -136,6 +136,23 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
 
     private suspend fun optional(f: suspend () -> ByteArray): ByteArray? = try { f() } catch (_: Failure) { null }
 
+    // ---- Einstellungen ------------------------------------------------------------------------
+
+    /**
+     * Im Drucker gespeicherte Einstellungen, null = kennt das Modell nicht. [shutdown] ist eine Stufe von 1 bis 4: 15 Minuten,
+     * 30 Minuten, 45 oder 60 Minuten, 60 Minuten oder nie; die letzten beiden hängen vom Modell ab.
+     */
+    data class Settings(val powerSound: Boolean? = null, val connectSound: Boolean? = null, val shutdown: Int? = null)
+
+    suspend fun settings(): Settings {
+        suspend fun sound(type: Int) = optional { ask(0x58, bytes(2, type, 1), setOf(0x68)) }?.takeIf { it.size == 3 }?.let { u8(it, 2) != 0 }
+        return Settings(sound(POWER_SOUND), sound(CONNECT_SOUND), optional { info(7) }?.takeIf { it.size == 1 }?.let { u8(it, 0) }?.takeIf { it in 1..4 })
+    }
+
+    suspend fun setPowerSound(on: Boolean) { ask(0x58, bytes(1, POWER_SOUND, if (on) 1 else 0), setOf(0x68)) }
+    suspend fun setConnectSound(on: Boolean) { ask(0x58, bytes(1, CONNECT_SOUND, if (on) 1 else 0), setOf(0x68)) }
+    suspend fun setShutdown(step: Int) { ask(0x27, bytes(step), setOf(0x37)) }
+
     // ---- Drucken ------------------------------------------------------------------------------
 
     /** [raster]: Zeilen zu 96 Punkten bei 203 dpi, siehe [PrintEncoder.raster]. */
@@ -259,6 +276,8 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         private const val HEAD = 0x55
         private const val TAIL = 0xaa
         private const val LABEL_WITH_GAPS = 1
+        private const val CONNECT_SOUND = 1
+        private const val POWER_SOUND = 2
         private const val PAGE_TIMEOUT = 10_000L
         private const val POLL = 300L
         private const val FLASH_CHUNK = 200

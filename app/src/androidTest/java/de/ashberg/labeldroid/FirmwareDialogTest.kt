@@ -19,6 +19,7 @@ class FirmwareDialogTest {
 
     private fun find(n: AccessibilityNodeInfo?, text: String): AccessibilityNodeInfo? {
         n ?: return null
+        n.refresh() // Android liefert sonst teils veraltete Texte aus dem Zwischenspeicher.
         if (n.text?.contains(text) == true) return n
         for (i in 0 until n.childCount) find(n.getChild(i), text)?.let { return it }
         return null
@@ -30,7 +31,10 @@ class FirmwareDialogTest {
             find(ins.uiAutomation.rootInActiveWindow, text)?.let { return it }
             SystemClock.sleep(100)
         }
-        throw AssertionError("nicht gefunden: $text")
+        shot("missing")
+        fun texts(n: AccessibilityNodeInfo?): List<String> = if (n == null) emptyList() else
+            listOfNotNull(n.text?.toString()) + (0 until n.childCount).flatMap { texts(n.getChild(it)) }
+        throw AssertionError("nicht gefunden: $text in ${texts(ins.uiAutomation.rootInActiveWindow)}")
     }
 
     private fun scrollable(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
@@ -72,7 +76,17 @@ class FirmwareDialogTest {
         try {
             lateinit var vm: EditorViewModel
             ins.runOnMainSync { vm = ViewModelProvider(a)[EditorViewModel::class.java] }
-            click(ctx.getString(R.string.settings))
+            // Beide Wege führen zu den Druckereinstellungen; hier über das allgemeine Menü.
+            click(ctx.getString(R.string.settings)); click(ctx.getString(R.string.printer_settings))
+            reach(ctx.getString(R.string.device_connect))
+            val fake = Printer.Info(status = true, niimbot = Niimbot.Details(2304, Niimbot.Model("D110", 203, 2), Niimbot.Task.D110, 0, null, 100),
+                settings = Niimbot.Settings(true, false, 4))
+            vm.printer.info.value = fake; vm.printer.state.value = Printer.State.CONNECTED
+            reach(ctx.getString(R.string.shutdown_4)); shot("device")
+            vm.printer.info.value = fake.copy(settings = Niimbot.Settings(null, null, 1))
+            reach(ctx.getString(R.string.shutdown_1)); assertNull(find(ins.uiAutomation.rootInActiveWindow, ctx.getString(R.string.sound_power)))
+            vm.printer.info.value = fake.copy(settings = Niimbot.Settings()); reach(ctx.getString(R.string.device_none))
+            vm.printer.info.value = Printer.Info(); vm.printer.state.value = Printer.State.DISCONNECTED
             click(ctx.getString(R.string.fw_open))
             await(ctx.getString(R.string.fw_connect))
             vm.printer.info.value = Printer.Info(battery = 100, status = true, niimbot = Niimbot.Details(2320,
