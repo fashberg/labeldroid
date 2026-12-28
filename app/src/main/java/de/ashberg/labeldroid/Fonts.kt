@@ -140,19 +140,13 @@ class Fonts(private val ctx: Context) {
     fun file(id: String) = if (id.startsWith("file:")) File(dir, cleanName(id.removePrefix("file:"))).takeIf { it.isFile } else null
 
     /** Übernimmt eine mitgelieferte Schrift, ohne eine andere gleichen Namens zu überschreiben. */
-    fun add(rawName: String, data: ByteArray): String {
+    fun add(rawName: String, source: File): String {
         val name = cleanName(rawName)
         val f = File(name)
         val target = generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) name else "${f.nameWithoutExtension} $it.${f.extension}") }
-            .first { !it.exists() || it.length() == data.size.toLong() && it.readBytes().contentEquals(data) }
+            .first { !it.exists() || it.length() == source.length() && it.readBytes().contentEquals(source.readBytes()) }
         if (target.exists()) return "file:${target.name}"
-        val tmp = File(ctx.cacheDir, "import.font")
-        try {
-            tmp.writeBytes(data)
-            return install(tmp, target.name).id
-        } finally {
-            tmp.delete()
-        }
+        return install(source, target.name).id
     }
 
     private fun install(tmp: File, name: String): FontDef {

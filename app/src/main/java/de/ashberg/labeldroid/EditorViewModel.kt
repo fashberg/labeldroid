@@ -49,8 +49,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var selection by mutableStateOf(emptyList<Long>())
         private set
     val selected get() = selection.mapNotNull { id -> doc.elements.find { it.id == id } }
-    var guides by mutableStateOf(emptyList<Guide>())
-        private set
+    private var dragGuides by mutableStateOf(emptyList<Guide>())
+    /** Beim Ziehen die Einrastlinien, bei offenem Pfeilkreuz alles, woran die Auswahl gerade genau liegt. */
+    val guides: List<Guide> get() {
+        if (!pad || dragStart != null || selected.isEmpty()) return dragGuides
+        val (moving, others) = doc.elements.partition { it.id in selection }
+        return Layout.touching(Layout.bounds(moving.map { it.box }), others.map { it.box },
+            doc.w.toFloat(), doc.h.toFloat(), doc.marginX.toFloat(), doc.marginDots.toFloat())
+    }
+    /** Pfeilkreuz aufgeklappt. */
+    var pad by mutableStateOf(false)
     var snapping by mutableStateOf(prefs.getBoolean("snap", true))
         private set
     var message by mutableStateOf<String?>(null)
@@ -236,11 +244,21 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Ziehen -------------------------------------------------------------------------------
 
-    private var dragStart: Doc? = null
+    private var dragStart by mutableStateOf<Doc?>(null)
 
     /** Gesperrte Richtungen beim Verschieben mit dem Finger. */
     var lockX by mutableStateOf(false)
     var lockY by mutableStateOf(false)
+
+    /** Verschiebt um ganze Druckpunkte, ohne einzurasten. */
+    fun nudge(dx: Int, dy: Int) {
+        if (selected.isEmpty() || dragStart != null) return
+        val b = Layout.bounds(selected.map { it.box })
+        // Wie beim Ziehen bleibt mindestens 1 mm sichtbar.
+        val mx = if (lockX) 0f else (b.x + dx).coerceIn(8 - b.w, doc.w - 8f) - b.x
+        val my = if (lockY) 0f else (b.y + dy).coerceIn(8 - b.h, doc.h - 8f) - b.y
+        change("nudge$selection", mapSelected { it.copy(x = it.x + mx, y = it.y + my) })
+    }
 
     fun beginDrag() { dragStart = doc }
 
@@ -256,7 +274,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val snap = if (snapping) Layout.snapMove(
             b.copy(x = nx, y = ny), others.map { it.box }, s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
-        guides = snap.guides.filter { if (it.vertical) !lockX else !lockY }
+        dragGuides = snap.guides.filter { if (it.vertical) !lockX else !lockY }
         val mx = if (lockX) 0f else nx - b.x + snap.dx
         val my = if (lockY) 0f else ny - b.y + snap.dy
         doc = s.copy(elements = s.elements.map { if (it.id in selection) it.copy(x = it.x + mx, y = it.y + my) else it })
@@ -282,14 +300,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             Kind.LINE -> if (odd) e.copy(h = h) else e.copy(w = w)
             else -> e.copy(w = w, h = h)
         })
-        guides = snap.guides.filter { abs((if (it.vertical) n.box.r else n.box.b) - it.pos) <= 1f }
+        dragGuides = snap.guides.filter { abs((if (it.vertical) n.box.r else n.box.b) - it.pos) <= 1f }
         doc = s.copy(elements = s.elements.map { if (it.id == e.id) n else it })
     }
 
     fun endDrag() {
         val s = dragStart ?: return
         dragStart = null
-        guides = emptyList()
+        dragGuides = emptyList()
         val d = doc
         doc = s
         change(null, d)
@@ -391,21 +409,42 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Legt die Datei unter „Gespeichert“ oder „Vorlagen“ ab, ohne Vorhandenes zu überschreiben. */
+    /** Gespeicherte Etiketten, eigene Vorlagen und die letzten, alles in einer ZIP-Datei. */
+    fun exportAll(uri: Uri) {
+        viewModelScope.launch {
+            exchangeNote = runCatching {
+                withContext(Dispatchers.IO) {
+                    library.refresh()
+                    val all = library.saved.map { Exchange.Label(it.name, false, it.doc) } + library.own.map { Exchange.Label(it.name, true, it.doc) } +
+                        library.recent.map { Exchange.Label(it.name, false, it.doc, recent = true) }
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { Exchange.writeLibrary(it, all, renderer.imageDir, fonts) }
+                    str(R.string.exported_all, library.saved.size, library.own.size, library.recent.size) to false
+                }
+            }.getOrElse { str(R.string.export_failed) to true }
+        }
+    }
+
+    /** Einzelne Etiketten oder eine ganze Bibliothek; Vorhandenes wird nicht überschrieben. */
     fun import(uri: Uri) {
         viewModelScope.launch {
             exchangeNote = runCatching {
                 withContext(Dispatchers.IO) {
-                    val l = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { Exchange.read(it, renderer.imageDir, fonts) }
-                    renderer.render(l.doc) // Was sich nicht zeichnen lässt, kommt nicht in die Bibliothek.
-                    val name = library.freeName(l.name, l.template)
-                    library.save(name, l.doc, l.template)
-                    name to l.template
+                    library.refresh()
+                    val app = getApplication<Application>()
+                    val c = app.contentResolver.openInputStream(uri)!!.use { Exchange.read(it, renderer.imageDir, fonts, app.cacheDir) }
+                    // Was sich nicht zeichnen lässt, kommt nicht in die Bibliothek.
+                    val good = c.labels.filter { l -> runCatching { renderer.render(l.doc) }.isSuccess }
+                    if (!c.library) {
+                        val l = good.single()
+                        val name = library.add(l)
+                        showTab = if (l.template) 2 else 1
+                        return@withContext str(if (name == null) R.string.import_known else R.string.imported, name ?: l.name) to false
+                    }
+                    val added = good.count { library.add(it) != null }
+                    val failed = c.failed + c.labels.size - good.size
+                    str(R.string.imported_all, added, good.size - added) + (if (failed > 0) " " + str(R.string.imported_bad, failed) else "") to (failed > 0)
                 }
-            }.fold({ (name, template) ->
-                showTab = if (template) 2 else 1
-                str(R.string.imported, name) to false
-            }, { str(if (it is Exchange.Newer) R.string.import_newer else R.string.import_failed) to true })
+            }.getOrElse { str(if (it is Exchange.Newer) R.string.import_newer else R.string.import_failed) to true }
         }
     }
 

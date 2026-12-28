@@ -64,6 +64,19 @@ object Layout {
         )
     }
 
+    /** Linien, an denen [m] schon genau liegt: Kanten und Mitte zu Etikett, Rand und anderen Elementen. */
+    fun touching(m: Box, others: List<Box>, w: Float, h: Float, marginX: Float, marginY: Float): List<Guide> {
+        // Halb offenes Fenster, damit eine Linie beim Verschieben um ganze Punkte nur in einer Stellung erscheint.
+        fun on(p: Float, t: Float) = p - t > -0.499f && p - t <= 0.501f
+        fun lines(vertical: Boolean, edges: List<Float>, center: Float, len: Float, margin: Float, spans: List<Pair<Float, Float>>): List<Guide> {
+            val ends = listOf(0f, margin, len - margin, len) + spans.flatMap { listOf(it.first, it.second) }
+            val centers = listOf(len / 2) + spans.map { (it.first + it.second) / 2 }
+            return (ends.filter { t -> edges.any { on(it, t) } } + centers.filter { on(center, it) }).distinct().map { Guide(vertical, it) }
+        }
+        return lines(true, listOf(m.x, m.r), m.cx, w, marginX, others.map { it.x to it.r }) +
+            lines(false, listOf(m.y, m.b), m.cy, h, marginY, others.map { it.y to it.b })
+    }
+
     /**
      * Neue Startposition, wenn sich Element- oder Etikettgröße ändert. Was mittig, am Anfang oder
      * am Ende saß, bleibt dort; sonst entscheidet [fallback] (0 = Anfang fest, 0.5 = Mitte, 1 = Ende).

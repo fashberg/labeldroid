@@ -104,16 +104,17 @@ class LabelsTest {
             assertEquals(listOf("label.json", "images/a.png", "fonts/Test Schrift.ttf"), names)
 
             // Gleiche Schrift ist schon da: nicht noch einmal ablegen.
-            val r = Exchange.read(ByteArrayInputStream(file), images, fonts)
+            fun read() = Exchange.read(ByteArrayInputStream(file), images, fonts, app.cacheDir).labels.single()
+            val r = read()
             assertEquals("Mein Etikett", r.name); assertTrue(r.template)
             val copy = r.doc.elements[1].image
             assertNotEquals("a.png", copy); assertArrayEquals(png, File(images, copy).readBytes())
-            assertEquals(d.copy(elements = listOf(d.elements[0].copy(id = 1), d.elements[1].copy(id = 2, image = copy))), r.doc)
+            assertEquals(d.copy(elements = listOf(d.elements[0], d.elements[1].copy(image = copy))), r.doc)
 
             // Andere Schrift gleichen Namens bleibt unangetastet.
             val other = app.assets.open("fonts/anton.ttf").readBytes()
             fontFile.writeBytes(other)
-            val id = Exchange.read(ByteArrayInputStream(file), images, fonts).doc.elements[0].font
+            val id = read().doc.elements[0].font
             made += File(app.filesDir, "fonts/${id.removePrefix("file:")}")
             assertEquals("file:Test Schrift 2.ttf", id); assertArrayEquals(other, fontFile.readBytes()); assertArrayEquals(lato, fonts.file(id)!!.readBytes())
         } finally {
@@ -121,12 +122,63 @@ class LabelsTest {
         }
     }
 
+    @Test fun wholeLibraryRoundTrip() {
+        val images = File(app.cacheDir, "t_all").apply { mkdirs() }
+        val dirs = listOf("templates", "own_templates", "recent").map { File(app.filesDir, it) }
+        val keep = dirs.flatMap { it.listFiles().orEmpty().toList() }.toSet()
+        fun cleanUp() = dirs.flatMap { it.listFiles().orEmpty().toList() }.filter { it !in keep }.forEach { it.delete() }
+        try {
+            val picture = "00000000-0000-0000-0000-00000000000a.png"
+            File(images, picture).outputStream().use { Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            val a = Doc(elements = listOf(Element(7, Kind.IMAGE, w = 9f, h = 9f, image = picture)))
+            val b = Doc(30, 15, elements = listOf(text(1, "{Zähler:7}")))
+            val labels = listOf(Exchange.Label("test all", false, a), Exchange.Label("test all", true, b), Exchange.Label("000000000001234", false, b, recent = true))
+            val file = ByteArrayOutputStream().also { Exchange.writeLibrary(it, labels, images, fonts) }.toByteArray()
+            File(images, picture).delete()
+            val c = Exchange.read(ByteArrayInputStream(file), images, fonts, app.cacheDir)
+            assertTrue(c.library); assertEquals(0, c.failed); assertTrue(File(images, picture).isFile)
+            assertEquals(labels.map { listOf(it.name, it.template, it.recent, it.doc) }, c.labels.map { listOf(it.name, it.template, it.recent, it.doc) })
+
+            val lib = Library(app).apply { refresh() }
+            val n = lib.recent.size
+            assertEquals(listOf("test all", "test all", "000000000001234"), c.labels.map { lib.add(it) })
+            // Ein zweiter Import derselben Datei legt nichts doppelt an, geänderter Inhalt bekommt einen neuen Namen.
+            assertEquals(listOf(null, null, null), c.labels.map { lib.add(it) })
+            assertEquals("test all 2", lib.add(Exchange.Label("test all", false, b)))
+            assertNull(lib.add(Exchange.Label("test all", false, b)))
+            assertEquals(minOf(n + 1, Library.MAX_RECENT), lib.recent.size)
+
+            // Ein defektes Etikett verhindert den Rest nicht.
+            val damaged = zip("library.json" to """{"format":"labeldroid-library","version":1}""".toByteArray(), "saved/x.json" to "{".toByteArray(), "saved/y.json" to b.toJson().toByteArray())
+            val r = Exchange.read(ByteArrayInputStream(damaged), images, fonts, app.cacheDir)
+            assertEquals(1, r.failed); assertEquals(listOf("y"), r.labels.map { it.name })
+            assertEquals(emptyList<String>(), app.cacheDir.list()!!.filter { it.startsWith("unzip-") })
+        } finally { cleanUp(); images.deleteRecursively() }
+    }
+
+    @Test fun backupPutsLabelsFirst() {
+        val f = File(app.filesDir, "templates/test backup.json")
+        val image = File(app.filesDir, "images/test-backup.png")
+        val stray = File(app.filesDir, "images/test-stray.png")
+        try {
+            f.writeText(Doc(elements = listOf(Element(1, Kind.IMAGE, w = 9f, h = 9f, image = image.name))).toJson())
+            image.writeBytes(ByteArray(600_000)); stray.writeBytes(ByteArray(10))
+            val (all, none) = Backup.select(app, 25_000_000)
+            assertEquals(0, none); assertTrue(f in all && image in all); assertFalse("unbenutzt", stray in all)
+            val (some, left) = Backup.select(app, 600_000)
+            assertTrue(f in some); assertFalse(image in some); assertTrue(left >= 1)
+        } finally { f.delete(); image.delete(); stray.delete() }
+    }
+
     @Test fun rejectsBadFiles() {
         val images = File(app.cacheDir, "t_bad").apply { mkdirs() }
         val fontsBefore = File(app.filesDir, "fonts").list()!!.toSet()
-        fun read(b: ByteArray) = runCatching { Exchange.read(ByteArrayInputStream(b), images, fonts) }
+        fun read(b: ByteArray) = runCatching { Exchange.read(ByteArrayInputStream(b), images, fonts, app.cacheDir).labels.single() }
         val good = Doc(elements = listOf(Element(1, Kind.IMAGE, 0f, 0f, 20f, 20f, image = "../../evil.png"))).toJson()
         try {
+            // Doppelte Nummern werden neu vergeben.
+            val twice = Doc(elements = listOf(text(5, "a"), text(5, "b"))).toJson()
+            assertEquals(listOf(1L, 2L), read(zip("label.json" to json(twice))).getOrThrow().doc.elements.map { it.id })
             assertTrue(read(ByteArray(500)).isFailure)
             assertTrue(read(zip("x" to ByteArray(3))).isFailure)
             assertTrue(read(zip("label.json" to json(good, 2))).exceptionOrNull() is Exchange.Newer)

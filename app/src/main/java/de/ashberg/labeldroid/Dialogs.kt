@@ -261,7 +261,7 @@ fun TemplateDialog(vm: EditorViewModel, close: () -> Unit) {
 }
 
 /** Dateiauswahl des Systems für Export und Import. */
-class ExchangeActions(val export: (Exchange.Label) -> Unit, val import: (onPicked: () -> Unit) -> Unit)
+class ExchangeActions(val export: (Exchange.Label) -> Unit, val exportAll: () -> Unit, val import: (onPicked: () -> Unit) -> Unit)
 
 @Composable
 fun rememberExchange(vm: EditorViewModel): ExchangeActions {
@@ -270,12 +270,16 @@ fun rememberExchange(vm: EditorViewModel): ExchangeActions {
         vm.exporting?.let { if (uri != null) vm.export(uri, it) }
         vm.exporting = null
     }
+    val createAll = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) vm.exportAll(uri)
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { vm.import(uri); picked?.invoke() }
         picked = null
     }
     return ExchangeActions(
         { l -> vm.exporting = l; vm.exchangeNote = null; create.launch("${Library.cleanName(l.name) ?: "Label"}.${Exchange.EXTENSION}") },
+        { vm.exchangeNote = null; createAll.launch("Labeldroid ${java.time.LocalDate.now()}.zip") },
         { done -> picked = done; vm.exchangeNote = null; pick.launch(arrayOf("*/*")) },
     )
 }

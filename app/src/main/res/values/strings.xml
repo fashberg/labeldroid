@@ -358,7 +358,6 @@
     <string name="menu_x">Menu for %1$s</string>
     <string name="export_open">Export …</string>
     <string name="import_open">Import …</string>
-    <string name="import_label">Import</string>
     <string name="exported">“%1$s” exported</string>
     <string name="export_failed">Export failed</string>
     <string name="imported">“%1$s” imported</string>
@@ -366,4 +365,24 @@
     <string name="import_newer">This file comes from a newer version. Please update Labeldroid.</string>
     <string name="field_add">Date, time, counter</string>
     <string name="field_text">Text with placeholder</string>
+    <string name="library_menu">Library menu</string>
+    <string name="export_all">Export all (ZIP) …</string>
+    <string name="exported_all">Exported: %1$d saved, %2$d templates, %3$d recent</string>
+    <string name="import_known">“%1$s” is already there</string>
+    <string name="imported_all">Imported: %1$d labels, %2$d were already there.</string>
+    <string name="imported_bad">Not readable: %1$d.</string>
+    <string name="backup">Google backup</string>
+    <string name="backup_info">Android backs up labels, templates and settings to your Google account by itself, usually overnight while charging on Wi-Fi. They return when you install the app again.</string>
+    <string name="backup_never">Not collected by Android yet. Is backup turned on in the system?</string>
+    <string name="backup_last">Last collected by Android: %1$s</string>
+    <string name="backup_skipped">Too large for the Google backup: %1$d images or fonts were left out. Use “Export all” for these.</string>
+    <string name="backup_open">Open backup settings</string>
+    <string name="pad">Arrow keys</string>
+    <string name="hint_pad">Move by single print dots without snapping</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="backup_switch">Back up to the Google account</string>
+    <string name="backup_off">Off. At its next backup, Android replaces the older copy in your account with an empty one.</string>
 </resources>

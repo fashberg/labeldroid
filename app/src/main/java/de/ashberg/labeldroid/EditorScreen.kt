@@ -7,7 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +30,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private enum class Dialog { NONE, LABEL, PRINT, SAVE, TEMPLATE, LIBRARY }
@@ -93,6 +97,7 @@ fun EditorScreen(vm: EditorViewModel) {
                 LabelCanvas(vm, multi, this@BoxWithConstraints.maxHeight * 0.45f, canvasBg)
                 Panel(vm, multi, { multi = it }, Modifier.weight(1f))
             }
+            if (vm.pad) ArrowPad(vm, Modifier.align(Alignment.BottomEnd).padding(12.dp))
         }
     }
 
@@ -162,6 +167,12 @@ private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Un
             Hint(stringResource(R.string.hint_multi)) { FilterChip(multi, { setMulti(!multi) }, { Text(stringResource(R.string.multi)) }) }
             Action(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo), vm.canUndo) { vm.undo() }
             Action(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.redo), vm.canRedo) { vm.redo() }
+            Hint(stringResource(R.string.hint_pad)) {
+                IconToggleButton(vm.pad, { vm.pad = it }, colors = IconButtonDefaults.iconToggleButtonColors(
+                    checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary)) {
+                    Icon(Icons.Default.OpenWith, stringResource(R.string.pad))
+                }
+            }
         }
         HorizontalDivider()
         val sel = vm.selected
@@ -176,6 +187,40 @@ private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Un
                     ?: if (sel.all { it.kind == Kind.TEXT && !it.isSymbol }) TextStyle(vm, sel.first()) else Unit
             }
         }
+    }
+}
+
+/** Schwebendes Pfeilkreuz: ein Tipp verschiebt um einen Druckpunkt, Halten läuft weiter. */
+@Composable
+private fun ArrowPad(vm: EditorViewModel, modifier: Modifier) =
+    Surface(modifier, RoundedCornerShape(28.dp), MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 3.dp, shadowElevation = 6.dp) {
+        val any = vm.selected.isNotEmpty()
+        Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Arrow(Icons.Default.KeyboardArrowUp, R.string.move_up, any && !vm.lockY) { vm.nudge(0, -1) }
+            Row {
+                Arrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, R.string.move_left, any && !vm.lockX) { vm.nudge(-1, 0) }
+                IconButton({ vm.pad = false }) { Icon(Icons.Default.Close, stringResource(R.string.close), Modifier.size(18.dp)) }
+                Arrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, R.string.move_right, any && !vm.lockX) { vm.nudge(1, 0) }
+            }
+            Arrow(Icons.Default.KeyboardArrowDown, R.string.move_down, any && !vm.lockY) { vm.nudge(0, 1) }
+        }
+    }
+
+@Composable
+private fun Arrow(icon: ImageVector, label: Int, enabled: Boolean, step: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    var held by remember { mutableStateOf(false) }
+    val move by rememberUpdatedState(step)
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect
+        held = false
+        delay(400)
+        held = true
+        while (true) { move(); delay(60) }
+    }
+    FilledTonalIconButton({ if (!held) step(); held = false }, enabled = enabled, interactionSource = source) {
+        Icon(icon, stringResource(label), Modifier.size(32.dp))
     }
 }
 

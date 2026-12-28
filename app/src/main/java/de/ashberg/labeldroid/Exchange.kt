@@ -12,30 +12,46 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Datei „.labeldroid“ zum Weitergeben eines Etiketts oder einer Vorlage: ein ZIP mit `label.json` sowie den benutzten
- * Bildern und eigenen Schriften unter `images/` und `fonts/`.
+ * Dateien zum Weitergeben und Sichern, beides ZIPs mit den benutzten Bildern und eigenen Schriften unter `images/` und `fonts/`:
+ * - „.labeldroid“: ein Etikett oder eine Vorlage in `label.json`
+ * - „.zip“: die ganze Bibliothek mit `library.json` und je einer Datei unter `saved/`, `templates/` und `recent/`
  */
 object Exchange {
     const val EXTENSION = "labeldroid"
+    private const val LIBRARY = "labeldroid-library"
     private const val VERSION = 1
-    private const val MAX_BYTES = 48_000_000
+    private const val MAX_BYTES = 300_000_000L
+    private const val MAX_JSON = 5_000_000L
+    private const val MAX_FILES = 5_000
     private const val MAX_ELEMENTS = 300
+    private val IMAGE_NAME = Regex("[0-9a-f-]{36}\\.png")
 
-    class Label(val name: String, val template: Boolean, val doc: Doc)
+    class Label(val name: String, val template: Boolean, val doc: Doc, val recent: Boolean = false)
+
+    /** [failed] zählt Etiketten einer Bibliothek, die sich nicht lesen ließen. */
+    class Content(val labels: List<Label>, val failed: Int, val library: Boolean)
 
     /** Die Datei stammt aus einer neueren App. */
     class Newer : IOException()
 
-    fun write(out: OutputStream, label: Label, imageDir: File, fonts: Fonts) {
-        val files = label.doc.elements.filter { it.kind == Kind.IMAGE && it.image.isNotEmpty() }.map { "images/${it.image}" to File(imageDir, it.image) } +
-            label.doc.elements.mapNotNull { e -> fonts.file(e.font)?.let { "fonts/${it.name}" to it } }
+    fun write(out: OutputStream, label: Label, imageDir: File, fonts: Fonts) = zip(out, listOf(label), imageDir, fonts) { put ->
+        put("label.json", JSONObject().put("format", EXTENSION).put("version", VERSION).put("name", label.name)
+            .put("template", label.template).put("label", JSONObject(label.doc.toJson())))
+    }
+
+    fun writeLibrary(out: OutputStream, labels: List<Label>, imageDir: File, fonts: Fonts) = zip(out, labels, imageDir, fonts) { put ->
+        put("library.json", JSONObject().put("format", LIBRARY).put("version", VERSION))
+        for (l in labels) put("${if (l.recent) "recent" else if (l.template) "templates" else "saved"}/${l.name}.json", JSONObject(l.doc.toJson()))
+    }
+
+    private fun zip(out: OutputStream, labels: List<Label>, imageDir: File, fonts: Fonts, body: ((String, JSONObject) -> Unit) -> Unit) {
+        val elements = labels.flatMap { it.doc.elements }
+        val files = elements.filter { it.kind == Kind.IMAGE && it.image.isNotEmpty() }.map { "images/${it.image}" to File(imageDir, it.image) } +
+            elements.mapNotNull { e -> fonts.file(e.font)?.let { "fonts/${it.name}" to it } }
         val present = files.distinctBy { it.first }.filter { it.second.isFile }
-        if (present.sumOf { it.second.length() } > MAX_BYTES - 1_000_000) throw IOException("zu groß")
-        val json = JSONObject().put("format", EXTENSION).put("version", VERSION).put("name", label.name)
-            .put("template", label.template).put("label", JSONObject(label.doc.toJson()))
+        if (present.sumOf { it.second.length() } > MAX_BYTES * 9 / 10 || present.size + labels.size >= MAX_FILES) throw IOException("zu groß")
         ZipOutputStream(out).use { zip ->
-            zip.putNextEntry(ZipEntry("label.json"))
-            zip.write(json.toString(1).toByteArray())
+            body { name, json -> zip.putNextEntry(ZipEntry(name)); zip.write(json.toString(1).toByteArray()) }
             for ((name, file) in present) {
                 zip.putNextEntry(ZipEntry(name))
                 file.inputStream().use { it.copyTo(zip) }
@@ -43,49 +59,92 @@ object Exchange {
         }
     }
 
-    /** Liest eine fremde Datei. Alles wird geprüft, bevor Bilder und Schriften in die App kopiert werden. */
-    fun read(input: InputStream, imageDir: File, fonts: Fonts): Label {
-        val entries = unzip(input)
-        val o = JSONObject(String(entries["label.json"] ?: throw IOException("label.json fehlt")))
-        if (o.getString("format") != EXTENSION) throw IOException("format")
-        if (o.getInt("version") > VERSION) throw Newer()
-        val doc = check(docFromJson(o.getJSONObject("label").toString()))
+    /** Liest eine fremde Datei. Jedes Etikett wird geprüft, bevor seine Bilder und Schriften in die App kopiert werden. */
+    fun read(input: InputStream, imageDir: File, fonts: Fonts, tmpRoot: File): Content {
+        val tmp = File(tmpRoot, "unzip-${UUID.randomUUID()}").apply { mkdirs() }
+        try {
+            val entries = unzip(input, tmp)
+            entries["label.json"]?.let { f ->
+                val o = manifest(f, EXTENSION)
+                return Content(listOf(Label(cleanName(o.optString("name")), o.optBoolean("template"),
+                    adopt(o.getJSONObject("label").toString(), entries, imageDir, fonts))), 0, false)
+            }
+            manifest(entries["library.json"] ?: throw IOException("kein Inhalt"), LIBRARY)
+            val all = entries.filterKeys { it.endsWith(".json") && it.substringBefore('/') in setOf("saved", "templates", "recent") }
+            val labels = all.mapNotNull { (path, f) ->
+                runCatching {
+                    Label(cleanName(path.substringAfter('/').removeSuffix(".json")), path.startsWith("templates/"),
+                        adopt(json(f), entries, imageDir, fonts), path.startsWith("recent/"))
+                }.getOrNull()
+            }
+            return Content(labels, all.size - labels.size, true)
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
 
-        // Pfade aus der Datei werden nie benutzt: Bilder bekommen neue Namen, Schriften bereinigte.
+    private fun cleanName(s: String) = Library.cleanName(s) ?: "Import"
+
+    private fun json(f: File) = if (f.length() > MAX_JSON) throw IOException("zu groß") else f.readText()
+
+    private fun manifest(f: File, format: String): JSONObject {
+        val o = JSONObject(json(f))
+        if (o.getString("format") != format) throw IOException("format")
+        if (o.getInt("version") > VERSION) throw Newer()
+        return o
+    }
+
+    /** Prüft ein Etikett und übernimmt seine Dateien. Pfade daraus werden nie benutzt, sondern nur Namen nach festem Muster. */
+    private fun adopt(json: String, entries: Map<String, File>, imageDir: File, fonts: Fonts): Doc {
+        val doc = check(docFromJson(json))
         val images = doc.elements.filter { it.kind == Kind.IMAGE }.map { it.image }.distinct().associateWith { entries["images/$it"] }
-        for (data in images.values.filterNotNull()) {
+        for (f in images.values.filterNotNull()) {
             val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(data, 0, data.size, size)
+            BitmapFactory.decodeFile(f.path, size)
             if (size.outWidth !in 1..2000 || size.outHeight !in 1..2000) throw IOException("Bild")
         }
         val fontIds = doc.elements.map { it.font }.filter { it.startsWith("file:") }.distinct().associateWith { id ->
-            entries["fonts/${id.removePrefix("file:")}"]?.let { fonts.add(id.removePrefix("file:"), it) } ?: ("file:" + Fonts.cleanName(id.removePrefix("file:")))
+            val name = id.removePrefix("file:")
+            entries["fonts/$name"]?.let { fonts.add(name, it) } ?: ("file:" + Fonts.cleanName(name))
         }
-        val names = images.mapValues { (_, data) ->
-            if (data == null) "" else "${UUID.randomUUID()}.png".also { File(imageDir, it).writeBytes(data) }
-        }
-        return Label(Library.cleanName(o.optString("name")) ?: "Import", o.optBoolean("template"), doc.copy(elements = doc.elements.map {
+        val names = images.mapValues { (old, f) -> if (f == null) "" else place(old, f, imageDir) }
+        return doc.copy(elements = doc.elements.map {
             it.copy(font = fontIds[it.font] ?: it.font, image = if (it.kind == Kind.IMAGE) names.getValue(it.image) else "")
-        }))
+        })
     }
 
-    private fun unzip(input: InputStream): Map<String, ByteArray> {
-        val out = mutableMapOf<String, ByteArray>()
-        var room = MAX_BYTES
+    /** Behält den Namen, wenn er frei oder dasselbe Bild schon da ist; so wird Vorhandenes beim Import wiedererkannt. */
+    private fun place(old: String, f: File, imageDir: File): String {
+        val same = File(imageDir, old)
+        if (IMAGE_NAME.matches(old)) {
+            if (!same.exists()) { f.copyTo(same); return old }
+            if (same.length() == f.length() && same.readBytes().contentEquals(f.readBytes())) return old
+        }
+        return "${UUID.randomUUID()}.png".also { f.copyTo(File(imageDir, it)) }
+    }
+
+    /** Entpackt unter laufenden Nummern; die Namen aus der Datei dienen nur als Schlüssel. */
+    private fun unzip(input: InputStream, dir: File): Map<String, File> {
+        val out = mutableMapOf<String, File>()
+        var room = minOf(MAX_BYTES, dir.usableSpace / 2)
         val buffer = ByteArray(64 * 1024)
         ZipInputStream(input).use { zip ->
             while (true) {
                 val e = zip.nextEntry ?: break
-                if (out.size > 2 * MAX_ELEMENTS) throw IOException("zu viele Dateien")
-                val data = java.io.ByteArrayOutputStream()
-                while (true) {
-                    val n = zip.read(buffer)
-                    if (n < 0) break
-                    room -= n
-                    if (room < 0) throw IOException("zu groß")
-                    data.write(buffer, 0, n)
+                if (e.isDirectory) continue
+                if (out.size >= MAX_FILES) throw IOException("zu viele Dateien")
+                val f = File(dir, out.size.toString())
+                f.outputStream().use { o ->
+                    while (true) {
+                        val n = zip.read(buffer)
+                        if (n < 0) break
+                        room -= n
+                        if (room < 0) throw IOException("zu groß")
+                        o.write(buffer, 0, n)
+                    }
                 }
-                out[e.name] = data.toByteArray()
+                if (e.name in out) throw IOException("doppelt")
+                out[e.name] = f
             }
         }
         return out
@@ -101,6 +160,8 @@ object Exchange {
             need(e.size in 1f..1_000f && e.stroke in 0f..200f && e.rot in 0..3 && e.threshold in 0..255 && e.text.length <= 5_000)
             if (e.kind == Kind.IMAGE) need(e.w >= 1 && e.h >= 1 && e.w * e.h <= 4_000_000)
         }
-        return d.copy(elements = d.elements.mapIndexed { i, e -> e.copy(id = i + 1L) })
+        val ids = d.elements.map { it.id }
+        return if (ids.toSet().size == ids.size && ids.all { it in 1..1_000_000_000L }) d
+            else d.copy(elements = d.elements.mapIndexed { i, e -> e.copy(id = i + 1L) })
     }
 }

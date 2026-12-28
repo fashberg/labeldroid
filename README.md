@@ -72,4 +72,12 @@ D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14
 - `label.json`: `format` („labeldroid“), `version` (1), `name`, `template` und `label` (das Etikett wie in `Model.kt`, Maße in Druckpunkten, 8 pro mm)
 - `images/` und `fonts/`: nur die benutzten Bilder und eigenen Schriften
 
-Beim Import werden alle Werte geprüft, Bilder umbenannt und Vorhandenes nicht überschrieben.
+Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, Identisches übersprungen.
+
+„Alle exportieren“ (ab 1.9) schreibt eine `.zip` mit `library.json` (`format` „labeldroid-library“, `version` 1), je Etikett eine JSON-Datei unter `saved/`, `templates/` und `recent/` sowie `images/` und `fonts/`.
+
+## Google-Sicherung (ab 1.9)
+`Backup.kt` nutzt die Anwendungssicherung von Android; das System lädt hoch, die App hat weiter keinen Internetzugriff. Über 25 MB würde Android nichts sichern, daher gehen Etiketten und Einstellungen vor. Abschaltbar in den Einstellungen; dann ersetzt eine leere Sicherung die alte. Wiederherstellen setzt dieselbe App-Signatur voraus.
+
+## Pfeilkreuz (ab 1.9)
+`EditorViewModel.nudge` verschiebt um einzelne Druckpunkte ohne Einrasten; `Layout.touching` liefert die roten Linien für alles, was genau bündig oder mittig liegt.

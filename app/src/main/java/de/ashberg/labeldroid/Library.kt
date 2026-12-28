@@ -42,6 +42,25 @@ class Library(ctx: Context) {
         refresh()
     }
 
+    /**
+     * Nimmt ein importiertes Etikett auf, ohne Vorhandenes zu überschreiben. Liefert den Namen oder null, wenn genau dieses
+     * Etikett schon da ist.
+     */
+    @Synchronized
+    fun add(l: Exchange.Label): String? {
+        val list = if (l.recent) recent else if (l.template) own else saved
+        val copy = Regex(Regex.escape(l.name) + "( \\d+)?")
+        if (list.any { it.doc == l.doc && (l.recent || copy.matches(it.name)) }) return null
+        if (!l.recent) return freeName(l.name, l.template).also { save(it, l.doc, l.template) }
+        var time = l.name.toLongOrNull()?.takeIf { it in 1..System.currentTimeMillis() } ?: System.currentTimeMillis()
+        fun file() = File(recentDir, "%015d.json".format(time))
+        while (file().exists()) time++
+        file().apply { writeText(l.doc.toJson()); setLastModified(time) }
+        recentDir.listFiles().orEmpty().sortedByDescending { it.name }.drop(MAX_RECENT).forEach { it.delete() }
+        refresh()
+        return l.name
+    }
+
     /** Freier Name für Importiertes: „Name“, „Name 2“ … */
     fun freeName(name: String, template: Boolean) =
         if (!exists(name, template)) name else generateSequence(2) { it + 1 }.map { "$name $it" }.first { !exists(it, template) }

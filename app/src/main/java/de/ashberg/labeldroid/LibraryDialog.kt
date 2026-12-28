@@ -78,7 +78,17 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
     fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
     val dismiss = { vm.exchangeNote = null; close() }
 
-    FullScreen(stringResource(R.string.library), dismiss, { TextButton({ exchange.import {} }) { Text(stringResource(R.string.import_label)) } }) {
+    FullScreen(stringResource(R.string.library), dismiss, {
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            Action(Icons.Default.MoreVert, stringResource(R.string.library_menu)) { menu = true }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem({ Text(stringResource(R.string.import_open)) }, { menu = false; exchange.import {} })
+                DropdownMenuItem({ Text(stringResource(R.string.export_all)) }, { menu = false; exchange.exportAll() },
+                    enabled = vm.library.run { saved.size + own.size + recent.size } > 0)
+            }
+        }
+    }) {
         PrimaryTabRow(pager.targetPage) {
             listOf(stringResource(R.string.recent), stringResource(R.string.saved), stringResource(R.string.templates)).forEachIndexed { i, t ->
                 Tab(pager.targetPage == i, { scope.launch { pager.animateScrollToPage(i) } }, text = { Text(t) })

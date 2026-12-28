@@ -154,6 +154,9 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             }
             HorizontalDivider()
 
+            BackupSettings()
+            HorizontalDivider()
+
             Heading(R.string.language)
             Text(stringResource(R.string.language_sys))
             if (Build.VERSION.SDK_INT >= 33) TextButton({
@@ -164,6 +167,29 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
     if (sizeDialog) SizeDialog(
         stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
     ) { p, _ -> vm.chooseRoll(p) }
+}
+
+@Composable
+private fun BackupSettings() {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(Backup.enabled(ctx)) }
+    Heading(R.string.backup)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.backup_switch), Modifier.weight(1f))
+        Switch(on, { on = it; Backup.enable(ctx, it) })
+    }
+    Text(stringResource(if (on) R.string.backup_info else R.string.backup_off), style = MaterialTheme.typography.bodySmall)
+    if (!on) return
+    val last = remember { Backup.last(ctx) }
+    Text(if (last == null) stringResource(R.string.backup_never)
+        else stringResource(R.string.backup_last, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(last.first))),
+        style = MaterialTheme.typography.bodySmall)
+    if (last != null && last.second > 0) Text(stringResource(R.string.backup_skipped, last.second), color = MaterialTheme.colorScheme.error)
+    OutlinedButton({
+        // Die Sicherungsseite heißt je nach Hersteller anders; notfalls die Einstellungen selbst.
+        for (action in listOf("android.settings.BACKUP_AND_RESET_SETTINGS", Settings.ACTION_PRIVACY_SETTINGS, Settings.ACTION_SETTINGS))
+            if (runCatching { ctx.startActivity(Intent(action)) }.isSuccess) break
+    }) { Text(stringResource(R.string.backup_open)) }
 }
 
 private const val AUTHOR = "Folke Ashberg"

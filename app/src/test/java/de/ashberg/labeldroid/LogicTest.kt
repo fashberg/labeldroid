@@ -68,6 +68,17 @@ class LogicTest {
         assertEquals(170f, Layout.refit(u, u.copy(w = 40f), d).x, 0f)
     }
 
+    @Test fun touchingShowsExactAlignment() {
+        fun at(x: Float, y: Float = 30f, vararg o: Box) = Layout.touching(Box(x, y, 101f, 20f), o.toList(), 320f, 96f, 16f, 8f).toSet()
+        assertEquals(emptySet<Guide>(), at(50f))
+        assertEquals(setOf(Guide(true, 16f)), at(16f))
+        assertEquals(setOf(Guide(true, 304f)), at(203f))
+        // Ungerade Breite: Die Mitte liegt zwischen zwei Punkten und erscheint trotzdem genau einmal.
+        assertEquals(1, (100..120).count { Guide(true, 160f) in at(it.toFloat()) })
+        assertEquals(setOf(Guide(false, 48f)), at(50f, 38f))
+        assertEquals(setOf(Guide(true, 50f), Guide(false, 70f)), at(50f, 70f, Box(50f, 70f, 30f, 9f)))
+    }
+
     @Test fun counterSteps() {
         for ((a, b) in listOf("001" to "002", "1" to "2", "a" to "b", "9" to "10", "009" to "010", "999" to "1000", "z" to "aa", "Z" to "AA",
             "az" to "ba", "Az" to "Ba", "zz" to "aaa", "A9" to "A10", "INV-099" to "INV-100", "12b" to "12c", "7)" to "8)", "0" to "1"))
