@@ -19,8 +19,34 @@ object Templates {
         Builder(r, lang, Doc(lengthMm, tapeMm)).apply { office(); birthday(); xmas(); jars() }.out
 
     /** Vorlagentexte ohne Übersetzung; der Gerätetest erwartet eine leere Liste. */
-    fun untranslated(r: Renderer): Set<String> =
-        Builder(r, "en", Doc()).apply { office(); birthday(); xmas(); jars() }.missing
+    fun untranslated(r: Renderer, lang: String = "en"): Set<String> =
+        Builder(r, lang, Doc()).apply { office(); birthday(); xmas(); jars() }.missing
+
+    /** Englisch steht im Programm, die übrigen Sprachen in assets/templates: je Zeile der deutsche Text, ein Tabulator, die Übersetzung. */
+    private fun texts(r: Renderer, lang: String): Map<String, String> = if (lang == "en") TemplatesEn.TEXTS else
+        r.assets.open("templates/$lang.txt").bufferedReader().useLines { l -> l.filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') } }
+
+    /** Ersatz für Schriften ohne Buchstaben wie ć, ł oder ő; sonst mischt Android Zeichen einer anderen Schrift hinein. */
+    private val CENTRAL = mapOf(
+        "bubblegumsans" to "patrickhand", "schoolbell" to "patrickhand", "chewy" to "bangers", "fredoka" to "comfortaa", "sniglet" to "comfortaa",
+        "mountainsofchristmas" to "merienda", "niconne" to "courgette", "satisfy" to "courgette", "permanentmarker" to "kalam",
+        "rye" to "alfaslabone", "tangerine" to "greatvibes",
+    )
+
+    /** Dasselbe für Kyrillisch, das nur wenige der Schriften haben. */
+    private val CYRILLIC = listOf(
+        "greatvibes" to "allura alexbrush parisienne tangerine petitformalscript sacramento dancingscript",
+        "lobster" to "satisfy courgette kaushanscript grandhotel niconne yesteryear berkshireswash merienda",
+        "caveat" to "patrickhand kalam indieflower schoolbell permanentmarker",
+        "pacifico" to "chewy bubblegumsans bangers",
+        "amaticsc" to "mountainsofchristmas",
+        "comfortaa" to "fredoka sniglet righteous monoton",
+        "playfairdisplay" to "librebaskerville cinzel cinzeldecorative abrilfatface limelight uncialantiqua zillaslab rye alfaslabone",
+        "hack" to "specialelite courierprime",
+        "pressstart2p" to "vt323",
+        "montserrat" to "poppins josefinsans quicksand",
+        "oswald" to "archivonarrow barlowcondensed bebasneue anton staatliches",
+    ).flatMap { (to, from) -> from.split(" ").map { it to to } }.toMap()
 
     /** Kleinste Schrift in Punkten, die gedruckt noch gut lesbar ist (gut 1,3 mm). */
     const val MIN_SIZE = 11f
@@ -35,10 +61,12 @@ object Templates {
         private val wide = base.w >= 480
 
         val missing = mutableSetOf<String>()
+        private val letters = when (lang) { "bg" -> CYRILLIC; "hr", "hu", "pl" -> CENTRAL; else -> emptyMap() }
+        private val texts = if (lang == "de") emptyMap() else texts(r, lang)
 
         private fun tr(s: String): String {
             if (lang == "de") return s
-            TemplatesEn.TEXTS[s]?.let { return it }
+            texts[s]?.let { return it }
             if (s.any { it.isLetter() }) missing += s
             return s
         }
@@ -76,7 +104,7 @@ object Templates {
         ) {
             val bh = h * v
             val e = r.fitInto(
-                Element(0, Kind.TEXT, text = tr(s.removePrefix("~")), font = font, bold = bold, white = white, align = align),
+                Element(0, Kind.TEXT, text = tr(s.removePrefix("~")), font = letters[font] ?: font, bold = bold, white = white, align = align),
                 w.toFloat(), bh, 90f)
             add(e.copy(
                 x = when (align) { HAlign.LEFT -> x.toFloat(); HAlign.CENTER -> x + (w - e.w) / 2; HAlign.RIGHT -> x + w - e.w },

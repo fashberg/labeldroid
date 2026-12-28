@@ -187,7 +187,7 @@
     <string name="editor">Editor</string>
     <string name="snap_long">An Kanten, Mitte und Elementen einrasten</string>
     <string name="language">Sprache</string>
-    <string name="language_sys">Folgt der Systemsprache (Deutsch oder Englisch).</string>
+    <string name="language_sys">Richtet sich nach der Systemsprache.</string>
     <string name="version">Version %1$s</string>
     <string name="by">von %1$s</string>
     <string name="licenses">Lizenzen</string>

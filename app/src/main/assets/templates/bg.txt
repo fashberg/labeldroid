@@ -1,0 +1,204 @@
+Ordnerrücken	Гръб на класьор
+Ordnername	Име на класьора
+Ablage	Архив
+Thema	Тема
+Rechnungen	Фактури
+RECHNUNGEN	ФАКТУРИ
+2026 / Quartal	2026 / Тримесечие
+Steuer	Данъци
+STEUER	ДАНЪЦИ
+Jahr	Година
+Verträge	Договори
+Firma	Фирма
+Namensschild	Бадж с име
+Hallo, ich bin	Здравейте, аз съм
+Vorname	Име
+Türschild	Табела за врата
+BÜRO	ОФИС
+Name	Име
+Bitte anklopfen	Моля, почукайте
+Inventar	Инвентар
+Eigentum von …	Собственост на …
+WLAN-Zugang	Достъп до Wi-Fi
+Netzname	Име на мрежата
+Passwort	Парола
+Link als QR	Връзка като QR
+Titel	Заглавие
+Hier scannen	Сканирай тук
+Kontakt als QR	Контакт като QR
+Telefon	Телефон
+Netzteil	Захранване
+Gerät	Устройство
+12 V / 2 A	12 V / 2 A
+Kabel	Кабел
+Von → Nach	От → До
+Schlüssel	Ключ
+Raum	Стая
+Vertraulich	Поверително
+VERTRAULICH	ПОВЕРИТЕЛНО
+Empfänger	Получател
+Dringend	Спешно
+DRINGEND	СПЕШНО
+bis Datum	до дата
+Erledigt	Готово
+Erledigt am	Готово на
+Datum	Дата
+Zerbrechlich	Чупливо
+ZERBRECHLICH	ЧУПЛИВО
+Inhalt	Съдържание
+Paket	Пратка
+Paket für	Пратка за
+Absender	Подател
+Vor- und Nachname	Име и фамилия
+Straße, PLZ Ort	Улица, ПК Град
+Datenträger	Носител на данни
+Backup	Резервно копие
+Batterie gewechselt	Сменена батерия
+Gewechselt am	Сменена на
+Kaffeekasse	Каса за кафе
+Betrag	Сума
+Leihgabe	Дадено назаем
+Leihgabe von	Назаем от
+Nächste Prüfung	Следваща проверка
+MM / JJJJ	ММ / ГГГГ
+Alles Gute	Всичко най-добро
+Happy Birthday	Честит рожден ден
+Zahl groß	Голямо число
+Alles Gute!	Честито!
+Schnörkel elegant	Елегантни завъртулки
+Zum Geburtstag	За рождения ден
+Geschenkanhänger	Етикет за подарък
+Für	За
+Von mir für dich	От мен за теб
+Von	От
+Kindergeburtstag	Детски рожден ден
+Party bei	Парти при
+Mitgebsel	Подаръче за гост
+Danke, dass du da warst,	Благодаря, че дойде,
+Einladung	Покана
+Einladung zum Fest	Покана за празник
+Name wird 40	Име става на 40
+Datum und Uhrzeit	Дата и час
+Superheld	Супергерой
+HAPPY BIRTHDAY	ЧЕСТИТ РОЖДЕН ДЕН
+Königin	Кралица
+Heute regiert	Днес управлява
+Retro-Party	Ретро парти
+PARTY TIME	ВРЕМЕ ЗА ПАРТИ
+Name wird 50	Име става на 50
+Neon	Неон
+PARTY	ПАРТИ
+Kuchenbuffet	Бюфет с торти
+Kuchen von	Тортата е от
+Zum Anstoßen	За наздравица
+Prost auf	Наздраве за
+Gästebuch	Книга за гости
+Name und Datum	Име и дата
+Tischkarte	Картичка за маса
+Gast	Гост
+Pfote & Party	Лапички и парти
+Wuff! Alles Gute	Бау! Честито
+Fußballfan	Футболен фен
+Anpfiff für	Начален удар за
+Gutschein	Ваучер
+wofür?	за какво?
+Frohe Weihnachten	Весела Коледа
+Merry Christmas	Merry Christmas
+Frohes Fest	Весели празници
+wünscht Familie …	пожелава семейство …
+Geschenk für	Подарък за
+Vom Christkind	От ангелче
+Vom Christkind für	От ангелче за
+Vom Weihnachtsmann	От Дядо Коледа
+Vom Weihnachtsmann für	От Дядо Коледа за
+Nordpol-Express	Експрес Северен полюс
+NORDPOL EXPRESS	ЕКСПРЕС СЕВЕРЕН ПОЛЮС
+Erst am 24.12. öffnen!	Отвори чак на 25.12.!
+Nicht vor dem 24.	Не преди 25-и
+NICHT VOR DEM 24. ÖFFNEN	НЕ ОТВАРЯЙ ПРЕДИ 25.12.
+Schneemann	Снежен човек
+Winterzauber	Зимна магия
+Schneeflocken	Снежинки
+Let it snow	Let it snow
+Rentierpost	Еленска поща
+Rentierpost für	Еленска поща за
+Sternenglanz	Звезден блясък
+Stille Nacht	Тиха нощ
+Plätzchen	Коледни сладки
+Sorte	Вид
+Gebrannte Mandeln	Захаросани бадеми
+von Name	от Име
+Glühwein	Греяно вино
+Jahrgang	Реколта
+Lebkuchen	Меденки
+gebacken am	изпечени на
+Adventskalender	Коледен календар
+Dezember	Декември
+Nikolaus	Свети Николай
+Vom Nikolaus für	От Свети Николай за
+Christbaumkugeln	Коледни топки
+Baumschmuck	Украса за елхата
+Farbe / Inhalt	Цвят / съдържание
+Lichterkette	Лампички
+Raum / Länge	Стая / дължина
+Weihnachtsdeko	Коледна украса
+WEIHNACHTSDEKO	КОЛЕДНА УКРАСА
+Kisteninhalt	Съдържание на кутията
+Engelsgruß	Поздрав от ангел
+Glöckchen	Звънчета
+Kling, Glöckchen	Звънчета звънят
+Guten Rutsch	Честита Нова година
+wünscht Name	пожелава Име
+Erdbeermarmelade	Сладко от ягоди
+Himbeere-Vanille	Малина с ванилия
+Hausgemacht	Домашно приготвено
+abgefüllt am	затворено на
+Kirschkonfitüre	Сладко от череши
+Aprikose	Кайсия
+Pflaumenmus	Мармалад от сливи
+nach Omas Rezept, Jahr	по рецепта на баба, година
+Blaubeere	Боровинка
+Apfelgelee	Желе от ябълки
+Quittengelee	Желе от дюли
+Orangenmarmelade	Мармалад от портокали
+Orange	Портокал
+Zitronencurd	Лимонов крем
+Lemon Curd	Лимонов крем
+haltbar bis	годно до
+Traubengelee	Желе от грозде
+Birne-Zimt	Круша с канела
+Eigene Sorte	Собствен вкус
+mit Liebe gemacht	направено с любов
+Omas Küche	Бабината кухня
+Aus Omas Küche	От бабината кухня
+Sorte und Jahr	Вид и година
+Selbstgemacht von	Домашно, приготвено от
+Honig	Мед
+Imker / Jahr	Пчелар / година
+Chutney	Чътни
+Scharfe Soße	Лют сос
+SCHARF!	ЛЮТО!
+Schärfegrad	Степен на лютост
+Essiggurken	Кисели краставички
+eingelegt am	затворени на
+Tomatensoße	Доматен сос
+gekocht am	сготвено на
+Pesto	Песто
+Kräutersalz	Билкова сол
+Kräuter	Билки
+Gewürz	Подправка
+Likör	Ликьор
+Likörsorte	Вид ликьор
+20 % Vol. · Jahr	20 % об. · Година
+Sirup	Сироп
+Holunderblütensirup	Сироп от бъз
+Tee	Чай
+Teemischung	Чаена смес
+Mehl & Co.	Брашно и др.
+Mehl Type 550	Брашно тип 500
+Tiefgekühlt	Замразено
+Gericht	Ястие
+eingefroren am	замразено на
+Backmischung	Смес за печене
+Rezept	Рецепта
+Süße Grüße	Сладки поздрави

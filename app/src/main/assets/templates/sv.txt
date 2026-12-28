@@ -1,0 +1,204 @@
+Ordnerrücken	Pärmrygg
+Ordnername	Pärmens namn
+Ablage	Arkiv
+Thema	Ämne
+Rechnungen	Fakturor
+RECHNUNGEN	FAKTUROR
+2026 / Quartal	2026 / Kvartal
+Steuer	Skatt
+STEUER	SKATT
+Jahr	År
+Verträge	Avtal
+Firma	Företag
+Namensschild	Namnskylt
+Hallo, ich bin	Hej, jag heter
+Vorname	Förnamn
+Türschild	Dörrskylt
+BÜRO	KONTOR
+Name	Namn
+Bitte anklopfen	Knacka på
+Inventar	Inventarie
+Eigentum von …	Tillhör …
+WLAN-Zugang	Wifi-inloggning
+Netzname	Nätverksnamn
+Passwort	Lösenord
+Link als QR	Länk som QR
+Titel	Titel
+Hier scannen	Skanna här
+Kontakt als QR	Kontakt som QR
+Telefon	Telefon
+Netzteil	Nätadapter
+Gerät	Enhet
+12 V / 2 A	12 V / 2 A
+Kabel	Kabel
+Von → Nach	Från → Till
+Schlüssel	Nyckel
+Raum	Rum
+Vertraulich	Konfidentiellt
+VERTRAULICH	KONFIDENTIELLT
+Empfänger	Mottagare
+Dringend	Brådskande
+DRINGEND	BRÅDSKANDE
+bis Datum	senast datum
+Erledigt	Klart
+Erledigt am	Klart den
+Datum	Datum
+Zerbrechlich	Ömtåligt
+ZERBRECHLICH	ÖMTÅLIGT
+Inhalt	Innehåll
+Paket	Paket
+Paket für	Paket till
+Absender	Avsändare
+Vor- und Nachname	För- och efternamn
+Straße, PLZ Ort	Gata, postnr ort
+Datenträger	Lagringsmedium
+Backup	Backup
+Batterie gewechselt	Batteri bytt
+Gewechselt am	Bytt den
+Kaffeekasse	Kaffekassa
+Betrag	Belopp
+Leihgabe	Utlånad
+Leihgabe von	Lånad från
+Nächste Prüfung	Nästa kontroll
+MM / JJJJ	MM / ÅÅÅÅ
+Alles Gute	Grattis
+Happy Birthday	Grattis på födelsedagen
+Zahl groß	Stor siffra
+Alles Gute!	Grattis!
+Schnörkel elegant	Eleganta snirklar
+Zum Geburtstag	På födelsedagen
+Geschenkanhänger	Presentetikett
+Für	Till
+Von mir für dich	Från mig till dig
+Von	Från
+Kindergeburtstag	Barnkalas
+Party bei	Kalas hos
+Mitgebsel	Godispåse
+Danke, dass du da warst,	Tack för att du kom,
+Einladung	Inbjudan
+Einladung zum Fest	Inbjudan till fest
+Name wird 40	Namn fyller 40
+Datum und Uhrzeit	Datum och tid
+Superheld	Superhjälte
+HAPPY BIRTHDAY	GRATTIS
+Königin	Drottning
+Heute regiert	Idag regerar
+Retro-Party	Retrofest
+PARTY TIME	PARTY TIME
+Name wird 50	Namn fyller 50
+Neon	Neon
+PARTY	PARTY
+Kuchenbuffet	Kakbuffé
+Kuchen von	Bakad av
+Zum Anstoßen	Skål
+Prost auf	Skål för
+Gästebuch	Gästbok
+Name und Datum	Namn och datum
+Tischkarte	Placeringskort
+Gast	Gäst
+Pfote & Party	Tass & kalas
+Wuff! Alles Gute	Voff! Grattis
+Fußballfan	Fotbollsfan
+Anpfiff für	Avspark för
+Gutschein	Presentkort
+wofür?	på vad?
+Frohe Weihnachten	God jul
+Merry Christmas	Merry Christmas
+Frohes Fest	Trevlig helg
+wünscht Familie …	önskar familjen …
+Geschenk für	Julklapp till
+Vom Christkind	Från en ängel
+Vom Christkind für	Från en ängel till
+Vom Weihnachtsmann	Från tomten
+Vom Weihnachtsmann für	Från tomten till
+Nordpol-Express	Nordpolsexpressen
+NORDPOL EXPRESS	NORDPOLSEXPRESSEN
+Erst am 24.12. öffnen!	Öppnas först 24/12!
+Nicht vor dem 24.	Inte före den 24:e
+NICHT VOR DEM 24. ÖFFNEN	ÖPPNAS INTE FÖRE DEN 24:E
+Schneemann	Snögubbe
+Winterzauber	Vintermagi
+Schneeflocken	Snöflingor
+Let it snow	Let it snow
+Rentierpost	Renpost
+Rentierpost für	Renpost till
+Sternenglanz	Stjärnglans
+Stille Nacht	Stilla natt
+Plätzchen	Småkakor
+Sorte	Sort
+Gebrannte Mandeln	Brända mandlar
+von Name	från Namn
+Glühwein	Glögg
+Jahrgang	Årgång
+Lebkuchen	Pepparkakor
+gebacken am	bakade den
+Adventskalender	Adventskalender
+Dezember	December
+Nikolaus	Tomtenisse
+Vom Nikolaus für	Från tomtenissen till
+Christbaumkugeln	Julgranskulor
+Baumschmuck	Julgranspynt
+Farbe / Inhalt	Färg / innehåll
+Lichterkette	Ljusslinga
+Raum / Länge	Rum / längd
+Weihnachtsdeko	Julpynt
+WEIHNACHTSDEKO	JULPYNT
+Kisteninhalt	Lådans innehåll
+Engelsgruß	Änglahälsning
+Glöckchen	Bjällror
+Kling, Glöckchen	Bjällerklang
+Guten Rutsch	Gott nytt år
+wünscht Name	önskar Namn
+Erdbeermarmelade	Jordgubbssylt
+Himbeere-Vanille	Hallon & vanilj
+Hausgemacht	Hemgjort
+abgefüllt am	tappad den
+Kirschkonfitüre	Körsbärssylt
+Aprikose	Aprikos
+Pflaumenmus	Plommonmos
+nach Omas Rezept, Jahr	mormors recept, år
+Blaubeere	Blåbär
+Apfelgelee	Äppelgelé
+Quittengelee	Kvittengelé
+Orangenmarmelade	Apelsinmarmelad
+Orange	Apelsin
+Zitronencurd	Citroncurd
+Lemon Curd	Lemon Curd
+haltbar bis	bäst före
+Traubengelee	Druvgelé
+Birne-Zimt	Päron & kanel
+Eigene Sorte	Egen sort
+mit Liebe gemacht	gjord med kärlek
+Omas Küche	Mormors kök
+Aus Omas Küche	Från mormors kök
+Sorte und Jahr	Sort och år
+Selbstgemacht von	Hemgjort av
+Honig	Honung
+Imker / Jahr	Biodlare / år
+Chutney	Chutney
+Scharfe Soße	Stark sås
+SCHARF!	STARK!
+Schärfegrad	Styrka
+Essiggurken	Ättiksgurka
+eingelegt am	inlagd den
+Tomatensoße	Tomatsås
+gekocht am	kokt den
+Pesto	Pesto
+Kräutersalz	Örtsalt
+Kräuter	Örter
+Gewürz	Krydda
+Likör	Likör
+Likörsorte	Likörsort
+20 % Vol. · Jahr	20 % vol. · År
+Sirup	Saft
+Holunderblütensirup	Flädersaft
+Tee	Te
+Teemischung	Teblandning
+Mehl & Co.	Mjöl & co.
+Mehl Type 550	Vetemjöl special
+Tiefgekühlt	Fryst
+Gericht	Maträtt
+eingefroren am	infryst den
+Backmischung	Bakmix
+Rezept	Recept
+Süße Grüße	Söta hälsningar

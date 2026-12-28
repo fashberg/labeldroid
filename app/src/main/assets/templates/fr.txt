@@ -1,0 +1,204 @@
+Ordnerrücken	Dos de classeur
+Ordnername	Nom du classeur
+Ablage	Classement
+Thema	Sujet
+Rechnungen	Factures
+RECHNUNGEN	FACTURES
+2026 / Quartal	2026 / Trimestre
+Steuer	Impôts
+STEUER	IMPÔTS
+Jahr	Année
+Verträge	Contrats
+Firma	Société
+Namensschild	Badge
+Hallo, ich bin	Bonjour, je suis
+Vorname	Prénom
+Türschild	Plaque de porte
+BÜRO	BUREAU
+Name	Prénom
+Bitte anklopfen	Frapper avant d'entrer
+Inventar	Inventaire
+Eigentum von …	Propriété de …
+WLAN-Zugang	Accès Wi-Fi
+Netzname	Nom du réseau
+Passwort	Mot de passe
+Link als QR	Lien en QR
+Titel	Titre
+Hier scannen	Scannez-moi
+Kontakt als QR	Contact en QR
+Telefon	Téléphone
+Netzteil	Alimentation
+Gerät	Appareil
+12 V / 2 A	12 V / 2 A
+Kabel	Câble
+Von → Nach	De → Vers
+Schlüssel	Clé
+Raum	Pièce
+Vertraulich	Confidentiel
+VERTRAULICH	CONFIDENTIEL
+Empfänger	Destinataire
+Dringend	Urgent
+DRINGEND	URGENT
+bis Datum	avant le (date)
+Erledigt	Fait
+Erledigt am	Fait le
+Datum	Date
+Zerbrechlich	Fragile
+ZERBRECHLICH	FRAGILE
+Inhalt	Contenu
+Paket	Colis
+Paket für	Colis pour
+Absender	Expéditeur
+Vor- und Nachname	Prénom et nom
+Straße, PLZ Ort	Rue, code postal ville
+Datenträger	Support de données
+Backup	Sauvegarde
+Batterie gewechselt	Pile changée
+Gewechselt am	Changée le
+Kaffeekasse	Caisse café
+Betrag	Montant
+Leihgabe	Prêt
+Leihgabe von	Prêté par
+Nächste Prüfung	Prochain contrôle
+MM / JJJJ	MM / AAAA
+Alles Gute	Bon anniversaire
+Happy Birthday	Joyeux anniversaire
+Zahl groß	Grand chiffre
+Alles Gute!	Félicitations !
+Schnörkel elegant	Volutes élégantes
+Zum Geburtstag	Joyeux anniversaire
+Geschenkanhänger	Étiquette cadeau
+Für	Pour
+Von mir für dich	De moi pour toi
+Von	De
+Kindergeburtstag	Anniversaire d'enfant
+Party bei	Fête chez
+Mitgebsel	Petit cadeau d'invité
+Danke, dass du da warst,	Merci de ta visite,
+Einladung	Invitation
+Einladung zum Fest	Vous êtes invités
+Name wird 40	Prénom a 40 ans
+Datum und Uhrzeit	Date et heure
+Superheld	Super-héros
+HAPPY BIRTHDAY	JOYEUX ANNIVERSAIRE
+Königin	Reine
+Heute regiert	Aujourd'hui règne
+Retro-Party	Soirée rétro
+PARTY TIME	C'EST LA FÊTE
+Name wird 50	Prénom a 50 ans
+Neon	Néon
+PARTY	FÊTE
+Kuchenbuffet	Buffet de gâteaux
+Kuchen von	Gâteau de
+Zum Anstoßen	À la tienne
+Prost auf	Trinquons à
+Gästebuch	Livre d'or
+Name und Datum	Nom et date
+Tischkarte	Marque-place
+Gast	Invité
+Pfote & Party	Pattes en fête
+Wuff! Alles Gute	Ouaf ! Bon anniversaire
+Fußballfan	Fan de foot
+Anpfiff für	Coup d'envoi pour
+Gutschein	Bon cadeau
+wofür?	pour quoi ?
+Frohe Weihnachten	Joyeux Noël
+Merry Christmas	Merry Christmas
+Frohes Fest	Joyeuses fêtes
+wünscht Familie …	de la famille …
+Geschenk für	Cadeau pour
+Vom Christkind	Du petit Jésus
+Vom Christkind für	Du petit Jésus pour
+Vom Weihnachtsmann	Du Père Noël
+Vom Weihnachtsmann für	Du Père Noël pour
+Nordpol-Express	Pôle Nord Express
+NORDPOL EXPRESS	PÔLE NORD EXPRESS
+Erst am 24.12. öffnen!	À ouvrir le 25 décembre !
+Nicht vor dem 24.	Pas avant le 25
+NICHT VOR DEM 24. ÖFFNEN	NE PAS OUVRIR AVANT LE 25
+Schneemann	Bonhomme de neige
+Winterzauber	Magie de l'hiver
+Schneeflocken	Flocons de neige
+Let it snow	Vive la neige
+Rentierpost	Courrier des rennes
+Rentierpost für	Courrier des rennes pour
+Sternenglanz	Éclat d'étoiles
+Stille Nacht	Douce nuit
+Plätzchen	Biscuits de Noël
+Sorte	Variété
+Gebrannte Mandeln	Amandes pralinées
+von Name	de Prénom
+Glühwein	Vin chaud
+Jahrgang	Millésime
+Lebkuchen	Pain d'épices
+gebacken am	cuit le
+Adventskalender	Calendrier de l'Avent
+Dezember	Décembre
+Nikolaus	Saint Nicolas
+Vom Nikolaus für	De saint Nicolas pour
+Christbaumkugeln	Boules de Noël
+Baumschmuck	Déco du sapin
+Farbe / Inhalt	Couleur / contenu
+Lichterkette	Guirlande lumineuse
+Raum / Länge	Pièce / longueur
+Weihnachtsdeko	Décorations de Noël
+WEIHNACHTSDEKO	DÉCO DE NOËL
+Kisteninhalt	Contenu du carton
+Engelsgruß	Message d'un ange
+Glöckchen	Clochettes
+Kling, Glöckchen	Vive le vent
+Guten Rutsch	Bonne année
+wünscht Name	de la part de Prénom
+Erdbeermarmelade	Confiture de fraises
+Himbeere-Vanille	Framboise-vanille
+Hausgemacht	Fait maison
+abgefüllt am	mis en pot le
+Kirschkonfitüre	Confiture de cerises
+Aprikose	Abricot
+Pflaumenmus	Crème de pruneaux
+nach Omas Rezept, Jahr	recette de mamie, année
+Blaubeere	Myrtille
+Apfelgelee	Gelée de pommes
+Quittengelee	Gelée de coings
+Orangenmarmelade	Marmelade d'oranges
+Orange	Orange
+Zitronencurd	Crème de citron
+Lemon Curd	Lemon curd
+haltbar bis	à consommer avant
+Traubengelee	Gelée de raisin
+Birne-Zimt	Poire-cannelle
+Eigene Sorte	Recette perso
+mit Liebe gemacht	fait avec amour
+Omas Küche	Cuisine de mamie
+Aus Omas Küche	De la cuisine de mamie
+Sorte und Jahr	Variété et année
+Selbstgemacht von	Fait maison par
+Honig	Miel
+Imker / Jahr	Apiculteur / année
+Chutney	Chutney
+Scharfe Soße	Sauce piquante
+SCHARF!	ÇA PIQUE !
+Schärfegrad	Force du piment
+Essiggurken	Cornichons
+eingelegt am	mis en bocal le
+Tomatensoße	Sauce tomate
+gekocht am	cuisiné le
+Pesto	Pesto
+Kräutersalz	Sel aux herbes
+Kräuter	Herbes
+Gewürz	Épice
+Likör	Liqueur
+Likörsorte	Type de liqueur
+20 % Vol. · Jahr	20 % vol. · Année
+Sirup	Sirop
+Holunderblütensirup	Sirop de sureau
+Tee	Thé
+Teemischung	Mélange de thés
+Mehl & Co.	Farines et Cie
+Mehl Type 550	Farine T55
+Tiefgekühlt	Surgelé
+Gericht	Plat
+eingefroren am	congelé le
+Backmischung	Préparation à gâteau
+Rezept	Recette
+Süße Grüße	Douces pensées

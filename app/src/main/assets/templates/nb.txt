@@ -1,0 +1,204 @@
+Ordnerrücken	Permrygg
+Ordnername	Permnavn
+Ablage	Arkiv
+Thema	Emne
+Rechnungen	Fakturaer
+RECHNUNGEN	FAKTURAER
+2026 / Quartal	2026 / Kvartal
+Steuer	Skatt
+STEUER	SKATT
+Jahr	År
+Verträge	Avtaler
+Firma	Firma
+Namensschild	Navneskilt
+Hallo, ich bin	Hei, jeg heter
+Vorname	Fornavn
+Türschild	Dørskilt
+BÜRO	KONTOR
+Name	Navn
+Bitte anklopfen	Vennligst bank på
+Inventar	Inventar
+Eigentum von …	Tilhører …
+WLAN-Zugang	Wi-Fi-tilgang
+Netzname	Nettverksnavn
+Passwort	Passord
+Link als QR	Lenke som QR
+Titel	Tittel
+Hier scannen	Skann her
+Kontakt als QR	Kontakt som QR
+Telefon	Telefon
+Netzteil	Strømadapter
+Gerät	Enhet
+12 V / 2 A	12 V / 2 A
+Kabel	Kabel
+Von → Nach	Fra → Til
+Schlüssel	Nøkkel
+Raum	Rom
+Vertraulich	Konfidensielt
+VERTRAULICH	KONFIDENSIELT
+Empfänger	Mottaker
+Dringend	Haster
+DRINGEND	HASTER
+bis Datum	innen dato
+Erledigt	Utført
+Erledigt am	Utført den
+Datum	Dato
+Zerbrechlich	Knuselig
+ZERBRECHLICH	KNUSELIG
+Inhalt	Innhold
+Paket	Pakke
+Paket für	Pakke til
+Absender	Avsender
+Vor- und Nachname	For- og etternavn
+Straße, PLZ Ort	Gate, postnr. sted
+Datenträger	Lagringsmedium
+Backup	Backup
+Batterie gewechselt	Batteri byttet
+Gewechselt am	Byttet den
+Kaffeekasse	Kaffekasse
+Betrag	Beløp
+Leihgabe	Utlånt
+Leihgabe von	Lånt fra
+Nächste Prüfung	Neste kontroll
+MM / JJJJ	MM / ÅÅÅÅ
+Alles Gute	Gratulerer
+Happy Birthday	Gratulerer med dagen
+Zahl groß	Stort tall
+Alles Gute!	Gratulerer!
+Schnörkel elegant	Elegante snirkler
+Zum Geburtstag	Til bursdagen
+Geschenkanhänger	Gavelapp
+Für	Til
+Von mir für dich	Fra meg til deg
+Von	Fra
+Kindergeburtstag	Barnebursdag
+Party bei	Bursdag hos
+Mitgebsel	Godtepose
+Danke, dass du da warst,	Takk for at du kom,
+Einladung	Invitasjon
+Einladung zum Fest	Invitasjon til fest
+Name wird 40	Navn fyller 40
+Datum und Uhrzeit	Dato og klokkeslett
+Superheld	Superhelt
+HAPPY BIRTHDAY	GRATULERER
+Königin	Dronning
+Heute regiert	I dag regjerer
+Retro-Party	Retrofest
+PARTY TIME	PARTY TIME
+Name wird 50	Navn fyller 50
+Neon	Neon
+PARTY	PARTY
+Kuchenbuffet	Kakebuffet
+Kuchen von	Bakt av
+Zum Anstoßen	Skål
+Prost auf	Skål for
+Gästebuch	Gjestebok
+Name und Datum	Navn og dato
+Tischkarte	Bordkort
+Gast	Gjest
+Pfote & Party	Pote og fest
+Wuff! Alles Gute	Voff! Gratulerer
+Fußballfan	Fotballfan
+Anpfiff für	Avspark for
+Gutschein	Gavekort
+wofür?	på hva?
+Frohe Weihnachten	God jul
+Merry Christmas	Merry Christmas
+Frohes Fest	Gledelig jul
+wünscht Familie …	ønsker familien …
+Geschenk für	Gave til
+Vom Christkind	Fra en engel
+Vom Christkind für	Fra en engel til
+Vom Weihnachtsmann	Fra julenissen
+Vom Weihnachtsmann für	Fra julenissen til
+Nordpol-Express	Nordpolekspressen
+NORDPOL EXPRESS	NORDPOLEKSPRESSEN
+Erst am 24.12. öffnen!	Åpnes 24. desember!
+Nicht vor dem 24.	Ikke før den 24.
+NICHT VOR DEM 24. ÖFFNEN	MÅ IKKE ÅPNES FØR DEN 24.
+Schneemann	Snømann
+Winterzauber	Vintermagi
+Schneeflocken	Snøfnugg
+Let it snow	Let it snow
+Rentierpost	Reinsdyrpost
+Rentierpost für	Reinsdyrpost til
+Sternenglanz	Stjerneglans
+Stille Nacht	Glade jul
+Plätzchen	Småkaker
+Sorte	Sort
+Gebrannte Mandeln	Brente mandler
+von Name	fra Navn
+Glühwein	Gløgg
+Jahrgang	Årgang
+Lebkuchen	Pepperkaker
+gebacken am	bakt den
+Adventskalender	Adventskalender
+Dezember	Desember
+Nikolaus	Fjøsnissen
+Vom Nikolaus für	Fra fjøsnissen til
+Christbaumkugeln	Julekuler
+Baumschmuck	Juletrepynt
+Farbe / Inhalt	Farge / innhold
+Lichterkette	Lyslenke
+Raum / Länge	Rom / lengde
+Weihnachtsdeko	Julepynt
+WEIHNACHTSDEKO	JULEPYNT
+Kisteninhalt	Innhold i esken
+Engelsgruß	Englehilsen
+Glöckchen	Bjeller
+Kling, Glöckchen	Bjelleklang
+Guten Rutsch	Godt nytt år
+wünscht Name	ønsker Navn
+Erdbeermarmelade	Jordbærsyltetøy
+Himbeere-Vanille	Bringebær og vanilje
+Hausgemacht	Hjemmelaget
+abgefüllt am	tappet den
+Kirschkonfitüre	Kirsebærsyltetøy
+Aprikose	Aprikos
+Pflaumenmus	Plommemos
+nach Omas Rezept, Jahr	bestemors oppskrift, år
+Blaubeere	Blåbær
+Apfelgelee	Eplegelé
+Quittengelee	Kvedegelé
+Orangenmarmelade	Appelsinmarmelade
+Orange	Appelsin
+Zitronencurd	Sitroncurd
+Lemon Curd	Lemon Curd
+haltbar bis	best før
+Traubengelee	Druegelé
+Birne-Zimt	Pære og kanel
+Eigene Sorte	Egen sort
+mit Liebe gemacht	laget med kjærlighet
+Omas Küche	Bestemors kjøkken
+Aus Omas Küche	Fra bestemors kjøkken
+Sorte und Jahr	Sort og år
+Selbstgemacht von	Hjemmelaget av
+Honig	Honning
+Imker / Jahr	Birøkter / år
+Chutney	Chutney
+Scharfe Soße	Sterk saus
+SCHARF!	STERK!
+Schärfegrad	Styrke
+Essiggurken	Sylteagurk
+eingelegt am	syltet den
+Tomatensoße	Tomatsaus
+gekocht am	kokt den
+Pesto	Pesto
+Kräutersalz	Urtesalt
+Kräuter	Urter
+Gewürz	Krydder
+Likör	Likør
+Likörsorte	Likørtype
+20 % Vol. · Jahr	20 % vol. · År
+Sirup	Saft
+Holunderblütensirup	Hylleblomstsaft
+Tee	Te
+Teemischung	Teblanding
+Mehl & Co.	Mel og co.
+Mehl Type 550	Siktet hvetemel
+Tiefgekühlt	Frossenmat
+Gericht	Matrett
+eingefroren am	fryst den
+Backmischung	Bakemiks
+Rezept	Oppskrift
+Süße Grüße	Søte hilsener

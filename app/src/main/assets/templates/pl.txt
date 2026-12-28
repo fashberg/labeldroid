@@ -1,0 +1,204 @@
+Ordnerrücken	Grzbiet segregatora
+Ordnername	Nazwa segregatora
+Ablage	Archiwum
+Thema	Temat
+Rechnungen	Faktury
+RECHNUNGEN	FAKTURY
+2026 / Quartal	2026 / Kwartał
+Steuer	Podatki
+STEUER	PODATKI
+Jahr	Rok
+Verträge	Umowy
+Firma	Firma
+Namensschild	Identyfikator
+Hallo, ich bin	Cześć, jestem
+Vorname	Imię
+Türschild	Tabliczka na drzwi
+BÜRO	BIURO
+Name	Imię
+Bitte anklopfen	Proszę pukać
+Inventar	Inwentarz
+Eigentum von …	Własność: …
+WLAN-Zugang	Dostęp do Wi-Fi
+Netzname	Nazwa sieci
+Passwort	Hasło
+Link als QR	Link jako QR
+Titel	Tytuł
+Hier scannen	Zeskanuj mnie
+Kontakt als QR	Kontakt jako QR
+Telefon	Telefon
+Netzteil	Zasilacz
+Gerät	Urządzenie
+12 V / 2 A	12 V / 2 A
+Kabel	Kabel
+Von → Nach	Skąd → Dokąd
+Schlüssel	Klucz
+Raum	Pomieszczenie
+Vertraulich	Poufne
+VERTRAULICH	POUFNE
+Empfänger	Odbiorca
+Dringend	Pilne
+DRINGEND	PILNE
+bis Datum	do (data)
+Erledigt	Załatwione
+Erledigt am	Załatwiono dnia
+Datum	Data
+Zerbrechlich	Ostrożnie, szkło
+ZERBRECHLICH	OSTROŻNIE, SZKŁO
+Inhalt	Zawartość
+Paket	Paczka
+Paket für	Paczka dla
+Absender	Nadawca
+Vor- und Nachname	Imię i nazwisko
+Straße, PLZ Ort	Ulica, kod miejscowość
+Datenträger	Nośnik danych
+Backup	Kopia zapasowa
+Batterie gewechselt	Wymiana baterii
+Gewechselt am	Wymieniono dnia
+Kaffeekasse	Składka na kawę
+Betrag	Kwota
+Leihgabe	Wypożyczone
+Leihgabe von	Wypożyczone od
+Nächste Prüfung	Następny przegląd
+MM / JJJJ	MM / RRRR
+Alles Gute	Wszystkiego najlepszego
+Happy Birthday	Sto lat
+Zahl groß	Duża liczba
+Alles Gute!	Wszystkiego najlepszego!
+Schnörkel elegant	Eleganckie zawijasy
+Zum Geburtstag	W dniu urodzin
+Geschenkanhänger	Zawieszka na prezent
+Für	Dla
+Von mir für dich	Ode mnie dla Ciebie
+Von	Od
+Kindergeburtstag	Urodziny dziecka
+Party bei	Impreza u
+Mitgebsel	Upominek dla gości
+Danke, dass du da warst,	Dzięki za przyjście,
+Einladung	Zaproszenie
+Einladung zum Fest	Zapraszamy na przyjęcie
+Name wird 40	Imię kończy 40 lat
+Datum und Uhrzeit	Data i godzina
+Superheld	Superbohater
+HAPPY BIRTHDAY	STO LAT
+Königin	Królowa
+Heute regiert	Dziś rządzi
+Retro-Party	Impreza retro
+PARTY TIME	CZAS NA IMPREZĘ
+Name wird 50	Imię kończy 50 lat
+Neon	Neon
+PARTY	IMPREZA
+Kuchenbuffet	Bufet z ciastami
+Kuchen von	Ciasto od
+Zum Anstoßen	Na toast
+Prost auf	Wypijmy za
+Gästebuch	Księga gości
+Name und Datum	Imię i data
+Tischkarte	Winietka
+Gast	Gość
+Pfote & Party	Łapki i impreza
+Wuff! Alles Gute	Hau! Sto lat
+Fußballfan	Kibic
+Anpfiff für	Pierwszy gwizdek dla
+Gutschein	Bon
+wofür?	na co?
+Frohe Weihnachten	Wesołych Świąt
+Merry Christmas	Merry Christmas
+Frohes Fest	Radosnych Świąt
+wünscht Familie …	życzy rodzina …
+Geschenk für	Prezent dla
+Vom Christkind	Od Aniołka
+Vom Christkind für	Od Aniołka dla
+Vom Weihnachtsmann	Od Mikołaja
+Vom Weihnachtsmann für	Od Mikołaja dla
+Nordpol-Express	Ekspres polarny
+NORDPOL EXPRESS	EKSPRES POLARNY
+Erst am 24.12. öffnen!	Otworzyć dopiero 24.12!
+Nicht vor dem 24.	Nie przed 24.
+NICHT VOR DEM 24. ÖFFNEN	NIE OTWIERAĆ PRZED 24.
+Schneemann	Bałwan
+Winterzauber	Magia zimy
+Schneeflocken	Płatki śniegu
+Let it snow	Pada śnieg
+Rentierpost	Poczta reniferowa
+Rentierpost für	Poczta reniferowa dla
+Sternenglanz	Blask gwiazd
+Stille Nacht	Cicha noc
+Plätzchen	Ciasteczka
+Sorte	Rodzaj
+Gebrannte Mandeln	Migdały w karmelu
+von Name	od: imię
+Glühwein	Grzaniec
+Jahrgang	Rocznik
+Lebkuchen	Pierniki
+gebacken am	upieczono dnia
+Adventskalender	Kalendarz adwentowy
+Dezember	Grudzień
+Nikolaus	Mikołajki
+Vom Nikolaus für	Od Świętego Mikołaja dla
+Christbaumkugeln	Bombki
+Baumschmuck	Ozdoby choinkowe
+Farbe / Inhalt	Kolor / zawartość
+Lichterkette	Lampki choinkowe
+Raum / Länge	Pokój / długość
+Weihnachtsdeko	Ozdoby świąteczne
+WEIHNACHTSDEKO	OZDOBY ŚWIĄTECZNE
+Kisteninhalt	Zawartość pudła
+Engelsgruß	Anielskie życzenia
+Glöckchen	Dzwoneczki
+Kling, Glöckchen	Dzwonią dzwonki sań
+Guten Rutsch	Szczęśliwego Nowego Roku
+wünscht Name	życzy Imię
+Erdbeermarmelade	Dżem truskawkowy
+Himbeere-Vanille	Malina z wanilią
+Hausgemacht	Domowej roboty
+abgefüllt am	data napełnienia
+Kirschkonfitüre	Konfitura wiśniowa
+Aprikose	Morela
+Pflaumenmus	Powidła śliwkowe
+nach Omas Rezept, Jahr	przepis babci, rok
+Blaubeere	Borówka
+Apfelgelee	Galaretka jabłkowa
+Quittengelee	Galaretka z pigwy
+Orangenmarmelade	Marmolada pomarańczowa
+Orange	Pomarańcza
+Zitronencurd	Krem cytrynowy
+Lemon Curd	Lemon curd
+haltbar bis	najlepiej spożyć przed
+Traubengelee	Galaretka winogronowa
+Birne-Zimt	Gruszka z cynamonem
+Eigene Sorte	Własny smak
+mit Liebe gemacht	zrobione z miłością
+Omas Küche	Kuchnia babci
+Aus Omas Küche	Z kuchni babci
+Sorte und Jahr	Rodzaj i rok
+Selbstgemacht von	Domowy wyrób:
+Honig	Miód
+Imker / Jahr	Pszczelarz / rok
+Chutney	Chutney
+Scharfe Soße	Ostry sos
+SCHARF!	OSTRE!
+Schärfegrad	Stopień ostrości
+Essiggurken	Ogórki konserwowe
+eingelegt am	zamarynowano dnia
+Tomatensoße	Sos pomidorowy
+gekocht am	ugotowano dnia
+Pesto	Pesto
+Kräutersalz	Sól ziołowa
+Kräuter	Zioła
+Gewürz	Przyprawa
+Likör	Likier
+Likörsorte	Rodzaj likieru
+20 % Vol. · Jahr	20% obj. · Rok
+Sirup	Syrop
+Holunderblütensirup	Syrop z kwiatów bzu
+Tee	Herbata
+Teemischung	Mieszanka herbat
+Mehl & Co.	Mąka i spółka
+Mehl Type 550	Mąka typ 550
+Tiefgekühlt	Mrożonki
+Gericht	Danie
+eingefroren am	zamrożono dnia
+Backmischung	Mieszanka do pieczenia
+Rezept	Przepis
+Süße Grüße	Słodkie pozdrowienia

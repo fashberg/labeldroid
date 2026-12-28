@@ -188,7 +188,7 @@
     <string name="editor">Editor</string>
     <string name="snap_long">Snap to edges, center and elements</string>
     <string name="language">Language</string>
-    <string name="language_sys">Follows the system language (German or English).</string>
+    <string name="language_sys">Follows the system language.</string>
     <string name="version">Version %1$s</string>
     <string name="by">by %1$s</string>
     <string name="licenses">Licenses</string>

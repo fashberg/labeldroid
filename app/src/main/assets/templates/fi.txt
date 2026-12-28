@@ -1,0 +1,204 @@
+Ordnerrücken	Mapin selkä
+Ordnername	Mapin nimi
+Ablage	Arkisto
+Thema	Aihe
+Rechnungen	Laskut
+RECHNUNGEN	LASKUT
+2026 / Quartal	2026 / neljännes
+Steuer	Verot
+STEUER	VEROT
+Jahr	Vuosi
+Verträge	Sopimukset
+Firma	Yritys
+Namensschild	Nimikyltti
+Hallo, ich bin	Hei, olen
+Vorname	Etunimi
+Türschild	Ovikyltti
+BÜRO	TOIMISTO
+Name	Nimi
+Bitte anklopfen	Koputa ensin
+Inventar	Inventaario
+Eigentum von …	Omistaja: …
+WLAN-Zugang	Wi-Fi-yhteys
+Netzname	Verkon nimi
+Passwort	Salasana
+Link als QR	Linkki QR-koodina
+Titel	Otsikko
+Hier scannen	Skannaa tästä
+Kontakt als QR	Yhteystieto QR-koodina
+Telefon	Puhelin
+Netzteil	Virtalähde
+Gerät	Laite
+12 V / 2 A	12 V / 2 A
+Kabel	Kaapeli
+Von → Nach	Mistä → Mihin
+Schlüssel	Avain
+Raum	Huone
+Vertraulich	Luottamuksellinen
+VERTRAULICH	LUOTTAMUKSELLINEN
+Empfänger	Vastaanottaja
+Dringend	Kiireellinen
+DRINGEND	KIIREELLINEN
+bis Datum	viimeistään pvm
+Erledigt	Hoidettu
+Erledigt am	Hoidettu:
+Datum	Päivämäärä
+Zerbrechlich	Särkyvää
+ZERBRECHLICH	SÄRKYVÄÄ
+Inhalt	Sisältö
+Paket	Paketti
+Paket für	Paketin saaja:
+Absender	Lähettäjä
+Vor- und Nachname	Etu- ja sukunimi
+Straße, PLZ Ort	Katuosoite, postinro ja paikka
+Datenträger	Tallennusväline
+Backup	Varmuuskopio
+Batterie gewechselt	Paristo vaihdettu
+Gewechselt am	Vaihdettu:
+Kaffeekasse	Kahvikassa
+Betrag	Summa
+Leihgabe	Lainassa
+Leihgabe von	Lainan antaja:
+Nächste Prüfung	Seuraava tarkastus
+MM / JJJJ	KK / VVVV
+Alles Gute	Kaikkea hyvää
+Happy Birthday	Hyvää synttäriä
+Zahl groß	Iso numero
+Alles Gute!	Onnea!
+Schnörkel elegant	Tyylikkäät kiehkurat
+Zum Geburtstag	Hyvää syntymäpäivää
+Geschenkanhänger	Pakettikortti
+Für	Kenelle:
+Von mir für dich	Minulta sinulle
+Von	Keneltä:
+Kindergeburtstag	Lastenkutsut
+Party bei	Juhlitaan:
+Mitgebsel	Kiitoslahja
+Danke, dass du da warst,	Kiitos, että tulit,
+Einladung	Kutsu
+Einladung zum Fest	Kutsu juhliin
+Name wird 40	Nimi täyttää 40
+Datum und Uhrzeit	Päivä ja kellonaika
+Superheld	Supersankari
+HAPPY BIRTHDAY	PALJON ONNEA
+Königin	Kuningatar
+Heute regiert	Tänään hallitsee
+Retro-Party	Retrobileet
+PARTY TIME	BILEAIKA
+Name wird 50	Nimi täyttää 50
+Neon	Neon
+PARTY	BILEET
+Kuchenbuffet	Kakkupöytä
+Kuchen von	Leiponut:
+Zum Anstoßen	Kippis
+Prost auf	Malja sankarille
+Gästebuch	Vieraskirja
+Name und Datum	Nimi ja päivämäärä
+Tischkarte	Paikkakortti
+Gast	Vieras
+Pfote & Party	Tassut ja bileet
+Wuff! Alles Gute	Hau! Onnea
+Fußballfan	Futisfani
+Anpfiff für	Aloituspotku:
+Gutschein	Lahjakortti
+wofür?	mihin?
+Frohe Weihnachten	Hyvää joulua
+Merry Christmas	Merry Christmas
+Frohes Fest	Rauhallista joulua
+wünscht Familie …	toivottaa perhe …
+Geschenk für	Lahja sinulle
+Vom Christkind	Joulutontulta
+Vom Christkind für	Joulutontulta sinulle:
+Vom Weihnachtsmann	Joulupukilta
+Vom Weihnachtsmann für	Joulupukilta sinulle:
+Nordpol-Express	Pohjoisnavan pikajuna
+NORDPOL EXPRESS	POHJOISNAVAN PIKAJUNA
+Erst am 24.12. öffnen!	Avaa vasta 24.12.!
+Nicht vor dem 24.	Ei ennen aattoa
+NICHT VOR DEM 24. ÖFFNEN	EI SAA AVATA ENNEN 24.12.
+Schneemann	Lumiukko
+Winterzauber	Talven taikaa
+Schneeflocken	Lumihiutaleet
+Let it snow	Let it snow
+Rentierpost	Poroposti
+Rentierpost für	Poropostia sinulle:
+Sternenglanz	Tähtien loiste
+Stille Nacht	Jouluyö, juhlayö
+Plätzchen	Pikkuleivät
+Sorte	Laji
+Gebrannte Mandeln	Paahdetut mantelit
+von Name	terveisin Nimi
+Glühwein	Glögi
+Jahrgang	Vuosikerta
+Lebkuchen	Piparkakut
+gebacken am	leivottu
+Adventskalender	Joulukalenteri
+Dezember	Joulukuu
+Nikolaus	Pikkujoulu
+Vom Nikolaus für	Pikkujoululahja:
+Christbaumkugeln	Joulupallot
+Baumschmuck	Kuusenkoristeet
+Farbe / Inhalt	Väri / sisältö
+Lichterkette	Valosarja
+Raum / Länge	Huone / pituus
+Weihnachtsdeko	Joulukoristeet
+WEIHNACHTSDEKO	JOULUKORISTEET
+Kisteninhalt	Laatikon sisältö
+Engelsgruß	Enkelin tervehdys
+Glöckchen	Kulkuset
+Kling, Glöckchen	Kilisee, kilisee kulkunen
+Guten Rutsch	Hyvää uutta vuotta
+wünscht Name	toivottaa Nimi
+Erdbeermarmelade	Mansikkahillo
+Himbeere-Vanille	Vadelma-vanilja
+Hausgemacht	Kotitekoista
+abgefüllt am	purkitettu
+Kirschkonfitüre	Kirsikkahillo
+Aprikose	Aprikoosi
+Pflaumenmus	Luumuhillo
+nach Omas Rezept, Jahr	mummon resepti, vuosi
+Blaubeere	Mustikka
+Apfelgelee	Omenahyytelö
+Quittengelee	Kvittenihyytelö
+Orangenmarmelade	Appelsiinimarmeladi
+Orange	Appelsiini
+Zitronencurd	Sitruunatahna
+Lemon Curd	Lemon Curd
+haltbar bis	parasta ennen
+Traubengelee	Viinirypälehyytelö
+Birne-Zimt	Päärynä-kaneli
+Eigene Sorte	Oma maku
+mit Liebe gemacht	rakkaudella tehty
+Omas Küche	Mummon keittiö
+Aus Omas Küche	Mummon keittiöstä
+Sorte und Jahr	Maku ja vuosi
+Selbstgemacht von	Tekijä:
+Honig	Hunaja
+Imker / Jahr	Mehiläishoitaja / vuosi
+Chutney	Chutney
+Scharfe Soße	Tulinen kastike
+SCHARF!	TULISTA!
+Schärfegrad	Tulisuus
+Essiggurken	Etikkakurkut
+eingelegt am	säilötty
+Tomatensoße	Tomaattikastike
+gekocht am	keitetty
+Pesto	Pesto
+Kräutersalz	Yrttisuola
+Kräuter	Yrtit
+Gewürz	Mauste
+Likör	Likööri
+Likörsorte	Liköörin maku
+20 % Vol. · Jahr	20 til-% · vuosi
+Sirup	Mehutiiviste
+Holunderblütensirup	Seljankukkamehu
+Tee	Tee
+Teemischung	Teesekoitus
+Mehl & Co.	Jauhot ym.
+Mehl Type 550	Vehnäjauho
+Tiefgekühlt	Pakaste
+Gericht	Ruokalaji
+eingefroren am	pakastettu
+Backmischung	Leivontaseos
+Rezept	Resepti
+Süße Grüße	Makeita terveisiä

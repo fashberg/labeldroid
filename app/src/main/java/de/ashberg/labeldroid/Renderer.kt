@@ -20,6 +20,7 @@ import kotlin.math.roundToInt
 
 /** Zeichnet das Dokument 1:1 in Druckpunkten. Vorschau und Druck benutzen dasselbe Schwarzweißbild. */
 class Renderer(ctx: Context, private val fonts: Fonts) {
+    val assets = ctx.assets!!
     val imageDir = File(ctx.filesDir, "images").apply { mkdirs() }
     private val dithered = LruCache<String, Bitmap>(16)
     private val codes = LruCache<String, Result<BitMatrix>>(32)

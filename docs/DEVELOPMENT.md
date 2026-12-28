@@ -25,6 +25,7 @@ Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://gi
 
 ## Sprachen (ab 1.2)
 Englisch in `res/values`, Deutsch in `res/values-de`, Vorlagentexte in `Templates.kt` (de) und `TemplatesEn.kt` (en).
+Weitere Sprachen (ab 1.11): `res/values-xx`, `assets/templates/xx.txt` und ein Eintrag in `locales_config.xml`. `templatesInEveryLanguage` prüft Vollständigkeit und Platz.
 
 ## Größen und Verbindung (ab 1.3)
 - `Templates.build(…, lengthMm, tapeMm)` setzt jede Vorlage für die jeweilige Etikettgröße; Unlesbares (unter `MIN_SIZE`) entfällt dort.
@@ -76,6 +77,10 @@ D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14
 Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, Identisches übersprungen.
 
 „Alle exportieren“ (ab 1.9) schreibt eine `.zip` mit `library.json` (`format` „labeldroid-library“, `version` 1), je Etikett eine JSON-Datei unter `saved/`, `templates/` und `recent/` sowie `images/` und `fonts/`.
+
+## NiimBlue (ab 1.11)
+`NiimBlue.kt` liest und schreibt dessen JSON (Fabric.js 7, Koordinaten in Druckpunkten). Texte liegen dort nach Schriftgröße (Zeile = 1,13 × Größe, Grundlinie bei 77,8 %), bei uns nach der Tinte; `Renderer.metrics` verbindet beides. Was es auf der anderen Seite nicht gibt, wird zum Bild. Bilder von Netzadressen werden nie geladen.
+`androidTest/assets/niimblue` enthält Dateien aus NiimBlues eigenem Code samt dem Bild, das er dazu zeichnet; der Test vergleicht Punkt für Punkt.
 
 ## Google-Sicherung (ab 1.9)
 `Backup.kt` nutzt die Anwendungssicherung von Android; das System lädt hoch, die App hat weiter keinen Internetzugriff. Über 25 MB würde Android nichts sichern, daher gehen Etiketten und Einstellungen vor. Abschaltbar in den Einstellungen; dann ersetzt eine leere Sicherung die alte. Wiederherstellen setzt dieselbe App-Signatur voraus.

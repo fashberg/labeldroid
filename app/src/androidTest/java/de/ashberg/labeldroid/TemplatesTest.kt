@@ -61,6 +61,39 @@ class TemplatesTest {
         assertEquals("", problems.joinToString("\n"))
     }
 
+    private fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8) {
+        val p = Paint().apply { textSize = 13f }
+        val cw = docs.maxOf { it.second.w } + 10
+        val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * 122, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b).apply { drawColor(Color.LTGRAY) }
+        docs.forEachIndexed { i, (n, d) ->
+            val x = i % cols * cw + 5f; val y = i / cols * 122f
+            c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), x, y + 20, null)
+        }
+        File(ctx.filesDir, name).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Alle Sprachen: vollständig, nichts überlappt, nichts zu klein. Fehlende Zeichen einer Schrift ersetzt Android. */
+    @Test fun templatesInEveryLanguage() {
+        val problems = mutableListOf<String>()
+        val langs = ctx.assets.list("templates")!!.map { it.removeSuffix(".txt") }
+        assertEquals(10, langs.size)
+        for (lang in langs) {
+            problems += Templates.untranslated(renderer, lang).map { "$lang: „$it“ fehlt" }
+            val conf = android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(lang)) }
+            assertEquals(lang, ctx.createConfigurationContext(conf).getString(R.string.lang))
+            for ((l, t) in listOf(40 to 12, 22 to 12, 75 to 14)) {
+                val list = build(lang, l, t)
+                if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen ${list.groupBy { it.name }.filter { it.value.size > 1 }.keys}"
+                if (list.size < (if (l == 22) 60 else 95)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
+                problems += check(list, Templates.MIN_SIZE).map { "$lang $it" }
+            }
+        }
+        File(ctx.filesDir, "languages.txt").writeText(problems.joinToString("\n"))
+        for (lang in langs) sheet("lang_$lang.png", build(lang, 40).map { it.name to it.doc })
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
     /** Wie beim Tippen im Editor: Text tauschen, neu einpassen, Lage bestimmen. */
     private fun retype(e: Element, text: String, d: Doc) = e.copy(text = text).let { n ->
         Layout.refit(e, renderer.fitInto(n, n.maxW, n.maxH, n.maxSize), d)
@@ -138,17 +171,6 @@ class TemplatesTest {
     }
 
     @Test fun contactSheets() {
-        val p = Paint().apply { textSize = 13f }
-        fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8) {
-            val cw = docs.maxOf { it.second.w } + 10
-            val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * 122, Bitmap.Config.ARGB_8888)
-            val c = Canvas(b).apply { drawColor(Color.LTGRAY) }
-            docs.forEachIndexed { i, (n, d) ->
-                val x = i % cols * cw + 5f; val y = i / cols * 122f
-                c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), x, y + 20, null)
-            }
-            File(ctx.filesDir, name).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
         val cal = listOf(20 to 12, 22 to 12, 30 to 15, 40 to 12, 30 to 8, 75 to 12)
             .map { (l, t) -> "$l×$t" to Calibration.label(renderer, l, t) }
         for ((n, d) in cal) for (e in d.elements)

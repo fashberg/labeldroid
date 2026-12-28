@@ -1,0 +1,204 @@
+Ordnerrücken	Dorso raccoglitore
+Ordnername	Nome raccoglitore
+Ablage	Archivio
+Thema	Argomento
+Rechnungen	Fatture
+RECHNUNGEN	FATTURE
+2026 / Quartal	2026 / Trimestre
+Steuer	Tasse
+STEUER	TASSE
+Jahr	Anno
+Verträge	Contratti
+Firma	Azienda
+Namensschild	Cartellino nome
+Hallo, ich bin	Ciao, mi chiamo
+Vorname	Nome
+Türschild	Targhetta porta
+BÜRO	UFFICIO
+Name	Nome
+Bitte anklopfen	Bussare, prego
+Inventar	Inventario
+Eigentum von …	Proprietà di …
+WLAN-Zugang	Accesso Wi-Fi
+Netzname	Nome rete
+Passwort	Password
+Link als QR	Link come QR
+Titel	Titolo
+Hier scannen	Scansionami
+Kontakt als QR	Contatto come QR
+Telefon	Telefono
+Netzteil	Alimentatore
+Gerät	Dispositivo
+12 V / 2 A	12 V / 2 A
+Kabel	Cavo
+Von → Nach	Da → A
+Schlüssel	Chiave
+Raum	Stanza
+Vertraulich	Riservato
+VERTRAULICH	RISERVATO
+Empfänger	Destinatario
+Dringend	Urgente
+DRINGEND	URGENTE
+bis Datum	entro il (data)
+Erledigt	Fatto
+Erledigt am	Fatto il
+Datum	Data
+Zerbrechlich	Fragile
+ZERBRECHLICH	FRAGILE
+Inhalt	Contenuto
+Paket	Pacco
+Paket für	Pacco per
+Absender	Mittente
+Vor- und Nachname	Nome e cognome
+Straße, PLZ Ort	Via, CAP Città
+Datenträger	Supporto dati
+Backup	Backup
+Batterie gewechselt	Cambio batteria
+Gewechselt am	Cambiata il
+Kaffeekasse	Cassa caffè
+Betrag	Importo
+Leihgabe	Prestito
+Leihgabe von	Prestato da
+Nächste Prüfung	Prossimo controllo
+MM / JJJJ	MM / AAAA
+Alles Gute	Tanti auguri
+Happy Birthday	Buon compleanno
+Zahl groß	Numero grande
+Alles Gute!	Auguri!
+Schnörkel elegant	Riccioli eleganti
+Zum Geburtstag	Buon compleanno
+Geschenkanhänger	Biglietto regalo
+Für	Per
+Von mir für dich	Da me per te
+Von	Da
+Kindergeburtstag	Festa per bambini
+Party bei	Festa da
+Mitgebsel	Pensierino
+Danke, dass du da warst,	Grazie per la visita,
+Einladung	Invito
+Einladung zum Fest	Invito alla festa
+Name wird 40	Nome compie 40 anni
+Datum und Uhrzeit	Data e ora
+Superheld	Supereroe
+HAPPY BIRTHDAY	BUON COMPLEANNO
+Königin	Regina
+Heute regiert	Oggi regna
+Retro-Party	Festa retrò
+PARTY TIME	SI FESTEGGIA!
+Name wird 50	Nome compie 50 anni
+Neon	Neon
+PARTY	PARTY
+Kuchenbuffet	Buffet di torte
+Kuchen von	Torta di
+Zum Anstoßen	Per brindare
+Prost auf	Un brindisi a
+Gästebuch	Libro degli ospiti
+Name und Datum	Nome e data
+Tischkarte	Segnaposto
+Gast	Ospite
+Pfote & Party	Zampe in festa
+Wuff! Alles Gute	Bau! Auguri
+Fußballfan	Tifoso di calcio
+Anpfiff für	Calcio d'inizio per
+Gutschein	Buono
+wofür?	per cosa?
+Frohe Weihnachten	Buon Natale
+Merry Christmas	Merry Christmas
+Frohes Fest	Buone feste
+wünscht Familie …	dalla famiglia …
+Geschenk für	Regalo per
+Vom Christkind	Da Gesù Bambino
+Vom Christkind für	Da Gesù Bambino per
+Vom Weihnachtsmann	Da Babbo Natale
+Vom Weihnachtsmann für	Da Babbo Natale per
+Nordpol-Express	Espresso Polo Nord
+NORDPOL EXPRESS	ESPRESSO POLO NORD
+Erst am 24.12. öffnen!	Aprire solo il 25/12!
+Nicht vor dem 24.	Non prima del 25
+NICHT VOR DEM 24. ÖFFNEN	NON APRIRE PRIMA DEL 25
+Schneemann	Pupazzo di neve
+Winterzauber	Magia d'inverno
+Schneeflocken	Fiocchi di neve
+Let it snow	Lascia che nevichi
+Rentierpost	Posta delle renne
+Rentierpost für	Posta delle renne per
+Sternenglanz	Luce di stelle
+Stille Nacht	Astro del ciel
+Plätzchen	Biscotti
+Sorte	Tipo
+Gebrannte Mandeln	Mandorle pralinate
+von Name	da Nome
+Glühwein	Vin brulé
+Jahrgang	Annata
+Lebkuchen	Pan di zenzero
+gebacken am	sfornato il
+Adventskalender	Calendario dell'Avvento
+Dezember	Dicembre
+Nikolaus	Befana
+Vom Nikolaus für	Dalla Befana per
+Christbaumkugeln	Palline di Natale
+Baumschmuck	Addobbi per l'albero
+Farbe / Inhalt	Colore / contenuto
+Lichterkette	Luci di Natale
+Raum / Länge	Stanza / lunghezza
+Weihnachtsdeko	Addobbi di Natale
+WEIHNACHTSDEKO	ADDOBBI DI NATALE
+Kisteninhalt	Contenuto scatola
+Engelsgruß	Saluto dell'angelo
+Glöckchen	Campanelle
+Kling, Glöckchen	Din don dan
+Guten Rutsch	Buon anno
+wünscht Name	da Nome
+Erdbeermarmelade	Marmellata di fragole
+Himbeere-Vanille	Lamponi e vaniglia
+Hausgemacht	Fatto in casa
+abgefüllt am	confezionato il
+Kirschkonfitüre	Confettura di ciliegie
+Aprikose	Albicocca
+Pflaumenmus	Composta di prugne
+nach Omas Rezept, Jahr	ricetta della nonna, anno
+Blaubeere	Mirtillo
+Apfelgelee	Gelatina di mele
+Quittengelee	Gelatina di cotogne
+Orangenmarmelade	Marmellata di arance
+Orange	Arancia
+Zitronencurd	Crema al limone
+Lemon Curd	Lemon Curd
+haltbar bis	da consumarsi entro
+Traubengelee	Gelatina d'uva
+Birne-Zimt	Pera e cannella
+Eigene Sorte	Gusto a scelta
+mit Liebe gemacht	fatto con amore
+Omas Küche	Cucina della nonna
+Aus Omas Küche	Dalla cucina della nonna
+Sorte und Jahr	Gusto e anno
+Selbstgemacht von	Fatto in casa da
+Honig	Miele
+Imker / Jahr	Apicoltore / anno
+Chutney	Chutney
+Scharfe Soße	Salsa piccante
+SCHARF!	PICCANTE!
+Schärfegrad	Grado di piccantezza
+Essiggurken	Cetriolini
+eingelegt am	sott'aceto dal
+Tomatensoße	Salsa di pomodoro
+gekocht am	cucinata il
+Pesto	Pesto
+Kräutersalz	Sale alle erbe
+Kräuter	Erbe
+Gewürz	Spezia
+Likör	Liquore
+Likörsorte	Tipo di liquore
+20 % Vol. · Jahr	20% vol · Anno
+Sirup	Sciroppo
+Holunderblütensirup	Sciroppo di sambuco
+Tee	Tè
+Teemischung	Miscela di tè
+Mehl & Co.	Farina & co.
+Mehl Type 550	Farina tipo 0
+Tiefgekühlt	Congelato
+Gericht	Piatto
+eingefroren am	congelato il
+Backmischung	Preparato per dolci
+Rezept	Ricetta
+Süße Grüße	Dolci saluti

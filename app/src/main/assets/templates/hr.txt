@@ -1,0 +1,204 @@
+Ordnerrücken	Hrbat registratora
+Ordnername	Naziv registratora
+Ablage	Arhiva
+Thema	Tema
+Rechnungen	Računi
+RECHNUNGEN	RAČUNI
+2026 / Quartal	2026 / Kvartal
+Steuer	Porez
+STEUER	POREZ
+Jahr	Godina
+Verträge	Ugovori
+Firma	Tvrtka
+Namensschild	Pločica s imenom
+Hallo, ich bin	Bok, ja sam
+Vorname	Ime
+Türschild	Natpis za vrata
+BÜRO	URED
+Name	Ime
+Bitte anklopfen	Molimo pokucajte
+Inventar	Inventar
+Eigentum von …	Vlasništvo: …
+WLAN-Zugang	Pristup Wi-Fi mreži
+Netzname	Naziv mreže
+Passwort	Lozinka
+Link als QR	Poveznica kao QR
+Titel	Naslov
+Hier scannen	Skeniraj ovdje
+Kontakt als QR	Kontakt kao QR
+Telefon	Telefon
+Netzteil	Napajanje
+Gerät	Uređaj
+12 V / 2 A	12 V / 2 A
+Kabel	Kabel
+Von → Nach	Od → Do
+Schlüssel	Ključ
+Raum	Prostorija
+Vertraulich	Povjerljivo
+VERTRAULICH	POVJERLJIVO
+Empfänger	Primatelj
+Dringend	Hitno
+DRINGEND	HITNO
+bis Datum	do datuma
+Erledigt	Obavljeno
+Erledigt am	Obavljeno dana
+Datum	Datum
+Zerbrechlich	Lomljivo
+ZERBRECHLICH	LOMLJIVO
+Inhalt	Sadržaj
+Paket	Paket
+Paket für	Paket za
+Absender	Pošiljatelj
+Vor- und Nachname	Ime i prezime
+Straße, PLZ Ort	Ulica, PBR Mjesto
+Datenträger	Medij za pohranu
+Backup	Sigurnosna kopija
+Batterie gewechselt	Baterija zamijenjena
+Gewechselt am	Zamijenjeno dana
+Kaffeekasse	Kasa za kavu
+Betrag	Iznos
+Leihgabe	Posuđeno
+Leihgabe von	Posuđeno od
+Nächste Prüfung	Sljedeći pregled
+MM / JJJJ	MM / GGGG
+Alles Gute	Sve najbolje
+Happy Birthday	Sretan rođendan
+Zahl groß	Veliki broj
+Alles Gute!	Čestitamo!
+Schnörkel elegant	Elegantne vitice
+Zum Geburtstag	Za rođendan
+Geschenkanhänger	Privjesnica za poklon
+Für	Za
+Von mir für dich	Od mene za tebe
+Von	Od
+Kindergeburtstag	Dječji rođendan
+Party bei	Zabava kod
+Mitgebsel	Poklončić za goste
+Danke, dass du da warst,	Hvala na dolasku,
+Einladung	Pozivnica
+Einladung zum Fest	Poziv na slavlje
+Name wird 40	Ime puni 40
+Datum und Uhrzeit	Datum i vrijeme
+Superheld	Superjunak
+HAPPY BIRTHDAY	SRETAN ROĐENDAN
+Königin	Kraljica
+Heute regiert	Danas vlada
+Retro-Party	Retro zabava
+PARTY TIME	PARTY TIME
+Name wird 50	Ime puni 50
+Neon	Neon
+PARTY	PARTY
+Kuchenbuffet	Stol s kolačima
+Kuchen von	Kolač donosi
+Zum Anstoßen	Za nazdravljanje
+Prost auf	Zdravica za
+Gästebuch	Knjiga gostiju
+Name und Datum	Ime i datum
+Tischkarte	Kartica za stol
+Gast	Gost
+Pfote & Party	Šapice i zabava
+Wuff! Alles Gute	Vau! Sve najbolje
+Fußballfan	Nogometni navijač
+Anpfiff für	Početni udarac za
+Gutschein	Poklon-bon
+wofür?	za što?
+Frohe Weihnachten	Sretan Božić
+Merry Christmas	Merry Christmas
+Frohes Fest	Sretni blagdani
+wünscht Familie …	želi obitelj …
+Geschenk für	Poklon za
+Vom Christkind	Od Malog Isusa
+Vom Christkind für	Od Malog Isusa za
+Vom Weihnachtsmann	Od Djeda Božićnjaka
+Vom Weihnachtsmann für	Od Djeda Božićnjaka za
+Nordpol-Express	Ekspres sa Sjevernog pola
+NORDPOL EXPRESS	EKSPRES SA SJEVERNOG POLA
+Erst am 24.12. öffnen!	Otvoriti tek 24.12.!
+Nicht vor dem 24.	Ne prije 24.
+NICHT VOR DEM 24. ÖFFNEN	NE OTVARATI PRIJE 24.12.
+Schneemann	Snjegović
+Winterzauber	Zimska čarolija
+Schneeflocken	Pahulje
+Let it snow	Let it snow
+Rentierpost	Pošta sobova
+Rentierpost für	Pošta sobova za
+Sternenglanz	Sjaj zvijezda
+Stille Nacht	Tiha noć
+Plätzchen	Božićni kolačići
+Sorte	Vrsta
+Gebrannte Mandeln	Ušećereni bademi
+von Name	od Ime
+Glühwein	Kuhano vino
+Jahrgang	Berba
+Lebkuchen	Medenjaci
+gebacken am	pečeno dana
+Adventskalender	Adventski kalendar
+Dezember	Prosinac
+Nikolaus	Sveti Nikola
+Vom Nikolaus für	Od svetog Nikole za
+Christbaumkugeln	Kuglice za bor
+Baumschmuck	Ukrasi za bor
+Farbe / Inhalt	Boja / sadržaj
+Lichterkette	Lampice
+Raum / Länge	Prostorija / duljina
+Weihnachtsdeko	Božićni ukrasi
+WEIHNACHTSDEKO	BOŽIĆNI UKRASI
+Kisteninhalt	Sadržaj kutije
+Engelsgruß	Anđeoski pozdrav
+Glöckchen	Zvončići
+Kling, Glöckchen	Zvončići, zvončići
+Guten Rutsch	Sretna Nova godina
+wünscht Name	želi Ime
+Erdbeermarmelade	Pekmez od jagoda
+Himbeere-Vanille	Malina i vanilija
+Hausgemacht	Domaće
+abgefüllt am	punjeno dana
+Kirschkonfitüre	Džem od trešanja
+Aprikose	Marelica
+Pflaumenmus	Pekmez od šljiva
+nach Omas Rezept, Jahr	po bakinu receptu, godina
+Blaubeere	Borovnica
+Apfelgelee	Žele od jabuka
+Quittengelee	Žele od dunja
+Orangenmarmelade	Marmelada od naranči
+Orange	Naranča
+Zitronencurd	Krema od limuna
+Lemon Curd	Lemon curd
+haltbar bis	upotrijebiti do
+Traubengelee	Žele od grožđa
+Birne-Zimt	Kruška i cimet
+Eigene Sorte	Vlastita vrsta
+mit Liebe gemacht	s ljubavlju napravljeno
+Omas Küche	Bakina kuhinja
+Aus Omas Küche	Iz bakine kuhinje
+Sorte und Jahr	Vrsta i godina
+Selbstgemacht von	Kućna izrada:
+Honig	Med
+Imker / Jahr	Pčelar / godina
+Chutney	Chutney
+Scharfe Soße	Ljuti umak
+SCHARF!	LJUTO!
+Schärfegrad	Stupanj ljutine
+Essiggurken	Kiseli krastavci
+eingelegt am	ukiseljeno dana
+Tomatensoße	Umak od rajčice
+gekocht am	kuhano dana
+Pesto	Pesto
+Kräutersalz	Začinska sol
+Kräuter	Začinsko bilje
+Gewürz	Začin
+Likör	Liker
+Likörsorte	Vrsta likera
+20 % Vol. · Jahr	20 % vol. · Godina
+Sirup	Sirup
+Holunderblütensirup	Sirup od bazge
+Tee	Čaj
+Teemischung	Čajna mješavina
+Mehl & Co.	Brašno i ostalo
+Mehl Type 550	Glatko brašno T-550
+Tiefgekühlt	Zamrznuto
+Gericht	Jelo
+eingefroren am	zamrznuto dana
+Backmischung	Smjesa za pečenje
+Rezept	Recept
+Süße Grüße	Slatki pozdravi

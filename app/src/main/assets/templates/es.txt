@@ -1,0 +1,204 @@
+Ordnerrücken	Lomo de archivador
+Ordnername	Nombre de la carpeta
+Ablage	Archivo
+Thema	Tema
+Rechnungen	Facturas
+RECHNUNGEN	FACTURAS
+2026 / Quartal	2026 / Trimestre
+Steuer	Impuestos
+STEUER	IMPUESTOS
+Jahr	Año
+Verträge	Contratos
+Firma	Empresa
+Namensschild	Identificador
+Hallo, ich bin	Hola, me llamo
+Vorname	Nombre
+Türschild	Cartel de puerta
+BÜRO	OFICINA
+Name	Nombre
+Bitte anklopfen	Llamar antes de entrar
+Inventar	Inventario
+Eigentum von …	Propiedad de …
+WLAN-Zugang	Acceso wifi
+Netzname	Nombre de la red
+Passwort	Contraseña
+Link als QR	Enlace en QR
+Titel	Título
+Hier scannen	Escanéame
+Kontakt als QR	Contacto en QR
+Telefon	Teléfono
+Netzteil	Fuente de alimentación
+Gerät	Aparato
+12 V / 2 A	12 V / 2 A
+Kabel	Cable
+Von → Nach	De → A
+Schlüssel	Llave
+Raum	Sala
+Vertraulich	Confidencial
+VERTRAULICH	CONFIDENCIAL
+Empfänger	Destinatario
+Dringend	Urgente
+DRINGEND	URGENTE
+bis Datum	para el (fecha)
+Erledigt	Hecho
+Erledigt am	Hecho el
+Datum	Fecha
+Zerbrechlich	Frágil
+ZERBRECHLICH	FRÁGIL
+Inhalt	Contenido
+Paket	Paquete
+Paket für	Paquete para
+Absender	Remitente
+Vor- und Nachname	Nombre y apellidos
+Straße, PLZ Ort	Calle, CP Localidad
+Datenträger	Soporte de datos
+Backup	Copia de seguridad
+Batterie gewechselt	Cambio de pila
+Gewechselt am	Cambiada el
+Kaffeekasse	Bote del café
+Betrag	Importe
+Leihgabe	Préstamo
+Leihgabe von	Prestado por
+Nächste Prüfung	Próxima revisión
+MM / JJJJ	MM / AAAA
+Alles Gute	Felicidades
+Happy Birthday	Cumpleaños feliz
+Zahl groß	Número grande
+Alles Gute!	¡Felicidades!
+Schnörkel elegant	Volutas elegantes
+Zum Geburtstag	Feliz cumpleaños
+Geschenkanhänger	Etiqueta de regalo
+Für	Para
+Von mir für dich	De mí para ti
+Von	De
+Kindergeburtstag	Fiesta infantil
+Party bei	Fiesta en casa de
+Mitgebsel	Detalle para invitados
+Danke, dass du da warst,	Gracias por venir,
+Einladung	Invitación
+Einladung zum Fest	Invitación a la fiesta
+Name wird 40	Nombre cumple 40
+Datum und Uhrzeit	Fecha y hora
+Superheld	Superhéroe
+HAPPY BIRTHDAY	FELIZ CUMPLEAÑOS
+Königin	Reina
+Heute regiert	Hoy reina
+Retro-Party	Fiesta retro
+PARTY TIME	¡A CELEBRAR!
+Name wird 50	Nombre cumple 50
+Neon	Neón
+PARTY	FIESTA
+Kuchenbuffet	Mesa de tartas
+Kuchen von	Tarta de
+Zum Anstoßen	Para brindar
+Prost auf	Un brindis por
+Gästebuch	Libro de firmas
+Name und Datum	Nombre y fecha
+Tischkarte	Tarjeta de mesa
+Gast	Invitado
+Pfote & Party	Patitas y fiesta
+Wuff! Alles Gute	¡Guau! Felicidades
+Fußballfan	Futbolero
+Anpfiff für	Saque inicial para
+Gutschein	Vale
+wofür?	¿para qué?
+Frohe Weihnachten	Feliz Navidad
+Merry Christmas	Merry Christmas
+Frohes Fest	Felices fiestas
+wünscht Familie …	de la familia …
+Geschenk für	Regalo para
+Vom Christkind	Del Niño Jesús
+Vom Christkind für	Del Niño Jesús para
+Vom Weihnachtsmann	De Papá Noel
+Vom Weihnachtsmann für	De Papá Noel para
+Nordpol-Express	Expreso Polo Norte
+NORDPOL EXPRESS	EXPRESO POLO NORTE
+Erst am 24.12. öffnen!	¡No abrir hasta el 25!
+Nicht vor dem 24.	No antes del 25
+NICHT VOR DEM 24. ÖFFNEN	NO ABRIR ANTES DEL 25
+Schneemann	Muñeco de nieve
+Winterzauber	Magia de invierno
+Schneeflocken	Copos de nieve
+Let it snow	¡Que nieve!
+Rentierpost	Correo de renos
+Rentierpost für	Correo de renos para
+Sternenglanz	Brillo de estrellas
+Stille Nacht	Noche de paz
+Plätzchen	Galletas
+Sorte	Tipo
+Gebrannte Mandeln	Almendras garrapiñadas
+von Name	de Nombre
+Glühwein	Vino caliente
+Jahrgang	Añada
+Lebkuchen	Pan de jengibre
+gebacken am	horneado el
+Adventskalender	Calendario de Adviento
+Dezember	Diciembre
+Nikolaus	Reyes Magos
+Vom Nikolaus für	De los Reyes Magos para
+Christbaumkugeln	Bolas de Navidad
+Baumschmuck	Adornos del árbol
+Farbe / Inhalt	Color / contenido
+Lichterkette	Luces de Navidad
+Raum / Länge	Sala / longitud
+Weihnachtsdeko	Adornos de Navidad
+WEIHNACHTSDEKO	ADORNOS DE NAVIDAD
+Kisteninhalt	Contenido de la caja
+Engelsgruß	Saludo de ángel
+Glöckchen	Campanitas
+Kling, Glöckchen	Navidad, Navidad
+Guten Rutsch	Feliz Año Nuevo
+wünscht Name	te desea Nombre
+Erdbeermarmelade	Mermelada de fresa
+Himbeere-Vanille	Frambuesa y vainilla
+Hausgemacht	Hecho en casa
+abgefüllt am	envasado el
+Kirschkonfitüre	Mermelada de cereza
+Aprikose	Albaricoque
+Pflaumenmus	Crema de ciruelas
+nach Omas Rezept, Jahr	receta de la abuela, año
+Blaubeere	Arándano
+Apfelgelee	Jalea de manzana
+Quittengelee	Jalea de membrillo
+Orangenmarmelade	Mermelada de naranja
+Orange	Naranja
+Zitronencurd	Crema de limón
+Lemon Curd	Lemon Curd
+haltbar bis	consumir antes del
+Traubengelee	Jalea de uva
+Birne-Zimt	Pera y canela
+Eigene Sorte	Sabor propio
+mit Liebe gemacht	hecho con amor
+Omas Küche	Cocina de la abuela
+Aus Omas Küche	De la cocina de la abuela
+Sorte und Jahr	Sabor y año
+Selbstgemacht von	Hecho en casa por
+Honig	Miel
+Imker / Jahr	Apicultor / año
+Chutney	Chutney
+Scharfe Soße	Salsa picante
+SCHARF!	¡PICA!
+Schärfegrad	Nivel de picante
+Essiggurken	Pepinillos
+eingelegt am	en vinagre desde el
+Tomatensoße	Salsa de tomate
+gekocht am	cocinada el
+Pesto	Pesto
+Kräutersalz	Sal de hierbas
+Kräuter	Hierbas
+Gewürz	Especia
+Likör	Licor
+Likörsorte	Tipo de licor
+20 % Vol. · Jahr	20 % vol. · Año
+Sirup	Sirope
+Holunderblütensirup	Sirope de flor de saúco
+Tee	Té
+Teemischung	Mezcla de té
+Mehl & Co.	Harina y más
+Mehl Type 550	Harina de fuerza
+Tiefgekühlt	Congelado
+Gericht	Plato
+eingefroren am	congelado el
+Backmischung	Preparado para hornear
+Rezept	Receta
+Süße Grüße	Dulces saludos

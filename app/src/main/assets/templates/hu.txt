@@ -1,0 +1,204 @@
+Ordnerrücken	Iratgerinc
+Ordnername	Mappa neve
+Ablage	Irattár
+Thema	Téma
+Rechnungen	Számlák
+RECHNUNGEN	SZÁMLÁK
+2026 / Quartal	2026 / negyedév
+Steuer	Adó
+STEUER	ADÓ
+Jahr	Év
+Verträge	Szerződések
+Firma	Cég
+Namensschild	Névkitűző
+Hallo, ich bin	Szia, a nevem
+Vorname	Keresztnév
+Türschild	Ajtótábla
+BÜRO	IRODA
+Name	Név
+Bitte anklopfen	Kérjük, kopogjon
+Inventar	Leltár
+Eigentum von …	… tulajdona
+WLAN-Zugang	Wi-Fi-hozzáférés
+Netzname	Hálózat neve
+Passwort	Jelszó
+Link als QR	Link QR-kódként
+Titel	Cím
+Hier scannen	Olvass be
+Kontakt als QR	Névjegy QR-kódként
+Telefon	Telefon
+Netzteil	Tápegység
+Gerät	Készülék
+12 V / 2 A	12 V / 2 A
+Kabel	Kábel
+Von → Nach	Honnan → Hová
+Schlüssel	Kulcs
+Raum	Helyiség
+Vertraulich	Bizalmas
+VERTRAULICH	BIZALMAS
+Empfänger	Címzett
+Dringend	Sürgős
+DRINGEND	SÜRGŐS
+bis Datum	határidő
+Erledigt	Elintézve
+Erledigt am	Elintézve:
+Datum	Dátum
+Zerbrechlich	Törékeny
+ZERBRECHLICH	TÖRÉKENY
+Inhalt	Tartalom
+Paket	Csomag
+Paket für	Csomag neki:
+Absender	Feladó
+Vor- und Nachname	Teljes név
+Straße, PLZ Ort	Irsz., város, utca, hsz.
+Datenträger	Adathordozó
+Backup	Biztonsági mentés
+Batterie gewechselt	Elem cserélve
+Gewechselt am	Csere napja:
+Kaffeekasse	Kávékassza
+Betrag	Összeg
+Leihgabe	Kölcsönben
+Leihgabe von	Kölcsönadta:
+Nächste Prüfung	Következő ellenőrzés
+MM / JJJJ	ÉÉÉÉ / HH
+Alles Gute	Minden jót
+Happy Birthday	Boldog szülinapot
+Zahl groß	Nagy szám
+Alles Gute!	Gratulálok!
+Schnörkel elegant	Elegáns kacskaringó
+Zum Geburtstag	Boldog születésnapot
+Geschenkanhänger	Ajándékkísérő
+Für	Kinek:
+Von mir für dich	Tőlem neked
+Von	Kitől:
+Kindergeburtstag	Gyerekzsúr
+Party bei	Ünnepeljük:
+Mitgebsel	Búcsúajándék
+Danke, dass du da warst,	Köszönöm, hogy eljöttél,
+Einladung	Meghívó
+Einladung zum Fest	Meghívó az ünnepségre
+Name wird 40	Név 40 éves
+Datum und Uhrzeit	Dátum és idő
+Superheld	Szuperhős
+HAPPY BIRTHDAY	BOLDOG SZÜLINAPOT
+Königin	Királynő
+Heute regiert	Ma uralkodik
+Retro-Party	Retró buli
+PARTY TIME	BULI VAN
+Name wird 50	Név 50 éves
+Neon	Neon
+PARTY	BULI
+Kuchenbuffet	Süteményasztal
+Kuchen von	Sütötte:
+Zum Anstoßen	Koccintáshoz
+Prost auf	Egészségedre,
+Gästebuch	Vendégkönyv
+Name und Datum	Név és dátum
+Tischkarte	Ültetőkártya
+Gast	Vendég
+Pfote & Party	Mancs és buli
+Wuff! Alles Gute	Vau! Minden jót
+Fußballfan	Focirajongó
+Anpfiff für	Kezdőrúgás:
+Gutschein	Utalvány
+wofür?	mire?
+Frohe Weihnachten	Boldog karácsonyt
+Merry Christmas	Merry Christmas
+Frohes Fest	Kellemes ünnepeket
+wünscht Familie …	kívánja a … család
+Geschenk für	Ajándék neked
+Vom Christkind	A Jézuskától
+Vom Christkind für	A Jézuskától neked:
+Vom Weihnachtsmann	A Télapótól
+Vom Weihnachtsmann für	A Télapótól neked:
+Nordpol-Express	Északi-sarki expressz
+NORDPOL EXPRESS	ÉSZAKI-SARKI EXPRESSZ
+Erst am 24.12. öffnen!	Csak dec. 24-én nyisd ki!
+Nicht vor dem 24.	Ne nyisd ki 24-e előtt
+NICHT VOR DEM 24. ÖFFNEN	NE NYISD KI DEC. 24. ELŐTT
+Schneemann	Hóember
+Winterzauber	Téli varázslat
+Schneeflocken	Hópelyhek
+Let it snow	Let it snow
+Rentierpost	Rénszarvasposta
+Rentierpost für	Rénszarvasposta neked:
+Sternenglanz	Csillagfény
+Stille Nacht	Csendes éj
+Plätzchen	Aprósütemény
+Sorte	Fajta
+Gebrannte Mandeln	Pörkölt mandula
+von Name	Név küldi
+Glühwein	Forralt bor
+Jahrgang	Évjárat
+Lebkuchen	Mézeskalács
+gebacken am	sütve:
+Adventskalender	Adventi naptár
+Dezember	December
+Nikolaus	Mikulás
+Vom Nikolaus für	A Mikulástól neked:
+Christbaumkugeln	Karácsonyfagömbök
+Baumschmuck	Karácsonyfadísz
+Farbe / Inhalt	Szín / tartalom
+Lichterkette	Fényfüzér
+Raum / Länge	Helyiség / hossz
+Weihnachtsdeko	Karácsonyi dekoráció
+WEIHNACHTSDEKO	KARÁCSONYI DEKORÁCIÓ
+Kisteninhalt	Doboz tartalma
+Engelsgruß	Angyali üdvözlet
+Glöckchen	Csengettyű
+Kling, Glöckchen	Száncsengő
+Guten Rutsch	Boldog új évet
+wünscht Name	kívánja Név
+Erdbeermarmelade	Eperlekvár
+Himbeere-Vanille	Málna-vanília
+Hausgemacht	Házi készítésű
+abgefüllt am	eltéve:
+Kirschkonfitüre	Cseresznyelekvár
+Aprikose	Sárgabarack
+Pflaumenmus	Szilvalekvár
+nach Omas Rezept, Jahr	nagyi receptje, év
+Blaubeere	Áfonya
+Apfelgelee	Almazselé
+Quittengelee	Birsalmazselé
+Orangenmarmelade	Narancslekvár
+Orange	Narancs
+Zitronencurd	Citromkrém
+Lemon Curd	Lemon Curd
+haltbar bis	minőségét megőrzi:
+Traubengelee	Szőlőzselé
+Birne-Zimt	Körte-fahéj
+Eigene Sorte	Saját íz
+mit Liebe gemacht	szeretettel készült
+Omas Küche	Nagyi konyhája
+Aus Omas Küche	Nagyi konyhájából
+Sorte und Jahr	Íz és év
+Selbstgemacht von	Készítette:
+Honig	Méz
+Imker / Jahr	Méhész / év
+Chutney	Chutney
+Scharfe Soße	Csípős szósz
+SCHARF!	CSÍPŐS!
+Schärfegrad	Erősség
+Essiggurken	Csemegeuborka
+eingelegt am	eltéve:
+Tomatensoße	Paradicsomszósz
+gekocht am	főzve:
+Pesto	Pesto
+Kräutersalz	Fűszeres só
+Kräuter	Fűszernövények
+Gewürz	Fűszer
+Likör	Likőr
+Likörsorte	Likőr fajtája
+20 % Vol. · Jahr	20% vol. · év
+Sirup	Szörp
+Holunderblütensirup	Bodzaszörp
+Tee	Tea
+Teemischung	Teakeverék
+Mehl & Co.	Liszt és társai
+Mehl Type 550	Finomliszt BL 55
+Tiefgekühlt	Fagyasztott
+Gericht	Étel
+eingefroren am	lefagyasztva:
+Backmischung	Sütikeverék
+Rezept	Recept
+Süße Grüße	Édes üdvözlet

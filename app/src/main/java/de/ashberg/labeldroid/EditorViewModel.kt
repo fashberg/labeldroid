@@ -424,8 +424,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             val counter = labels.any { l -> l.doc.elements.any { e -> Fields.find(e.text).any { it.type == Fields.Type.COUNTER } } }
             val text = if (r.isFailure) str(R.string.export_failed)
                 else (if (labels.size == 1) str(R.string.exported, labels[0].name) else str(R.string.exported_count, labels.size)) +
-                    (if (labels.any { l -> l.doc.elements.any(NiimBlue(renderer, fonts)::asPicture) }) " " + str(R.string.niimblue_fonts) else "") +
-                    if (counter) " " + str(R.string.niimblue_counter) else ""
+                    (if (labels.any { l -> l.doc.elements.any(NiimBlue(renderer, fonts)::asPicture) }) "\n" + str(R.string.niimblue_fonts) else "") +
+                    if (counter) "\n" + str(R.string.niimblue_counter) else ""
             exchangeNote = text to r.isFailure
             message = text
         }
@@ -478,7 +478,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) {
                     library.refresh()
                     val c = readFile(uri)
-                    val hint = if (c.lossy) " " + str(R.string.imported_lossy) else ""
+                    val hint = if (c.lossy) "\n" + str(R.string.imported_lossy) else ""
                     // Was sich nicht zeichnen lässt, kommt nicht in die Bibliothek.
                     val good = c.labels.filter { l -> runCatching { renderer.render(l.doc) }.isSuccess }
                     if (!c.library) {

@@ -18,7 +18,8 @@
 - **Printer settings** for NIIMBOT: sounds and automatic power-off.
 - **Calibration with one test label.** Print it, answer a few questions, and Labeldroid corrects offset and even slanted lines.
 - **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.
-- English and German, light and dark.
+- **Works with [NiimBlue](https://github.com/MultiMote/niimblue).** Import its label files (JSON) and export your own designs for it.
+- **12 languages:** Bulgarian, Croatian, English, Finnish, French, German, Hungarian, Italian, Norwegian, Polish, Spanish and Swedish. Light and dark.
 
 ## Supported printers
 
