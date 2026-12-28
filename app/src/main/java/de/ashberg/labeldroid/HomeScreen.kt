@@ -50,7 +50,7 @@ fun HomeScreen(vm: EditorViewModel) {
                 }
                 if (vm.doc.elements.isNotEmpty()) {
                     Heading(R.string.continue_label)
-                    Tile(vm, vm.doc, vm.name ?: stringResource(R.string.untitled), size(vm.doc), null) {
+                    Tile(vm, vm.doc, vm.name ?: stringResource(R.string.untitled), size(vm.doc)) {
                         vm.screen = EditorViewModel.Screen.EDITOR
                     }
                 }
@@ -60,7 +60,7 @@ fun HomeScreen(vm: EditorViewModel) {
                 if (recent.isEmpty()) Text(stringResource(R.string.no_recent), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (e in recent) Box(Modifier.weight(1f)) {
-                        Tile(vm, e.doc, size(e.doc), date.format(Date(e.time)), null) { vm.openRecent(e.doc) }
+                        Tile(vm, e.doc, size(e.doc), date.format(Date(e.time))) { vm.openRecent(e.doc) }
                     }
                     repeat(3 - recent.size) { Spacer(Modifier.weight(1f)) }
                 }

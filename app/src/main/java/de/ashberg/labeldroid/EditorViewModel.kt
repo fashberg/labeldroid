@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.time.ZonedDateTime
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.max
@@ -294,6 +295,32 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         change(null, d)
     }
 
+    // ---- Felder -------------------------------------------------------------------------------
+
+    /** Neues Feld mit dem zuletzt gewählten Format. */
+    fun newField(t: Fields.Type): String {
+        val value = prefs.getString("field${t.name}", null) ?: when (t) {
+            Fields.Type.COUNTER -> "001"
+            else -> fieldFormats(t).first()
+        }
+        return Fields.token(t, value, str(R.string.lang) == "de")
+    }
+
+    fun rememberFormat(t: Fields.Type, pattern: String) { if (t != Fields.Type.COUNTER) prefs.edit { putString("field${t.name}", pattern) } }
+
+    /** Auswahl im Dialog, zuerst die Schreibweise der Gerätesprache. */
+    fun fieldFormats(t: Fields.Type): List<String> {
+        fun best(skeleton: String) = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), skeleton)
+        val date = best("ddMMyyyy")
+        val time = best("HHmm")
+        return when (t) {
+            Fields.Type.DATE -> listOf(date, best("ddMMyy"), best("dMMMMyyyy"), best("dMMMyyyy"), best("EEddMM"), best("MMyyyy"), "yyyy-MM-dd", "yyyyMMdd", "yyyy")
+            Fields.Type.TIME -> listOf(time, best("HHmmss"), "h:mm a", "HHmm")
+            Fields.Type.BOTH -> listOf("$date $time", "${best("ddMMyy")} $time", "${best("dMMMMyyyy")} $time", "yyyy-MM-dd HH:mm", "yyyyMMdd-HHmm")
+            Fields.Type.COUNTER -> emptyList()
+        }.distinct()
+    }
+
     // ---- Dateien ------------------------------------------------------------------------------
 
     val library = Library(app)
@@ -333,6 +360,55 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Texte in [open] sind beim Öffnen auszufüllen. Das offene Etikett bleibt, wie es ist. */
+    fun saveTemplate(newName: String, open: Set<Long>) {
+        val clean = Library.cleanName(newName) ?: return
+        runCatching { library.save(clean, doc.copy(elements = doc.elements.map { it.copy(placeholder = it.id in open) }), template = true) }
+            .onSuccess { message = str(R.string.template_saved, clean) }
+            .onFailure { message = str(R.string.save_failed) }
+    }
+
+    // ---- Weitergeben --------------------------------------------------------------------------
+
+    /** Wartet auf die Dateiauswahl; hier, damit es ein Drehen des Geräts übersteht. */
+    var exporting: Exchange.Label? = null
+
+    /** Ergebnis von Export und Import für die Bibliothek; true = Fehler. */
+    var exchangeNote by mutableStateOf<Pair<String, Boolean>?>(null)
+    /** Reiter, den die Bibliothek nach einem Import zeigen soll. */
+    var showTab by mutableStateOf<Int?>(null)
+
+    fun export(uri: Uri, label: Exchange.Label) {
+        viewModelScope.launch {
+            val r = runCatching {
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { Exchange.write(it, label, renderer.imageDir, fonts) }
+                }
+            }
+            val text = if (r.isSuccess) str(R.string.exported, label.name) else str(R.string.export_failed)
+            exchangeNote = text to r.isFailure
+            message = text
+        }
+    }
+
+    /** Legt die Datei unter „Gespeichert“ oder „Vorlagen“ ab, ohne Vorhandenes zu überschreiben. */
+    fun import(uri: Uri) {
+        viewModelScope.launch {
+            exchangeNote = runCatching {
+                withContext(Dispatchers.IO) {
+                    val l = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { Exchange.read(it, renderer.imageDir, fonts) }
+                    renderer.render(l.doc) // Was sich nicht zeichnen lässt, kommt nicht in die Bibliothek.
+                    val name = library.freeName(l.name, l.template)
+                    library.save(name, l.doc, l.template)
+                    name to l.template
+                }
+            }.fold({ (name, template) ->
+                showTab = if (template) 2 else 1
+                str(R.string.imported, name) to false
+            }, { str(if (it is Exchange.Newer) R.string.import_newer else R.string.import_failed) to true })
+        }
+    }
+
     fun saveAs(newName: String) {
         val clean = Library.cleanName(newName) ?: return
         runCatching { library.save(clean, doc) }
@@ -347,6 +423,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         selection = emptyList()
         undo = emptyList(); redo = emptyList(); lastKey = null
         doc = d; clean = d; name = newName
+        select(d.elements.firstOrNull { it.placeholder }?.id)
         printError = null
         screen = Screen.EDITOR
         save()
@@ -376,10 +453,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openRecent(d: Doc) = open(d, null)
     fun openSaved(e: Library.Entry) = open(e.doc, e.name)
-    fun openTemplate(t: Template) {
-        load(onRoll(t.doc), null)
-        select(doc.elements.firstOrNull { it.placeholder }?.id)
-    }
+    fun openTemplate(t: Template) = load(onRoll(t.doc), null)
+    fun openOwn(e: Library.Entry) = open(e.doc, null)
 
     /** Leeres Etikett in der Größe der eingelegten Rolle. */
     fun newDoc() = load(
@@ -601,7 +676,36 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun print(copies: Int) {
         if (!rollMatches || openPlaceholders.isNotEmpty() || doc.elements.isEmpty()) return
-        send(doc, copies) { library.addRecent(it) }
+        val label = doc
+        val now = ZonedDateTime.now()
+        // Zählt das Etikett, ist jedes Exemplar ein eigenes Druckbild.
+        val pages = List(if (hasCounter) copies else 1) { Layout.fitLength(renderer.resolve(label, now, it)) }
+        if (pages.any { p -> p.elements.any { renderer.problem(it) != null } } && hasFields) {
+            printError = str(R.string.field_unprintable)
+            return
+        }
+        send(pages, if (hasCounter) 1 else copies) { countPrint() }
+    }
+
+    val hasFields get() = doc.elements.any { Fields.find(it.text).isNotEmpty() }
+    val hasCounter get() = doc.elements.any { e -> Fields.find(e.text).any { it.type == Fields.Type.COUNTER } }
+
+    /**
+     * Nach einem gedruckten Exemplar: Zähler weiterstellen und unter „Letzte“ ablegen. Der neue Stand gilt auch für das
+     * gespeicherte Etikett und für „Rückgängig“, damit keine Nummer doppelt vergeben wird.
+     */
+    fun countPrint() {
+        val old = doc
+        val new = Layout.fitLength(renderer.advance(old))
+        if (new != old) {
+            clean = clean?.let { if (it == old) new else renderer.carry(it, old, new) }
+            undo = undo.map { renderer.carry(it, old, new) }
+            redo = redo.map { renderer.carry(it, old, new) }
+            doc = new
+            name?.let { n -> library.update(n) { if (it == old) new else renderer.carry(it, old, new) } }
+            save()
+        }
+        library.addRecent(new, replaces = old)
     }
 
     /** Rahmen mit Richtungspfeil zur Kontrolle von Sitz und Schräge. */
@@ -618,10 +722,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         ))
     }
 
-    fun printTest() { roll?.let { (l, t) -> send(testLabel(l, t), 1) {} } }
+    fun printTest() { roll?.let { (l, t) -> send(listOf(testLabel(l, t)), 1) {} } }
 
     /** Druckt, ohne das Etikett unter „Letzte“ abzulegen. */
-    fun printLabel(d: Doc) = send(d.copy(endless = rollEndless), 1) {}
+    fun printLabel(d: Doc) = send(listOf(d.copy(endless = rollEndless)), 1) {}
 
     /** Rechnet Korrekturen in Leserichtung auf die bisherige Einstellung am Druckkopf an. */
     fun correct(r: Calibration.Result) {
@@ -629,20 +733,24 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         setPrintOptions(x = offsetX + r.x * f, y = offsetY + r.y * f, lean = skew + r.skew)
     }
 
-    private fun send(printed: Doc, copies: Int, onDone: (Doc) -> Unit) {
+    /** [onDone] folgt nach jeder fertig gedruckten Seite. */
+    private fun send(pages: List<Doc>, copies: Int, onDone: () -> Unit) {
         val d = device ?: return
         if (printing) return
         stopScan()
         printing = true; progress = 0f; printError = null
         printJob = viewModelScope.launch {
             try {
-                val data = renderer.raster(printed, rotate180, offsetX, offsetY, skew, if (printed.endless) feed * DOTS_PER_MM else 0)
+                val printed = pages.first()
                 // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
                 val mode = if (d.niimbot) printed.endless else if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
                 if (mode == true && !d.niimbot) prefs.edit { putBoolean("wasEndless", true) }
-                printer.print(d, data, copies, mode) { progress = it }
-                if (!printed.endless && !d.niimbot) prefs.edit { putBoolean("wasEndless", false) }
-                onDone(printed)
+                pages.forEachIndexed { i, page ->
+                    val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0)
+                    printer.print(d, data, copies, mode) { progress = (i + it) / pages.size }
+                    if (i == 0 && !page.endless && !d.niimbot) prefs.edit { putBoolean("wasEndless", false) }
+                    onDone()
+                }
                 message = str(R.string.printed)
             } catch (e: CancellationException) {
                 throw e

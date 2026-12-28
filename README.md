@@ -59,3 +59,16 @@ Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimblue
 Der Datenstrom ist mit niimbluelib verglichen. Erprobt am 28.12.2026 an einem D110 (Hardware 13.01): Wechsel von 13.15 auf 13.14.
 
 D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14 auch ohne.
+
+## Felder (ab 1.8)
+`Fields.kt`: Texte, QR- und Barcodes können Felder enthalten, die beim Drucken ersetzt werden, z. B. `{Datum:dd.MM.yyyy}`, `{Uhrzeit:HH:mm}`, `{Datum+Uhrzeit:…}`, `{Zähler:001}` (englisch `date`, `time`, `date+time`, `counter`). Formate nach `java.time.DateTimeFormatter`.
+- Der Zähler trägt seinen nächsten Wert selbst. Gezählt wird die letzte Ziffern- oder Buchstabengruppe: 001 → 002, 99 → 100, a → b, z → aa.
+- Mit Zähler ist jedes Exemplar ein eigener Druckauftrag. `EditorViewModel.countPrint` stellt nach jedem fertigen Etikett weiter, auch im gespeicherten Etikett, unter „Letzte“ und für „Rückgängig“. Eigene Vorlagen behalten ihren Startwert.
+- Bricht ein Druck ab, gilt das laufende Etikett als nicht gedruckt.
+
+## Dateiformat `.labeldroid` (ab 1.8)
+`Exchange.kt`: ein ZIP mit
+- `label.json`: `format` („labeldroid“), `version` (1), `name`, `template` und `label` (das Etikett wie in `Model.kt`, Maße in Druckpunkten, 8 pro mm)
+- `images/` und `fonts/`: nur die benutzten Bilder und eigenen Schriften
+
+Beim Import werden alle Werte geprüft, Bilder umbenannt und Vorhandenes nicht überschrieben.

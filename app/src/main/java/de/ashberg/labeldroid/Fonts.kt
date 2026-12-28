@@ -127,17 +127,43 @@ class Fonts(private val ctx: Context) {
     fun import(uri: Uri): FontDef {
         val raw = ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "Font.ttf"
-        val name = raw.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").trimStart('.').ifEmpty { "Font.ttf" }
         val tmp = File(ctx.cacheDir, "import.font")
         try {
             ctx.contentResolver.openInputStream(uri)!!.use { i -> tmp.outputStream().use { i.copyTo(it) } }
-            requireNotNull(Typeface.Builder(tmp).build()) { "Keine gültige Schriftdatei" }
-            tmp.copyTo(File(dir, name), overwrite = true)
+            return install(tmp, cleanName(raw))
         } finally {
             tmp.delete()
         }
+    }
+
+    /** Datei einer eigenen Schrift, sonst null. */
+    fun file(id: String) = if (id.startsWith("file:")) File(dir, cleanName(id.removePrefix("file:"))).takeIf { it.isFile } else null
+
+    /** Übernimmt eine mitgelieferte Schrift, ohne eine andere gleichen Namens zu überschreiben. */
+    fun add(rawName: String, data: ByteArray): String {
+        val name = cleanName(rawName)
+        val f = File(name)
+        val target = generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) name else "${f.nameWithoutExtension} $it.${f.extension}") }
+            .first { !it.exists() || it.length() == data.size.toLong() && it.readBytes().contentEquals(data) }
+        if (target.exists()) return "file:${target.name}"
+        val tmp = File(ctx.cacheDir, "import.font")
+        try {
+            tmp.writeBytes(data)
+            return install(tmp, target.name).id
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    private fun install(tmp: File, name: String): FontDef {
+        requireNotNull(Typeface.Builder(tmp).build()) { "Keine gültige Schriftdatei" }
+        tmp.copyTo(File(dir, name), overwrite = true)
         cache.keys.removeAll { it.startsWith("file:$name|") }
         all = load()
         return FontDef("file:$name", File(name).nameWithoutExtension)
+    }
+
+    companion object {
+        fun cleanName(raw: String) = raw.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").trimStart('.').take(100).ifEmpty { "Font.ttf" }
     }
 }

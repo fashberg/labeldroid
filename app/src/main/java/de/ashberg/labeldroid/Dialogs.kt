@@ -7,6 +7,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -229,6 +232,54 @@ fun SaveDialog(vm: EditorViewModel, close: () -> Unit) {
     )
 }
 
+/** Speichert das offene Etikett als Vorlage; angehakte Texte sind nach dem Öffnen auszufüllen. */
+@Composable
+fun TemplateDialog(vm: EditorViewModel, close: () -> Unit) {
+    var name by remember { mutableStateOf(vm.name.orEmpty()) }
+    val texts = vm.doc.elements.filter { it.text.isNotBlank() && !it.isSymbol && it.kind in setOf(Kind.TEXT, Kind.QR, Kind.BARCODE) && Fields.find(it.text).isEmpty() }
+    var open by remember { mutableStateOf(texts.filter { it.placeholder }.map { it.id }.toSet()) }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.save_template)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true,
+                    supportingText = if (vm.library.exists(name, true)) ({ Text(stringResource(R.string.overwrites_template)) }) else null)
+                if (texts.isNotEmpty()) Text(stringResource(R.string.template_open), Modifier.padding(top = 8.dp))
+                for (e in texts) Row(
+                    Modifier.fillMaxWidth().toggleable(e.id in open, role = Role.Checkbox) { open = if (it) open + e.id else open - e.id }.padding(vertical = 8.dp),
+                    Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+                ) {
+                    Checkbox(e.id in open, null)
+                    Text(e.text.replace('\n', ' '), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        },
+        confirmButton = { TextButton({ vm.saveTemplate(name, open); close() }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Dateiauswahl des Systems für Export und Import. */
+class ExchangeActions(val export: (Exchange.Label) -> Unit, val import: (onPicked: () -> Unit) -> Unit)
+
+@Composable
+fun rememberExchange(vm: EditorViewModel): ExchangeActions {
+    var picked by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        vm.exporting?.let { if (uri != null) vm.export(uri, it) }
+        vm.exporting = null
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) { vm.import(uri); picked?.invoke() }
+        picked = null
+    }
+    return ExchangeActions(
+        { l -> vm.exporting = l; vm.exchangeNote = null; create.launch("${Library.cleanName(l.name) ?: "Label"}.${Exchange.EXTENSION}") },
+        { done -> picked = done; vm.exchangeNote = null; pick.launch(arrayOf("*/*")) },
+    )
+}
+
 /** Führt etwas aus, sobald Berechtigung da und Bluetooth an ist. */
 @Composable
 fun rememberBluetooth(vm: EditorViewModel): (() -> Unit) -> Unit {
@@ -345,6 +396,10 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
                 HorizontalDivider()
                 PrintChecks(vm)
                 Stepper(stringResource(R.string.copies), copies, 1..50) { copies = it }
+                val counters = if (vm.printing) emptyList() else vm.doc.elements.flatMap { e -> Fields.find(e.text) }
+                    .filter { it.type == Fields.Type.COUNTER && Fields.valid(it) }.map { it.value }.distinct()
+                for (v in counters) Text(stringResource(R.string.counter_prints,
+                    if (copies == 1) v else "$v – ${Fields.expand("{counter:$v}", step = copies - 1)}"), style = MaterialTheme.typography.bodySmall)
                 TextButton({ options = !options }) { Text(if (options) stringResource(R.string.less) else stringResource(R.string.fine_tuning)) }
                 if (options) PrintTuning(vm)
                 PrintStatus(vm)

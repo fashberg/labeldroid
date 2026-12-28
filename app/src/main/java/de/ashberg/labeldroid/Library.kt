@@ -6,13 +6,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
 
-/** Gespeicherte Etiketten und die letzten 50, jeweils eine JSON-Datei samt Maßen. */
+/** Gespeicherte Etiketten, eigene Vorlagen und die letzten 50, jeweils eine JSON-Datei samt Maßen. */
 class Library(ctx: Context) {
     class Entry(val name: String, val doc: Doc, val time: Long, val file: File)
 
     private val savedDir = File(ctx.filesDir, "templates").apply { mkdirs() } // Ordnername aus Version 1.0
     private val recentDir = File(ctx.filesDir, "recent").apply { mkdirs() }
 
+    private val ownDir = File(ctx.filesDir, "own_templates").apply { mkdirs() }
+
+    var own by mutableStateOf(emptyList<Entry>())
+        private set
     var saved by mutableStateOf(emptyList<Entry>())
         private set
     var recent by mutableStateOf(emptyList<Entry>())
@@ -25,22 +29,41 @@ class Library(ctx: Context) {
     @Synchronized
     fun refresh() {
         saved = read(savedDir).sortedBy { it.name.lowercase() }
+        own = read(ownDir).sortedBy { it.name.lowercase() }
         recent = read(recentDir).sortedByDescending { it.name }
     }
 
-    fun exists(name: String) = cleanName(name)?.let { File(savedDir, "$it.json").exists() } == true
+    private fun file(name: String, template: Boolean) = File(if (template) ownDir else savedDir, "$name.json")
 
-    fun save(name: String, doc: Doc) {
-        File(savedDir, "$name.json").writeText(doc.toJson())
+    fun exists(name: String, template: Boolean = false) = cleanName(name)?.let { file(it, template).exists() } == true
+
+    fun save(name: String, doc: Doc, template: Boolean = false) {
+        file(name, template).writeText(doc.toJson())
         refresh()
     }
 
-    /** Neueste zuerst; gleiche Etiketten kommen nur einmal vor. */
-    @Synchronized
-    fun addRecent(doc: Doc) {
-        val json = doc.toJson()
+    /** Freier Name für Importiertes: „Name“, „Name 2“ … */
+    fun freeName(name: String, template: Boolean) =
+        if (!exists(name, template)) name else generateSequence(2) { it + 1 }.map { "$name $it" }.first { !exists(it, template) }
+
+    /** Ändert ein gespeichertes Etikett, sofern es noch existiert. */
+    fun update(name: String, change: (Doc) -> Doc) {
+        val f = file(name, false)
         runCatching {
-            recentDir.listFiles().orEmpty().filter { it.readText() == json }.forEach { it.delete() }
+            val old = docFromJson(f.readText())
+            val new = change(old)
+            if (new != old) f.writeText(new.toJson())
+        }
+        refresh()
+    }
+
+    /** Neueste zuerst; gleiche Etiketten kommen nur einmal vor. [replaces] ist derselbe Eintrag mit altem Zählerstand. */
+    @Synchronized
+    fun addRecent(doc: Doc, replaces: Doc? = null) {
+        val json = doc.toJson()
+        val old = replaces?.toJson()
+        runCatching {
+            recentDir.listFiles().orEmpty().filter { f -> f.readText().let { it == json || it == old } }.forEach { it.delete() }
             File(recentDir, "%015d.json".format(System.currentTimeMillis())).writeText(json)
             recentDir.listFiles().orEmpty().sortedByDescending { it.name }.drop(MAX_RECENT).forEach { it.delete() }
         }

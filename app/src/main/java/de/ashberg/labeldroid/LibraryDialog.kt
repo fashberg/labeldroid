@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,17 +36,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun FullScreen(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
+fun FullScreen(title: String, close: () -> Unit, actions: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) =
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    actions()
                     Action(Icons.Default.Close, stringResource(R.string.close), onClick = close)
                 }
                 content()
@@ -52,64 +56,84 @@ fun FullScreen(title: String, close: () -> Unit, content: @Composable ColumnScop
         }
     }
 
+/** Kategorie der selbst gespeicherten Vorlagen. */
+private val OWN = R.string.cat_own
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pager = rememberPagerState { 3 }
+    val scope = rememberCoroutineScope()
     var category by rememberSaveable { mutableStateOf<Int?>(null) }
     var toDelete by remember { mutableStateOf<Library.Entry?>(null) }
     var allSizes by rememberSaveable { mutableStateOf(false) }
+    val exchange = rememberExchange(vm)
     LaunchedEffect(Unit) { vm.loadLibrary() }
+    LaunchedEffect(vm.showTab) { vm.showTab?.let { category = null; pager.scrollToPage(it); vm.showTab = null } }
     // Reihenfolge: eingelegte Größe zuerst, dann nach Länge und Breite.
     val mine = vm.templateSize
     val sizes = if (allSizes) listOf(mine) + (PRESETS - mine).sortedWith(compareBy({ it.first }, { it.second })) else listOf(mine)
     LaunchedEffect(allSizes, mine) { vm.loadTemplates(sizes) }
+    val date = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
+    fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
+    val dismiss = { vm.exchangeNote = null; close() }
 
-    FullScreen(stringResource(R.string.library), close) {
-        PrimaryTabRow(tab) {
+    FullScreen(stringResource(R.string.library), dismiss, { TextButton({ exchange.import {} }) { Text(stringResource(R.string.import_label)) } }) {
+        PrimaryTabRow(pager.targetPage) {
             listOf(stringResource(R.string.recent), stringResource(R.string.saved), stringResource(R.string.templates)).forEachIndexed { i, t ->
-                Tab(tab == i, { tab = i }, text = { Text(t) })
+                Tab(pager.targetPage == i, { scope.launch { pager.animateScrollToPage(i) } }, text = { Text(t) })
             }
         }
-        if (tab == 2) Row(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-            FilterChip(!allSizes, { allSizes = false }, { Text(stringResource(R.string.only_size, mine.first, mine.second)) })
-            FilterChip(allSizes, { allSizes = true }, { Text(stringResource(R.string.all_sizes)) })
+        vm.exchangeNote?.let { (text, failed) ->
+            Text(text, Modifier.padding(16.dp, 8.dp), color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
         }
-        if (tab == 2) Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(category == null, { category = null }, { Text(stringResource(R.string.all)) })
-            for (c in Templates.CATEGORIES) FilterChip(category == c, { category = c }, { Text(stringResource(c)) })
-        }
-        val date = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-        fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
-        val empty = when (tab) {
-            0 -> stringResource(R.string.recent_empty).takeIf { vm.library.recent.isEmpty() }
-            1 -> stringResource(R.string.saved_empty).takeIf { vm.library.saved.isEmpty() }
-            else -> stringResource(R.string.templates_loading).takeIf { mine !in vm.templates }
-        }
-        if (empty != null) Text(empty, Modifier.padding(24.dp))
-        key(tab, category, allSizes) {
-            LazyVerticalGrid(
-                GridCells.Adaptive(160.dp), Modifier.weight(1f), contentPadding = PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when (tab) {
-                    0 -> items(vm.library.recent, key = { it.name }) { e ->
-                        Tile(vm, e.doc, size(e.doc), date.format(Date(e.time)), { toDelete = e }) { vm.openRecent(e.doc); close() }
+        HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
+            Column(Modifier.fillMaxSize()) {
+                if (page == 2) {
+                    if (category != OWN) Row(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
+                        FilterChip(!allSizes, { allSizes = false }, { Text(stringResource(R.string.only_size, mine.first, mine.second)) })
+                        FilterChip(allSizes, { allSizes = true }, { Text(stringResource(R.string.all_sizes)) })
                     }
-                    1 -> items(vm.library.saved, key = { it.name }) { e ->
-                        Tile(vm, e.doc, e.name, size(e.doc), { toDelete = e }) { vm.openSaved(e); close() }
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
+                        FilterChip(category == null, { category = null }, { Text(stringResource(R.string.all)) })
+                        for (c in listOf(OWN) + Templates.CATEGORIES) FilterChip(category == c, { category = c }, { Text(stringResource(c)) })
                     }
-                    else -> for (z in sizes) {
-                        val list = vm.templates[z].orEmpty().filter { category == null || it.category == category }
-                        if (list.isEmpty()) continue
-                        val label = "${z.first} × ${z.second} mm"
-                        if (allSizes) item(label, span = { GridItemSpan(maxLineSpan) }) {
-                            Text(label, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
-                        }
-                        items(list, key = { "$label ${it.name}" }) { t ->
-                            Tile(vm, t.doc, t.name, if (allSizes) label else stringResource(t.category), null) { vm.openTemplate(t); close() }
+                }
+                val empty = when (page) {
+                    0 -> stringResource(R.string.recent_empty).takeIf { vm.library.recent.isEmpty() }
+                    1 -> stringResource(R.string.saved_empty).takeIf { vm.library.saved.isEmpty() }
+                    else -> if (category == OWN) stringResource(R.string.own_empty).takeIf { vm.library.own.isEmpty() }
+                        else stringResource(R.string.templates_loading).takeIf { mine !in vm.templates }
+                }
+                if (empty != null) Text(empty, Modifier.padding(24.dp))
+                @Composable
+                fun entry(e: Library.Entry, title: String, sub: String, name: String, open: () -> Unit) = Tile(vm, e.doc, title, sub, TileMenu(
+                    { exchange.export(Exchange.Label(name, page == 2, e.doc)) }, { toDelete = e })) { open(); dismiss() }
+                key(category, allSizes) {
+                    LazyVerticalGrid(
+                        GridCells.Adaptive(160.dp), Modifier.weight(1f), contentPadding = PaddingValues(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        when (page) {
+                            0 -> items(vm.library.recent, key = { it.name }) { e ->
+                                entry(e, size(e.doc), date.format(Date(e.time)), stringResource(R.string.untitled)) { vm.openRecent(e.doc) }
+                            }
+                            1 -> items(vm.library.saved, key = { it.name }) { e -> entry(e, e.name, size(e.doc), e.name) { vm.openSaved(e) } }
+                            else -> {
+                                // Eigene haben ihre feste Größe; beim Öffnen fragt die App, ob sie angepasst werden sollen.
+                                val own = if (category == null || category == OWN) vm.library.own else emptyList()
+                                if (own.isNotEmpty() && category == null) heading("own") { stringResource(OWN) }
+                                items(own, key = { "own ${it.name}" }) { e -> entry(e, e.name, size(e.doc), e.name) { vm.openOwn(e) } }
+                                if (category != OWN) for (z in sizes) {
+                                    val list = vm.templates[z].orEmpty().filter { category == null || it.category == category }
+                                    if (list.isEmpty()) continue
+                                    val label = "${z.first} × ${z.second} mm"
+                                    if (allSizes || own.isNotEmpty()) heading(label) { label }
+                                    items(list, key = { "$label ${it.name}" }) { t ->
+                                        Tile(vm, t.doc, t.name, if (allSizes) label else stringResource(t.category)) { vm.openTemplate(t); dismiss() }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -117,15 +141,21 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
         }
     }
     toDelete?.let { e ->
-        AlertDialog({ toDelete = null }, title = { Text(stringResource(R.string.delete_ask)) },
-            text = { Text(if (tab == 1) stringResource(R.string.delete_saved, e.name) else stringResource(R.string.delete_recent)) },
+        AlertDialog({ toDelete = null }, title = { Text(stringResource(if (e in vm.library.own) R.string.delete_template_ask else R.string.delete_ask)) },
+            text = { Text(if (e in vm.library.recent) stringResource(R.string.delete_recent) else stringResource(R.string.delete_saved, e.name)) },
             confirmButton = { TextButton({ vm.library.delete(e); toDelete = null }) { Text(stringResource(R.string.delete)) } },
             dismissButton = { TextButton({ toDelete = null }) { Text(stringResource(R.string.cancel)) } })
     }
 }
 
+private fun LazyGridScope.heading(key: String, text: @Composable () -> String) = item(key, span = { GridItemSpan(maxLineSpan) }) {
+    Text(text(), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+}
+
+class TileMenu(val export: () -> Unit, val delete: () -> Unit)
+
 @Composable
-fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, delete: (() -> Unit)?, open: () -> Unit) {
+fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMenu? = null, open: () -> Unit) {
     val bmp by produceState<Bitmap?>(null, doc) { value = withContext(Dispatchers.Default) { vm.renderer.render(doc) } }
     Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = open)) {
         Box(
@@ -142,7 +172,14 @@ fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, delete: (() 
                 Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                 Text(sub, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (delete != null) Action(Icons.Default.Delete, stringResource(R.string.delete_x, title), onClick = delete)
+            if (menu != null) Box {
+                var shown by remember { mutableStateOf(false) }
+                Action(Icons.Default.MoreVert, stringResource(R.string.menu_x, title)) { shown = true }
+                DropdownMenu(shown, { shown = false }) {
+                    DropdownMenuItem({ Text(stringResource(R.string.export_open)) }, { shown = false; menu.export() })
+                    DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { shown = false; menu.delete() })
+                }
+            }
         }
     }
 }
@@ -216,7 +253,7 @@ fun FrameDialog(vm: EditorViewModel, close: () -> Unit) = FullScreen(stringResou
                 }
                 items(frames, key = { it.first }) { (style, name) ->
                     val d = vm.doc.copy(elements = listOf(Decor.around(vm.doc, style)))
-                    Tile(vm, d, stringResource(name), if (style == current) stringResource(R.string.selected) else "", null) { vm.setFrame(style); close() }
+                    Tile(vm, d, stringResource(name), if (style == current) stringResource(R.string.selected) else "") { vm.setFrame(style); close() }
                 }
             }
         }

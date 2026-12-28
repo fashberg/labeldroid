@@ -165,7 +165,6 @@
     <string name="font">Font</string>
     <string name="font_load">Load your own font (TTF/OTF)…</string>
     <string name="delete_saved">“%1$s” will be permanently deleted.</string>
-    <string name="delete_x">Delete %1$s</string>
     <string name="cat_office">Office</string>
     <string name="cat_birthday">Birthday</string>
     <string name="cat_xmas">Christmas</string>
@@ -334,4 +333,36 @@
     <string name="fw_no_version">The printer does not report its version. Flashing is too risky without it.</string>
     <string name="no_chip_fix">With firmware %1$s the D110 needs the chip, with %2$s it also printed without. See Settings → Firmware.</string>
     <string name="fw_chip">Exception for labels without a chip: the D110 needs the chip with %1$s, but not with %2$s. Tested on one device.</string>
+    <string name="field_date">Date</string>
+    <string name="field_time">Time</string>
+    <string name="field_both">Date + time</string>
+    <string name="field_counter">Counter</string>
+    <string name="hint_field">Is filled in when printing</string>
+    <string name="field_edit">Change format</string>
+    <string name="field_format">Format</string>
+    <string name="field_invalid">Invalid format</string>
+    <string name="format_help">d day · M month · y year · E weekday · H hour · m minute · s second. MM = 03, MMM = Mar, MMMM = March. Put plain text in \'quotes\'.</string>
+    <string name="counter_next">Next value</string>
+    <string name="counter_bad">Needs a digit or a letter from a to z</string>
+    <string name="counter_help">Goes up by 1 with every printed label, also for several copies.</string>
+    <string name="counter_prints">Counter: %1$s</string>
+    <string name="field_unprintable">Not printed: with the inserted values, one of the contents is invalid. Please check the format or the counter.</string>
+    <string name="save_template">Save as template</string>
+    <string name="save_template_open">Save as template …</string>
+    <string name="template_saved">Template “%1$s” saved</string>
+    <string name="overwrites_template">Replaces the existing template</string>
+    <string name="template_open">To be filled in each time:</string>
+    <string name="delete_template_ask">Delete template?</string>
+    <string name="cat_own">My own</string>
+    <string name="own_empty">None yet. Open a label, then menu → Save as template.</string>
+    <string name="menu_x">Menu for %1$s</string>
+    <string name="export_open">Export …</string>
+    <string name="import_open">Import …</string>
+    <string name="import_label">Import</string>
+    <string name="exported">“%1$s” exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="imported">“%1$s” imported</string>
+    <string name="import_failed">This is not a valid Labeldroid file</string>
+    <string name="import_newer">This file comes from a newer version. Please update Labeldroid.</string>
+    <string name="field_add">Date, time, counter</string>
 </resources>

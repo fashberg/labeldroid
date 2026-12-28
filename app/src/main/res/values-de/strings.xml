@@ -164,7 +164,6 @@
     <string name="font">Schrift</string>
     <string name="font_load">Eigene Schrift laden (TTF/OTF) …</string>
     <string name="delete_saved">„%1$s“ wird endgültig gelöscht.</string>
-    <string name="delete_x">%1$s löschen</string>
     <string name="cat_office">Büro</string>
     <string name="cat_birthday">Geburtstag</string>
     <string name="cat_xmas">Weihnachten</string>
@@ -333,4 +332,36 @@
     <string name="fw_no_version">Der Drucker meldet seine Version nicht. Ohne sie ist Flashen zu riskant.</string>
     <string name="no_chip_fix">Mit Firmware %1$s verlangt der D110 den Chip, mit %2$s druckte er auch ohne. Siehe Einstellungen → Firmware.</string>
     <string name="fw_chip">Ausnahme für Etiketten ohne Chip: Mit %1$s verlangt der D110 den Chip, mit %2$s nicht. An einem Gerät erprobt.</string>
+    <string name="field_date">Datum</string>
+    <string name="field_time">Uhrzeit</string>
+    <string name="field_both">Datum + Uhrzeit</string>
+    <string name="field_counter">Zähler</string>
+    <string name="hint_field">Wird beim Drucken eingesetzt</string>
+    <string name="field_edit">Format ändern</string>
+    <string name="field_format">Format</string>
+    <string name="field_invalid">Ungültiges Format</string>
+    <string name="format_help">d Tag · M Monat · y Jahr · E Wochentag · H Stunde · m Minute · s Sekunde. MM = 03, MMM = Mär, MMMM = März. Normalen Text in \'Hochkommas\' setzen.</string>
+    <string name="counter_next">Nächster Wert</string>
+    <string name="counter_bad">Braucht eine Ziffer oder einen Buchstaben von a bis z</string>
+    <string name="counter_help">Zählt mit jedem gedruckten Etikett um 1 weiter, auch bei mehreren Kopien.</string>
+    <string name="counter_prints">Zähler: %1$s</string>
+    <string name="field_unprintable">Nicht gedruckt: Mit den eingesetzten Werten ist ein Inhalt ungültig. Bitte Format oder Zähler prüfen.</string>
+    <string name="save_template">Als Vorlage speichern</string>
+    <string name="save_template_open">Als Vorlage speichern …</string>
+    <string name="template_saved">Vorlage „%1$s“ gespeichert</string>
+    <string name="overwrites_template">Überschreibt die vorhandene Vorlage</string>
+    <string name="template_open">Jedes Mal neu ausfüllen:</string>
+    <string name="delete_template_ask">Vorlage löschen?</string>
+    <string name="cat_own">Eigene</string>
+    <string name="own_empty">Noch keine. Etikett öffnen, dann Menü → Als Vorlage speichern.</string>
+    <string name="menu_x">Menü für %1$s</string>
+    <string name="export_open">Exportieren …</string>
+    <string name="import_open">Importieren …</string>
+    <string name="import_label">Importieren</string>
+    <string name="exported">„%1$s“ exportiert</string>
+    <string name="export_failed">Export fehlgeschlagen</string>
+    <string name="imported">„%1$s“ importiert</string>
+    <string name="import_failed">Das ist keine gültige Labeldroid-Datei</string>
+    <string name="import_newer">Die Datei stammt aus einer neueren Version. Bitte Labeldroid aktualisieren.</string>
+    <string name="field_add">Datum, Uhrzeit, Zähler</string>
 </resources>

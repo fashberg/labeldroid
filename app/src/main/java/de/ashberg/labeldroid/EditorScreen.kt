@@ -21,13 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-private enum class Dialog { NONE, LABEL, PRINT, SAVE, LIBRARY }
+private enum class Dialog { NONE, LABEL, PRINT, SAVE, TEMPLATE, LIBRARY }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +38,7 @@ fun EditorScreen(vm: EditorViewModel) {
     var multi by rememberSaveable { mutableStateOf(false) }
     BackHandler { vm.goHome() }
     var menu by remember { mutableStateOf(false) }
+    val exchange = rememberExchange(vm)
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm.message) {
         vm.message?.let { vm.message = null; snackbar.showSnackbar(it) }
@@ -67,6 +70,11 @@ fun EditorScreen(vm: EditorViewModel) {
                             DropdownMenuItem({ Text(stringResource(R.string.new_short)) }, close { vm.newDoc() })
                             DropdownMenuItem({ Text(stringResource(R.string.library_open)) }, close { dialog = Dialog.LIBRARY })
                             DropdownMenuItem({ Text(stringResource(R.string.save_as_open)) }, close { dialog = Dialog.SAVE })
+                            DropdownMenuItem({ Text(stringResource(R.string.save_template_open)) }, close { dialog = Dialog.TEMPLATE })
+                            DropdownMenuItem({ Text(stringResource(R.string.export_open)) }, close {
+                                exchange.export(Exchange.Label(vm.name ?: vm.str(R.string.untitled), false, vm.doc))
+                            })
+                            DropdownMenuItem({ Text(stringResource(R.string.import_open)) }, close { exchange.import { dialog = Dialog.LIBRARY } })
                             DropdownMenuItem({ Text(stringResource(R.string.select_all)) }, close { vm.selectAll() })
                         }
                     }
@@ -92,6 +100,7 @@ fun EditorScreen(vm: EditorViewModel) {
         Dialog.LABEL -> LabelDialog(vm) { dialog = Dialog.NONE }
         Dialog.PRINT -> PrintDialog(vm) { dialog = Dialog.NONE }
         Dialog.SAVE -> SaveDialog(vm) { dialog = Dialog.NONE }
+        Dialog.TEMPLATE -> TemplateDialog(vm) { dialog = Dialog.NONE }
         Dialog.LIBRARY -> LibraryDialog(vm) { dialog = Dialog.NONE }
         Dialog.NONE -> Unit
     }
@@ -222,9 +231,16 @@ private fun Properties(vm: EditorViewModel, e: Element) {
         val problem = vm.renderer.problem(e)
         val hint = problem ?: if (e.kind != Kind.TEXT && vm.renderer.moduleDots(e) == 1)
             R.string.code_fine else null
+        // Platzhalter erscheinen als Hinweis, damit man direkt lostippen kann.
+        val shown = if (e.placeholder) "" else e.text
+        // Unveränderter Starttext ist markiert, damit ein eingefügtes Feld ihn ersetzt.
+        var typed by remember(e.id) {
+            mutableStateOf(TextFieldValue(shown, if (shown in STARTERS) TextRange(0, shown.length) else TextRange(shown.length)))
+        }
+        val value = if (typed.text == shown) typed else TextFieldValue(shown, TextRange(shown.length))
+        fun type(v: TextFieldValue) { typed = v; if (v.text != shown) vm.edit("text") { it.copy(text = v.text) } }
         OutlinedTextField(
-            // Platzhalter erscheinen als Hinweis, damit man direkt lostippen kann.
-            if (e.placeholder) "" else e.text, { t -> vm.edit("text") { it.copy(text = t) } }, Modifier.fillMaxWidth(),
+            value, ::type, Modifier.fillMaxWidth(),
             placeholder = { Text(e.text) },
             label = { Text(if (e.placeholder) stringResource(R.string.fill_in, e.text) else if (e.kind == Kind.TEXT) stringResource(R.string.kind_text) else stringResource(R.string.content)) },
             isError = problem != null, supportingText = hint?.let { { Text(stringResource(it)) } },
@@ -232,6 +248,10 @@ private fun Properties(vm: EditorViewModel, e: Element) {
             keyboardOptions = if (e.kind == Kind.BARCODE && e.ean) KeyboardOptions(keyboardType = KeyboardType.Number)
                 else KeyboardOptions.Default,
         )
+        FieldRow(vm, e) { token ->
+            val s = value.selection
+            type(TextFieldValue(value.text.replaceRange(s.min, s.max, token), TextRange(s.min + token.length)))
+        }
     }
     when (e.kind) {
         Kind.TEXT -> TextStyle(vm, e)
@@ -257,6 +277,36 @@ private fun Properties(vm: EditorViewModel, e: Element) {
                     valueRange = 1f..24f)
             }
             WhiteChip(vm, e)
+        }
+    }
+}
+
+private val STARTERS = setOf("Text", "https://", "12345678")
+
+/** Einfügen von Datum, Uhrzeit und Zähler; vorhandene Felder zeigen ihren jetzigen Wert und lassen sich einstellen. */
+@Composable
+private fun FieldRow(vm: EditorViewModel, e: Element, insert: (String) -> Unit) {
+    var editing by remember(e.id) { mutableStateOf<Int?>(null) }
+    val fields = Fields.find(e.text)
+    var menu by remember { mutableStateOf(false) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        fields.forEachIndexed { i, f ->
+            InputChip(true, { editing = i }, { Text("${stringResource(f.type.label)}: ${Fields.expand(e.text.substring(f.range))}") },
+                trailingIcon = { Icon(Icons.Default.Edit, stringResource(R.string.field_edit), Modifier.size(16.dp)) })
+        }
+        Box {
+            Hint(stringResource(R.string.hint_field)) {
+                AssistChip({ menu = true }, { Text(stringResource(R.string.field_add)) }, leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(18.dp)) })
+            }
+            DropdownMenu(menu, { menu = false }) {
+                for (t in Fields.Type.entries) DropdownMenuItem({ Text(stringResource(t.label)) }, { menu = false; insert(vm.newField(t)) })
+            }
+        }
+    }
+    editing?.let(fields::getOrNull)?.let { f ->
+        FieldDialog(vm, f, { editing = null }) { v ->
+            vm.rememberFormat(f.type, v)
+            vm.edit { it.copy(text = Fields.withValue(it.text, f, v)) }
         }
     }
 }

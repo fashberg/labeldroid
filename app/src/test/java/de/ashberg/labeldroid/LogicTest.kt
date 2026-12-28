@@ -68,6 +68,29 @@ class LogicTest {
         assertEquals(170f, Layout.refit(u, u.copy(w = 40f), d).x, 0f)
     }
 
+    @Test fun counterSteps() {
+        for ((a, b) in listOf("001" to "002", "1" to "2", "a" to "b", "9" to "10", "009" to "010", "999" to "1000", "z" to "aa", "Z" to "AA",
+            "az" to "ba", "Az" to "Ba", "zz" to "aaa", "A9" to "A10", "INV-099" to "INV-100", "12b" to "12c", "7)" to "8)", "0" to "1"))
+            assertEquals(a, b, Fields.next(a))
+        for (bad in listOf("", "-", "ä")) assertNull(Fields.next(bad))
+    }
+
+    @Test fun fieldsInText() {
+        val now = java.time.ZonedDateTime.of(2026, 3, 5, 7, 8, 9, 0, java.time.ZoneOffset.UTC)
+        val t = "Nr. {Zähler:099} vom {Datum:dd.MM.yyyy}, {time:HH:mm} {x} {Datum+Uhrzeit:yyMMdd-HHmm}"
+        assertEquals("Nr. 099 vom 05.03.2026, 07:08 {x} 260305-0708", Fields.expand(t, now))
+        assertEquals("Nr. 101 vom 05.03.2026, 07:08 {x} 260305-0708", Fields.expand(t, now, 2))
+        assertEquals(t.replace("099", "100"), Fields.advance(t))
+        assertEquals(t.replace("099", "102"), Fields.advance(t, 3))
+        assertEquals("{counter:b}-{counter:10}", Fields.advance("{counter:a}-{counter:9}"))
+        // Ungültiges bleibt sichtbar stehen, Text ohne Felder unverändert.
+        assertEquals("{date:QQQQQQQQ} {counter:-}", Fields.expand("{date:QQQQQQQQ} {counter:-}", now, 1))
+        assertEquals("a {b} c:", Fields.expand("a {b} c:", now, 1))
+        assertFalse(Fields.valid(Fields.find("{date:QQQQQQQQ}").single()))
+        assertEquals("x {Datum:yy} y", Fields.withValue("x {Datum:yyyy} y", Fields.find("x {Datum:yyyy} y").single(), "yy"))
+        for (type in Fields.Type.entries) for (de in listOf(true, false)) assertEquals(type, Fields.find(Fields.token(type, "1", de)).single().type)
+    }
+
     @Test fun alignAndDistribute() {
         val ref = Box(10f, 10f, 100f, 50f); val b = Box(0f, 0f, 20f, 10f)
         assertEquals(90f, Layout.align(b, AlignTo.RIGHT, ref).x, 0f)

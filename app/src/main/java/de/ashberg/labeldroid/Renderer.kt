@@ -13,6 +13,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
 import java.io.File
+import java.time.ZonedDateTime
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -50,7 +51,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     /** Misst die tatsächliche Tinte statt der Schriftmetrik, damit „bündig“ wirklich bündig ist. */
     private fun layout(e: Element, p: Paint): TextLayout {
         val spacing = p.fontSpacing
-        val lines = e.text.split("\n").mapIndexed { i, s ->
+        val lines = Fields.expand(e.text).split("\n").mapIndexed { i, s ->
             Line(s, Rect().also { p.getTextBounds(s, 0, s.length, it) }, i * spacing)
         }.filter { !it.ink.isEmpty }
         if (lines.isEmpty()) return TextLayout(lines, e.size, 0f, e.size)
@@ -62,7 +63,8 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     // ---- Codes ------------------------------------------------------------------------------
 
     private fun code(e: Element): Result<BitMatrix> {
-        val key = "${e.kind}|${e.ean}|${e.text}"
+        val text = Fields.expand(e.text)
+        val key = "${e.kind}|${e.ean}|$text"
         return codes[key] ?: runCatching {
             val format = when {
                 e.kind == Kind.QR -> BarcodeFormat.QR_CODE
@@ -71,11 +73,11 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             }
             val hints = mutableMapOf<EncodeHintType, Any>(EncodeHintType.MARGIN to 0)
             if (e.kind == Kind.QR) hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
-            MultiFormatWriter().encode(e.text, format, 0, if (e.kind == Kind.QR) 0 else 1, hints)
+            MultiFormatWriter().encode(text, format, 0, if (e.kind == Kind.QR) 0 else 1, hints)
         }.also { codes.put(key, it) }
     }
 
-    fun problem(e: Element): Int? = when (e.kind) {
+    fun problem(e: Element): Int? = if (Fields.find(e.text).any { !Fields.valid(it) }) R.string.field_invalid else when (e.kind) {
         Kind.QR -> if (code(e).isFailure) R.string.qr_invalid else null
         Kind.BARCODE -> when {
             code(e).isSuccess -> null
@@ -122,6 +124,29 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         if (fits(hi)) return fitSize(e.copy(size = hi))
         repeat(10) { val mid = (lo + hi) / 2; if (fits(mid)) lo = mid else hi = mid }
         return fitSize(e.copy(size = lo))
+    }
+
+    /** Neuer Text an der Stelle des alten: eingepasst, wenn das Element einen festen Platz hat. */
+    fun retext(e: Element, text: String, d: Doc): Element {
+        if (text == e.text) return e
+        val n = e.copy(text = text)
+        return Layout.refit(e, if (n.kind == Kind.TEXT && n.maxH > 0) fitInto(n, n.maxW, n.maxH, n.maxSize) else fitSize(n), d)
+    }
+
+    /** Etikett mit eingesetzten Feldern, wie es als [step]-tes weiteres Exemplar gedruckt wird. */
+    fun resolve(d: Doc, now: ZonedDateTime = ZonedDateTime.now(), step: Int = 0): Doc =
+        if (d.elements.all { Fields.find(it.text).isEmpty() }) d
+        else d.copy(elements = d.elements.map { retext(it, Fields.expand(it.text, now, step), d) })
+
+    /** Stellt die Zähler weiter; ohne Zähler bleibt das Etikett dasselbe. */
+    fun advance(d: Doc, steps: Int = 1): Doc =
+        d.copy(elements = d.elements.map { retext(it, Fields.advance(it.text, steps), d) }).let { if (it == d) d else it }
+
+    /** Überträgt neue Zählerstände auf eine andere Fassung desselben Etiketts, soweit der Text dort noch derselbe ist. */
+    fun carry(d: Doc, from: Doc, to: Doc): Doc {
+        val old = from.elements.associate { it.id to it.text }
+        val new = to.elements.associate { it.id to it.text }
+        return d.copy(elements = d.elements.map { e -> if (old[e.id] == e.text) retext(e, new[e.id] ?: e.text, d) else e })
     }
 
     /**
@@ -203,7 +228,8 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     // ---- Zeichnen ---------------------------------------------------------------------------
 
-    fun render(doc: Doc): Bitmap {
+    fun render(raw: Doc): Bitmap {
+        val doc = resolve(raw)
         val bmp = Bitmap.createBitmap(doc.w, doc.h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(Color.WHITE)
@@ -270,12 +296,13 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val textH = if (e.caption) minOf(18f, h / 2) else 0f
         for (mx in 0 until m.width) if (m[mx, 0]) c.drawRect(mx * s, 0f, (mx + 1) * s, h - textH, p)
         if (e.caption) {
+            val text = Fields.expand(e.text)
             val t = paint(e.copy(font = "sans", bold = false, italic = false, size = textH)).apply {
                 textAlign = Paint.Align.CENTER
-                val tw = measureText(e.text)
+                val tw = measureText(text)
                 if (tw > w) textSize *= w / tw
             }
-            c.drawText(e.text, w / 2, h - 2f, t)
+            c.drawText(text, w / 2, h - 2f, t)
         }
     }
 

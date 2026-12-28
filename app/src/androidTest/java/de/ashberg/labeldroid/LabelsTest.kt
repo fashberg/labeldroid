@@ -1,0 +1,148 @@
+package de.ashberg.labeldroid
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.time.ZonedDateTime
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+/** Felder, Zähler, eigene Vorlagen und Dateiaustausch. */
+class LabelsTest {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    private val app = ins.targetContext.applicationContext as Application
+    private val fonts = Fonts(app)
+    private val renderer = Renderer(app, fonts)
+
+    private fun text(id: Long, s: String, align: HAlign = HAlign.CENTER) =
+        renderer.fitInto(Element(id, Kind.TEXT, text = s, align = align), 200f, 40f, 40f)
+            .let { Layout.placeText(it.copy(maxW = 200f, maxH = 40f, maxSize = 40f), Box(60f, 20f, 200f, 40f)) }
+
+    private fun pixels(b: Bitmap) = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+
+    @Test fun fieldsRenderLikePlainText() {
+        val now = ZonedDateTime.now()
+        for (a in HAlign.entries) {
+            val d = Doc(40, 12, elements = listOf(text(1, "Nr. {Zähler:099}", a)))
+            for ((step, plain) in listOf(0 to "Nr. 099", 1 to "Nr. 100", 901 to "Nr. 1000")) {
+                val expected = Doc(40, 12, elements = listOf(text(1, plain, a)))
+                assertArrayEquals("$a $plain", pixels(renderer.render(expected)), pixels(renderer.render(renderer.resolve(d, now, step))))
+            }
+            assertEquals("Nr. {Zähler:101}", renderer.advance(d, 2).elements[0].text)
+        }
+        // Codes nehmen den eingesetzten Wert, nicht das Feld.
+        val code = renderer.fitSize(Element(1, Kind.QR, 10f, 10f, 70f, 70f, text = "A{counter:1}", maxW = 70f))
+        assertArrayEquals(pixels(renderer.render(Doc(elements = listOf(renderer.fitSize(code.copy(text = "A2")))))),
+            pixels(renderer.render(renderer.resolve(Doc(elements = listOf(code)), now, 1))))
+        // EAN mit festem 13. Zeichen verliert beim Zählen die Prüfziffer, mit 12 Ziffern wird sie ergänzt.
+        fun ean(s: String) = renderer.resolve(Doc(elements = listOf(Element(1, Kind.BARCODE, w = 200f, h = 50f, ean = true, text = "{counter:$s}"))), now, 1).elements[0]
+        assertNull(renderer.problem(ean("400638133393"))); assertNotNull(renderer.problem(ean("4006381333931")))
+    }
+
+    @Test fun printsCountEverywhere() {
+        lateinit var vm: EditorViewModel
+        fun main(f: () -> Unit) { ins.runOnMainSync(f); ins.waitForIdleSync() }
+        val name = "test zaehler"
+        val keep = File(app.filesDir, "recent").listFiles().orEmpty().map { it.name }.toSet()
+        val current = File(app.filesDir, "current.json").takeIf { it.exists() }?.readText()
+        val prefs = app.getSharedPreferences("labeldroid", 0)
+        val before = prefs.getString("docName", null) to prefs.getBoolean("dirty", false)
+        try {
+            main { vm = EditorViewModel(app); vm.newDoc(); vm.add(Kind.TEXT); vm.edit { it.copy(text = "{Zähler:008}") }; vm.saveAs(name) }
+            fun shown() = vm.doc.elements.single { it.kind == Kind.TEXT }.text
+            fun saved() = vm.library.saved.single { it.name == name }.doc.elements.last().text
+            fun recents() = vm.library.recent.filter { it.file.name !in keep }
+            val old = recents().size
+            main { vm.countPrint(); vm.countPrint() }
+            assertEquals("{Zähler:010}", shown()); assertEquals("{Zähler:010}", saved())
+            assertFalse("gilt nicht als geändert", vm.dirty)
+            assertEquals("ein Eintrag, nicht einer je Druck", old + 1, recents().size)
+            assertEquals("{Zähler:010}", recents().first().doc.elements.last().text)
+            // Ungespeicherte Änderung bleibt ungespeichert, der Zähler zählt trotzdem in beiden Fassungen.
+            main { vm.edit { it.copy(bold = true) }; vm.countPrint() }
+            assertTrue(vm.dirty); assertEquals("{Zähler:011}", saved()); assertFalse(vm.library.saved.single { it.name == name }.doc.elements.last().bold)
+            main { vm.undo() }
+            assertEquals("{Zähler:011}", shown())
+            // Eigene Vorlage: Das offene Etikett bleibt, die Vorlage fragt den Text ab.
+            main { vm.edit { it.copy(text = "Sorte") }; vm.saveTemplate(name, setOf(vm.doc.elements.last().id)) }
+            assertFalse(vm.doc.elements.last().placeholder)
+            val t = vm.library.own.single { it.name == name }
+            assertTrue(t.doc.elements.last().placeholder)
+        } finally {
+            for (d in listOf("templates", "own_templates")) File(app.filesDir, "$d/$name.json").delete()
+            File(app.filesDir, "recent").listFiles().orEmpty().filter { it.name !in keep }.forEach { it.delete() }
+            File(app.filesDir, "current.json").let { if (current == null) it.delete() else it.writeText(current) }
+            prefs.edit().putString("docName", before.first).putBoolean("dirty", before.second).commit()
+        }
+    }
+
+    private fun zip(vararg files: Pair<String, ByteArray>) = ByteArrayOutputStream().also { o ->
+        ZipOutputStream(o).use { z -> for ((n, d) in files) { z.putNextEntry(ZipEntry(n)); z.write(d) } }
+    }.toByteArray()
+
+    private fun json(label: String, version: Int = 1) = """{"format":"labeldroid","version":$version,"name":"../x/y","template":true,"label":$label}""".toByteArray()
+
+    @Test fun exchangeRoundTrip() {
+        val images = File(app.cacheDir, "t_img").apply { mkdirs() }
+        val fontFile = File(app.filesDir, "fonts/Test Schrift.ttf")
+        val lato = app.assets.open("fonts/lato.ttf").readBytes()
+        val made = mutableSetOf(fontFile)
+        try {
+            fontFile.writeBytes(lato)
+            val png = ByteArrayOutputStream().also { Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            File(images, "a.png").writeBytes(png)
+            val d = Doc(30, 15, elements = listOf(
+                text(3, "Größe {Datum:dd.MM.}").copy(font = "file:Test Schrift.ttf", placeholder = true), Element(9, Kind.IMAGE, 5f, 5f, 30f, 20f, image = "a.png")))
+            val file = ByteArrayOutputStream().also { Exchange.write(it, Exchange.Label("Mein Etikett", true, d), images, fonts) }.toByteArray()
+            val names = ZipInputStream(ByteArrayInputStream(file)).use { z -> generateSequence { z.nextEntry?.name }.toList() }
+            assertEquals(listOf("label.json", "images/a.png", "fonts/Test Schrift.ttf"), names)
+
+            // Gleiche Schrift ist schon da: nicht noch einmal ablegen.
+            val r = Exchange.read(ByteArrayInputStream(file), images, fonts)
+            assertEquals("Mein Etikett", r.name); assertTrue(r.template)
+            val copy = r.doc.elements[1].image
+            assertNotEquals("a.png", copy); assertArrayEquals(png, File(images, copy).readBytes())
+            assertEquals(d.copy(elements = listOf(d.elements[0].copy(id = 1), d.elements[1].copy(id = 2, image = copy))), r.doc)
+
+            // Andere Schrift gleichen Namens bleibt unangetastet.
+            val other = app.assets.open("fonts/anton.ttf").readBytes()
+            fontFile.writeBytes(other)
+            val id = Exchange.read(ByteArrayInputStream(file), images, fonts).doc.elements[0].font
+            made += File(app.filesDir, "fonts/${id.removePrefix("file:")}")
+            assertEquals("file:Test Schrift 2.ttf", id); assertArrayEquals(other, fontFile.readBytes()); assertArrayEquals(lato, fonts.file(id)!!.readBytes())
+        } finally {
+            made.forEach { it.delete() }; images.deleteRecursively()
+        }
+    }
+
+    @Test fun rejectsBadFiles() {
+        val images = File(app.cacheDir, "t_bad").apply { mkdirs() }
+        val fontsBefore = File(app.filesDir, "fonts").list()!!.toSet()
+        fun read(b: ByteArray) = runCatching { Exchange.read(ByteArrayInputStream(b), images, fonts) }
+        val good = Doc(elements = listOf(Element(1, Kind.IMAGE, 0f, 0f, 20f, 20f, image = "../../evil.png"))).toJson()
+        try {
+            assertTrue(read(ByteArray(500)).isFailure)
+            assertTrue(read(zip("x" to ByteArray(3))).isFailure)
+            assertTrue(read(zip("label.json" to json(good, 2))).exceptionOrNull() is Exchange.Newer)
+            // Kein Bild, aber ein Pfad nach draußen: abgelehnt, nichts geschrieben.
+            assertTrue(read(zip("label.json" to json(good), "images/../../evil.png" to ByteArray(9))).isFailure)
+            for ((from, to) in listOf(""""lengthMm":40""" to """"lengthMm":100000""", """"w":20""" to """"w":"NaN"""", """"w":20""" to """"w":1e9""", """"rot":0""" to """"rot":7""")) {
+                assertTrue(from, from in good)
+                assertTrue(to, read(zip("label.json" to json(good.replaceFirst(from, to)))).isFailure)
+            }
+            val font = Doc(elements = listOf(text(1, "a").copy(font = "file:../evil.ttf"))).toJson()
+            assertTrue(read(zip("label.json" to json(font), "fonts/../evil.ttf" to ByteArray(50))).isFailure)
+            // Fehlt nur das Bild, bleibt der Rest benutzbar. Der Name verliert Pfadzeichen.
+            val r = read(zip("label.json" to json(good))).getOrThrow()
+            assertFalse('/' in r.name || '.' in r.name); assertEquals("", r.doc.elements[0].image)
+            assertEquals(0, images.list()!!.size); assertEquals(fontsBefore, File(app.filesDir, "fonts").list()!!.toSet())
+            assertFalse(File(app.filesDir, "evil.ttf").exists() || File(app.filesDir, "evil.png").exists())
+        } finally { images.deleteRecursively() }
+    }
+}
