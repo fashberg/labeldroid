@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 import org.junit.Assert.*
 import org.junit.Test

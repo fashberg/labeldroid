@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 import androidx.annotation.StringRes
 import org.json.JSONArray

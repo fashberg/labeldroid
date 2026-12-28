@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 /** Englische Fassung aller Vorlagennamen und -texte. */
 object TemplatesEn {

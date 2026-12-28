@@ -1,4 +1,4 @@
-# D30droid (`de.ashberg.d30`)
+# Labeldroid (`de.ashberg.labeldroid`)
 
 Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 über Bluetooth LE.
 

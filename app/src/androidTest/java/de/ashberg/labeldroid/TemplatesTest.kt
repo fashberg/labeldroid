@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -53,7 +53,7 @@ class TemplatesTest {
         val problems = mutableListOf<String>()
         for (lang in listOf("de", "en")) for ((l, t) in listOf(22 to 12, 30 to 14, 50 to 14, 75 to 14, 30 to 8, 25 to 14, 35 to 13, 109 to 11)) {
             val list = build(lang, l, t)
-            android.util.Log.i("D30Test", "$lang $l×$t: ${list.size} Vorlagen")
+            android.util.Log.i("LabelTest", "$lang $l×$t: ${list.size} Vorlagen")
             if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen"
             if (list.size < (if (l == 22 || t == 8) 60 else 95)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
             problems += check(list, Templates.MIN_SIZE)

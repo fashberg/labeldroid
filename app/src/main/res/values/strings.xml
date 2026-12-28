@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">D30droid</string>
+    <string name="app_name" translatable="false">Labeldroid</string>
     <string name="kind_text">Text</string>
     <string name="kind_qr">QR code</string>
     <string name="kind_barcode">Barcode</string>

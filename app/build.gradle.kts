@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "de.ashberg.d30"
+    namespace = "de.ashberg.labeldroid"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "de.ashberg.d30"
+        applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
         versionCode = 11

@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -37,7 +37,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     val fonts = Fonts(app)
     val renderer = Renderer(app, fonts)
     val printer = Printer(app)
-    private val prefs = app.getSharedPreferences("d30", 0)
+    private val prefs = app.getSharedPreferences("labeldroid", 0)
     private val autosave = File(app.filesDir, "current.json")
 
     var doc by mutableStateOf(runCatching { docFromJson(autosave.readText()) }.getOrElse { sample() })
@@ -580,7 +580,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val d = Doc(l, t, endless = rollEndless)
         val w = d.w.toFloat()
         val h = d.h.toFloat()
-        val label = renderer.fitInto(Element(3, Kind.TEXT, text = "D30droid ↑", bold = true), w * 0.4f, h * 0.3f, 60f)
+        val label = renderer.fitInto(Element(3, Kind.TEXT, text = "Labeldroid ↑", bold = true), w * 0.4f, h * 0.3f, 60f)
         return d.copy(elements = listOf(
             Element(1, Kind.RECT, 12f, 4f, w - 24, h - 8, stroke = 2f),
             Element(2, Kind.RECT, w / 2 - 1, 4f, 2f, h * 0.2f, filled = true),

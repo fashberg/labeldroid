@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 /** Eingebaute Vorlage. */
 class Template(val name: String, val category: Int, val doc: Doc)

@@ -1,4 +1,4 @@
-package de.ashberg.d30
+package de.ashberg.labeldroid
 
 import android.content.Context
 import androidx.compose.runtime.getValue
