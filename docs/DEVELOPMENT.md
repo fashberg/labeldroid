@@ -1,0 +1,83 @@
+# Labeldroid: Entwicklernotizen
+
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 und auf NIIMBOT-Druckern der D-Serie über Bluetooth LE.
+
+## Bauen
+JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
+
+## Aufbau
+- `Model.kt` Dokument und Elemente (Druckpunkte, 8 pro mm), JSON
+- `Layout.kt` Einrasten, Ausrichten, Verteilen (reines Kotlin, getestet)
+- `Renderer.kt` Schwarzweißbild für Vorschau und Druck
+- `PrintEncoder.kt` / `Printer.kt` Druckdaten und BLE (Dienst `ff00`, Characteristic `ff02`)
+- `Niimbot.kt` Protokoll der NIIMBOT-Drucker
+- `EditorViewModel.kt`, `EditorScreen.kt`, `LabelCanvas.kt`, `Dialogs.kt` Bedienung
+
+Protokoll nach phomemo-d30-web-bluetooth und phomemo_d30.
+Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://github.com/source-foundry/Hack.
+
+## Bibliothek (ab 1.1)
+- `Library.kt`, `LibraryDialog.kt` Letzte (max. 50), Gespeichert, Vorlagen
+- `Templates.kt` 100 Vorlagen; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
+- `Decor.kt` Zierrahmen und Zierlinien
+- Der D30 meldet Papier, Akku und Druckende, aber keine Etikettmaße. Die App merkt sich daher die eingelegte Rolle.
+- Gerätetests: `./gradlew connectedDebugAndroidTest`
+
+## Sprachen (ab 1.2)
+Englisch in `res/values`, Deutsch in `res/values-de`, Vorlagentexte in `Templates.kt` (de) und `TemplatesEn.kt` (en).
+
+## Größen und Verbindung (ab 1.3)
+- `Templates.build(…, lengthMm, tapeMm)` setzt jede Vorlage für die jeweilige Etikettgröße; Unlesbares (unter `MIN_SIZE`) entfällt dort.
+- `Renderer.adapt` passt bestehende Etiketten an andere Maße an, Ornamente werden neu gezeichnet statt gestreckt.
+- `Printer` hält die Verbindung offen (`state`, `info`); im Hintergrund wird nach zwei Minuten getrennt.
+- Statusmeldungen (Akku, Papier) gibt es nur bei gekoppeltem Drucker; ohne Kopplung druckt die App ohne Rückmeldung.
+
+## Rahmen und Rand (ab 1.4)
+- Rahmen stehen gruppiert in `Decor.FRAME_GROUPS` und werden in `Decor.frame` gezeichnet; `Decor.around` legt einen um das ganze Etikett.
+- `Doc.marginX`: links und rechts 1 mm mehr Rand als oben und unten.
+- `PrintEncoder.raster(skew = …)` gleicht einen schief stehenden Druckkopf aus (ab 1.4.1).
+
+## Justieren (ab 1.5)
+`Calibration.kt` erzeugt ein Testetikett mit nummerierten Varianten für Seite, Höhe, Schräge und bedruckbaren Rand und rechnet die Antworten in Punkte um, `CalibrationDialog.kt` fragt sie ab.
+
+## Endlosband (ab 1.5)
+`Doc.endless` und `Doc.autoLength`; `Layout.fitLength` passt die Länge an den Inhalt an. Vor dem Druck geht `1f 11 0b` raus, vor dem nächsten Druck mit Lücken `1f 11 0a`. Die Kommandos sind vom M110 dokumentiert, beim D30 ist `0b` nicht bestätigt.
+
+## NIIMBOT (ab 1.6)
+Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimbluelib](https://github.com/MultiMote/niimbluelib) (MIT), der Bibliothek hinter NiimBlue.
+- `NiimbotTest` druckt auf einen simulierten Drucker und vergleicht alle vier Abläufe Byte für Byte mit niimbluelib 0.50.1 (`app/src/test/resources/niimbot.txt`). Auf einem D110 mit Originaletiketten erprobt.
+- Gedruckt werden höchstens 12 mm Höhe, auch auf dem breiteren D101. Für 300 dpi (D11_H, D11_PRO) wird das Druckbild hochgerechnet.
+- Nur Etiketten mit Lücken, kein Endlosband.
+- Die Feinabstimmung wird je Drucker gespeichert.
+- Rolle erkennen (ab 1.6.1): `Niimbot.roll()` liest den RFID-Chip (Barcode, Zähler) und fragt die Papiermaße ab. Die Maße kennt nicht jedes Modell; sonst merkt sich die App die bestätigte Größe zum Barcode (`label@…`).
+- Fehler 20 (`WriteRfidFail`): Je nach Modell und Firmware druckt der Drucker nur mit gültigem RFID-Chip, siehe niimblue #81.
+
+## Firmware flashen (ab 1.7, nur NIIMBOT)
+`FirmwareDialog.kt` verlinkt den Ordner des Modells auf https://fw.niim.blue/stable/ (die App selbst hat keinen Internetzugriff) und überträgt eine heruntergeladene Datei mit `Niimbot.flash`. `Firmware.check` lehnt ab:
+- beschädigte Dateien, falsche Modelle und andere Hauptversionen (Kopf ab Byte 0x18 mit Modell, Version, CRC32)
+- Dateien ohne Kopf (D11, D110, D101), deren SHA-256 nicht in der Liste der Originale steht
+Der Datenstrom ist mit niimbluelib verglichen. Erprobt am 28.12.2026 an einem D110 (Hardware 13.01): Wechsel von 13.15 auf 13.14.
+
+D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14 auch ohne.
+
+## Felder (ab 1.8)
+`Fields.kt`: Texte, QR- und Barcodes können Felder enthalten, die beim Drucken ersetzt werden, z. B. `{Datum:dd.MM.yyyy}`, `{Uhrzeit:HH:mm}`, `{Datum+Uhrzeit:…}`, `{Zähler:001}` (englisch `date`, `time`, `date+time`, `counter`). Formate nach `java.time.DateTimeFormatter`.
+- Einfügen über „Text mit Platzhalter“; die Zeile zum Einstellen erscheint, sobald ein `{` im Text steht.
+- Der Zähler trägt seinen nächsten Wert selbst. Gezählt wird die letzte Ziffern- oder Buchstabengruppe: 001 → 002, 99 → 100, a → b, z → aa.
+- Mit Zähler ist jedes Exemplar ein eigener Druckauftrag. `EditorViewModel.countPrint` stellt nach jedem fertigen Etikett weiter, auch im gespeicherten Etikett, unter „Letzte“ und für „Rückgängig“. Eigene Vorlagen behalten ihren Startwert.
+- Bricht ein Druck ab, gilt das laufende Etikett als nicht gedruckt.
+
+## Dateiformat `.labeldroid` (ab 1.8)
+`Exchange.kt`: ein ZIP mit
+- `label.json`: `format` („labeldroid“), `version` (1), `name`, `template` und `label` (das Etikett wie in `Model.kt`, Maße in Druckpunkten, 8 pro mm)
+- `images/` und `fonts/`: nur die benutzten Bilder und eigenen Schriften
+
+Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, Identisches übersprungen.
+
+„Alle exportieren“ (ab 1.9) schreibt eine `.zip` mit `library.json` (`format` „labeldroid-library“, `version` 1), je Etikett eine JSON-Datei unter `saved/`, `templates/` und `recent/` sowie `images/` und `fonts/`.
+
+## Google-Sicherung (ab 1.9)
+`Backup.kt` nutzt die Anwendungssicherung von Android; das System lädt hoch, die App hat weiter keinen Internetzugriff. Über 25 MB würde Android nichts sichern, daher gehen Etiketten und Einstellungen vor. Abschaltbar in den Einstellungen; dann ersetzt eine leere Sicherung die alte. Wiederherstellen setzt dieselbe App-Signatur voraus.
+
+## Pfeilkreuz (ab 1.9)
+`EditorViewModel.nudge` verschiebt um einzelne Druckpunkte ohne Einrasten; `Layout.touching` liefert die roten Linien für alles, was genau bündig oder mittig liegt.

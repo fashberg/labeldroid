@@ -1,83 +1,69 @@
-# Labeldroid (`de.ashberg.labeldroid`)
+# Labeldroid
 
-Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 und auf NIIMBOT-Druckern der D-Serie über Bluetooth LE.
+**Your label printer deserves a better app.** Labeldroid designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers, straight from your Android phone. No account, no ads, no cloud. It does not even ask for internet permission.
 
-## Bauen
-JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
+<p align="center">
+  <img src="docs/editor.png" width="320" alt="Label editor with a birthday label, alignment tools and arrow pad">
+  &nbsp;&nbsp;
+  <img src="docs/templates.png" width="320" alt="Library with birthday templates">
+</p>
 
-## Aufbau
-- `Model.kt` Dokument und Elemente (Druckpunkte, 8 pro mm), JSON
-- `Layout.kt` Einrasten, Ausrichten, Verteilen (reines Kotlin, getestet)
-- `Renderer.kt` Schwarzweißbild für Vorschau und Druck
-- `PrintEncoder.kt` / `Printer.kt` Druckdaten und BLE (Dienst `ff00`, Characteristic `ff02`)
-- `Niimbot.kt` Protokoll der NIIMBOT-Drucker
-- `EditorViewModel.kt`, `EditorScreen.kt`, `LabelCanvas.kt`, `Dialogs.kt` Bedienung
+## Why you'll love it
 
-Protokoll nach phomemo-d30-web-bluetooth und phomemo_d30.
-Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://github.com/source-foundry/Hack.
+- **100 built-in templates** for office, birthdays, Christmas and the jam jars in your kitchen. Each one is laid out separately for every label size, so ornaments stay crisp instead of being stretched.
+- **A real editor.** Drag things around and they snap to edges, centers and each other. Align, distribute, rotate, layer, undo. Or nudge by a single print dot (0.125 mm) with the arrow pad.
+- **What you see is what you print.** The preview shows the exact dots that go to the printer.
+- **60+ fonts**, plus decorative frames, lines, symbols, photos, QR codes and barcodes (Code 128, EAN-13). You can add your own TTF and OTF fonts.
+- **Placeholders** for date, time and counters. Print ten copies and get `001` to `010`. It also counts `a`, `b`, `c`.
+- **Calibration with one test label.** Print it, answer a few questions, and Labeldroid corrects offset and even slanted lines.
+- **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.
+- English and German, light and dark.
 
-## Bibliothek (ab 1.1)
-- `Library.kt`, `LibraryDialog.kt` Letzte (max. 50), Gespeichert, Vorlagen
-- `Templates.kt` 100 Vorlagen; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
-- `Decor.kt` Zierrahmen und Zierlinien
-- Der D30 meldet Papier, Akku und Druckende, aber keine Etikettmaße. Die App merkt sich daher die eingelegte Rolle.
-- Gerätetests: `./gradlew connectedDebugAndroidTest`
+## Supported printers
 
-## Sprachen (ab 1.2)
-Englisch in `res/values`, Deutsch in `res/values-de`, Vorlagentexte in `Templates.kt` (de) und `TemplatesEn.kt` (en).
+| Printer | Status |
+|---|---|
+| Phomemo D30 | Tested on real hardware. Continuous tape is experimental. |
+| NIIMBOT D110 | Tested on real hardware, including firmware flashing |
+| NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | Implemented, but not tested on real hardware. Reports are welcome! |
 
-## Größen und Verbindung (ab 1.3)
-- `Templates.build(…, lengthMm, tapeMm)` setzt jede Vorlage für die jeweilige Etikettgröße; Unlesbares (unter `MIN_SIZE`) entfällt dort.
-- `Renderer.adapt` passt bestehende Etiketten an andere Maße an, Ornamente werden neu gezeichnet statt gestreckt.
-- `Printer` hält die Verbindung offen (`state`, `info`); im Hintergrund wird nach zwei Minuten getrennt.
-- Statusmeldungen (Akku, Papier) gibt es nur bei gekoppeltem Drucker; ohne Kopplung druckt die App ohne Rückmeldung.
+On NIIMBOT printers, Labeldroid reads the RFID chip of the roll and remembers its label size. Printing is limited to a height of 12 mm, and continuous tape is not supported there.
 
-## Rahmen und Rand (ab 1.4)
-- Rahmen stehen gruppiert in `Decor.FRAME_GROUPS` und werden in `Decor.frame` gezeichnet; `Decor.around` legt einen um das ganze Etikett.
-- `Doc.marginX`: links und rechts 1 mm mehr Rand als oben und unten.
-- `PrintEncoder.raster(skew = …)` gleicht einen schief stehenden Druckkopf aus (ab 1.4.1).
+### Firmware flashing (NIIMBOT)
 
-## Justieren (ab 1.5)
-`Calibration.kt` erzeugt ein Testetikett mit nummerierten Varianten für Seite, Höhe, Schräge und bedruckbaren Rand und rechnet die Antworten in Punkte um, `CalibrationDialog.kt` fragt sie ab.
+Labeldroid can flash firmware files that you download from [fw.niim.blue](https://fw.niim.blue/stable/). It rejects damaged files, files for the wrong model and other major versions. **You do this at your own risk: a failed flash can brick the printer.**
 
-## Endlosband (ab 1.5)
-`Doc.endless` und `Doc.autoLength`; `Layout.fitLength` passt die Länge an den Inhalt an. Vor dem Druck geht `1f 11 0b` raus, vor dem nächsten Druck mit Lücken `1f 11 0a`. Die Kommandos sind vom M110 dokumentiert, beim D30 ist `0b` nicht bestätigt.
+## Build it
 
-## NIIMBOT (ab 1.6)
-Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimbluelib](https://github.com/MultiMote/niimbluelib) (MIT), der Bibliothek hinter NiimBlue.
-- `NiimbotTest` druckt auf einen simulierten Drucker und vergleicht alle vier Abläufe Byte für Byte mit niimbluelib 0.50.1 (`app/src/test/resources/niimbot.txt`). Auf einem D110 mit Originaletiketten erprobt.
-- Gedruckt werden höchstens 12 mm Höhe, auch auf dem breiteren D101. Für 300 dpi (D11_H, D11_PRO) wird das Druckbild hochgerechnet.
-- Nur Etiketten mit Lücken, kein Endlosband.
-- Die Feinabstimmung wird je Drucker gespeichert.
-- Rolle erkennen (ab 1.6.1): `Niimbot.roll()` liest den RFID-Chip (Barcode, Zähler) und fragt die Papiermaße ab. Die Maße kennt nicht jedes Modell; sonst merkt sich die App die bestätigte Größe zum Barcode (`label@…`).
-- Fehler 20 (`WriteRfidFail`): Je nach Modell und Firmware druckt der Drucker nur mit gültigem RFID-Chip, siehe niimblue #81.
+You need JDK 17 or newer and Android SDK 36. The app runs on Android 8.0 and up.
 
-## Firmware flashen (ab 1.7, nur NIIMBOT)
-`FirmwareDialog.kt` verlinkt den Ordner des Modells auf https://fw.niim.blue/stable/ (die App selbst hat keinen Internetzugriff) und überträgt eine heruntergeladene Datei mit `Niimbot.flash`. `Firmware.check` lehnt ab:
-- beschädigte Dateien, falsche Modelle und andere Hauptversionen (Kopf ab Byte 0x18 mit Modell, Version, CRC32)
-- Dateien ohne Kopf (D11, D110, D101), deren SHA-256 nicht in der Liste der Originale steht
-Der Datenstrom ist mit niimbluelib verglichen. Erprobt am 28.12.2026 an einem D110 (Hardware 13.01): Wechsel von 13.15 auf 13.14.
+```sh
+./gradlew assembleDebug        # APK in app/build/outputs/apk/debug
+./gradlew testDebugUnitTest    # unit tests
+```
 
-D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14 auch ohne.
+Architecture, file formats and protocol details are in the [developer notes](docs/DEVELOPMENT.md) (in German).
 
-## Felder (ab 1.8)
-`Fields.kt`: Texte, QR- und Barcodes können Felder enthalten, die beim Drucken ersetzt werden, z. B. `{Datum:dd.MM.yyyy}`, `{Uhrzeit:HH:mm}`, `{Datum+Uhrzeit:…}`, `{Zähler:001}` (englisch `date`, `time`, `date+time`, `counter`). Formate nach `java.time.DateTimeFormatter`.
-- Einfügen über „Text mit Platzhalter“; die Zeile zum Einstellen erscheint, sobald ein `{` im Text steht.
-- Der Zähler trägt seinen nächsten Wert selbst. Gezählt wird die letzte Ziffern- oder Buchstabengruppe: 001 → 002, 99 → 100, a → b, z → aa.
-- Mit Zähler ist jedes Exemplar ein eigener Druckauftrag. `EditorViewModel.countPrint` stellt nach jedem fertigen Etikett weiter, auch im gespeicherten Etikett, unter „Letzte“ und für „Rückgängig“. Eigene Vorlagen behalten ihren Startwert.
-- Bricht ein Druck ab, gilt das laufende Etikett als nicht gedruckt.
+## Standing on the shoulders of giants
 
-## Dateiformat `.labeldroid` (ab 1.8)
-`Exchange.kt`: ein ZIP mit
-- `label.json`: `format` („labeldroid“), `version` (1), `name`, `template` und `label` (das Etikett wie in `Model.kt`, Maße in Druckpunkten, 8 pro mm)
-- `images/` und `fonts/`: nur die benutzten Bilder und eigenen Schriften
+Labeldroid exists because other people took these printers apart first. Thank you!
 
-Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, Identisches übersprungen.
+**NIIMBOT**
+- [niimbluelib](https://github.com/MultiMote/niimbluelib) by MultiMote: the source of our NIIMBOT protocol. Our tests compare the print data with it byte by byte.
+- [NiimBlue](https://github.com/MultiMote/niimblue) by MultiMote: the web app built on it. Take a look if you want to print from a browser.
+- [fw.niim.blue](https://fw.niim.blue/stable/): the firmware archive
 
-„Alle exportieren“ (ab 1.9) schreibt eine `.zip` mit `library.json` (`format` „labeldroid-library“, `version` 1), je Etikett eine JSON-Datei unter `saved/`, `templates/` und `recent/` sowie `images/` und `fonts/`.
+**Phomemo D30**
+- [phomemo-d30-web-bluetooth](https://github.com/odensc/phomemo-d30-web-bluetooth) by odensc: printing over Bluetooth LE
+- [phomemo_d30](https://github.com/polskafan/phomemo_d30) by polskafan: the D30 print protocol
+- [phomemo-tools](https://github.com/vivier/phomemo-tools) by Laurent Vivier: the groundwork that phomemo_d30 builds on
 
-## Google-Sicherung (ab 1.9)
-`Backup.kt` nutzt die Anwendungssicherung von Android; das System lädt hoch, die App hat weiter keinen Internetzugriff. Über 25 MB würde Android nichts sichern, daher gehen Etiketten und Einstellungen vor. Abschaltbar in den Einstellungen; dann ersetzt eine leere Sicherung die alte. Wiederherstellen setzt dieselbe App-Signatur voraus.
+**Also inside:** [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, and many wonderful open fonts. Their licenses are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
 
-## Pfeilkreuz (ab 1.9)
-`EditorViewModel.nudge` verschiebt um einzelne Druckpunkte ohne Einrasten; `Layout.touching` liefert die roten Linien für alles, was genau bündig oder mittig liegt.
+## Disclaimer
+
+Labeldroid is an independent project. It is not affiliated with or endorsed by Phomemo or NIIMBOT. Product names belong to their owners.
+
+---
+
+Made by [Folke Ashberg](https://www.ashberg.de)
