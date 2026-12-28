@@ -3,6 +3,12 @@
 **Beautiful labels, printed straight from your phone.** LabelDroid is an unofficial open-source app that designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers. No account, no ads, no cloud. It does not even ask for internet permission.
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=de.ashberg.labeldroid"><img src="docs/google-play-badge.png" width="240" alt="Get it on Google Play"></a>
+  <br>
+  or download the <a href="https://github.com/fashberg/labeldroid/releases/latest">APK from GitHub</a>. Both have the same signature, so you can switch at any time.
+</p>
+
+<p align="center">
   <img src="docs/editor.png" width="320" alt="Label editor with a birthday label, alignment tools and arrow pad">
   &nbsp;&nbsp;
   <img src="docs/templates.png" width="320" alt="Library with birthday templates">
@@ -77,7 +83,7 @@ LabelDroid is released under the [MIT License](LICENSE). The bundled fonts and t
 
 ## Disclaimer
 
-LabelDroid is an independent project. It is not affiliated with or endorsed by Phomemo or NIIMBOT. Product names belong to their owners.
+LabelDroid is an independent project. It is not affiliated with or endorsed by Phomemo, NIIMBOT or Nelko. Product names belong to their owners. Google Play and the Google Play logo are trademarks of Google LLC.
 
 ---
 

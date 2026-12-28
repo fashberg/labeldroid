@@ -32,7 +32,7 @@ Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` b
 1. `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, README und `docs/DEVELOPMENT.md` anpassen.
 2. Unit-Tests, Gerätetests und `./lint.sh`.
 3. Commit, dann `main` zu `origin` und `github` pushen.
-4. Google Play, interner Test: `./publish-play.sh --app --release-status draft`, solange die App dort ein Entwurf ist. Freigeben muss der Besitzer in der Play Console.
+4. Google Play (seit 1.13.1 öffentlich): `./publish-play.sh --app` lädt in den internen Test. Von dort in die Produktion übernimmt der Besitzer in der Play Console. Vorher die Release-Notizen in `app/src/main/play/release-notes` aktualisieren.
 5. Store-Texte und Bilder: `app/src/main/play/listings`, Grafiken mit `python tools/promo.py`, hochladen mit `./publish-play.sh --listing`. Bildzahlen meldet Play manchmal verzögert.
 6. GitHub-Release nur auf Wunsch: Tag `vX.Y.Z` zu beiden Servern pushen. GitHub baut, signiert und **veröffentlicht sofort**; danach die Release-Notizen (Englisch) eintragen.
 
