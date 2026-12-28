@@ -202,3 +202,13 @@ eingefroren am	zamrożono dnia
 Backmischung	Mieszanka do pieczenia
 Rezept	Przepis
 Süße Grüße	Słodkie pozdrowienia
+Kabelfahne	Flaga na kabel
+Raum 2.14	Pokój 2.14
+Kabel von/nach	Kabel z/do
+VON	Z
+NACH	DO
+SW1 / Port 24	SW1 / Port 24
+Patchfeld A / 12	Panel A / 12
+Kabel zum Wickeln	Owijka na kabel
+Kabelnummer mit QR	Numer kabla z QR
+Port und VLAN	Port i VLAN

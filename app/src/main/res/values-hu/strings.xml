@@ -192,7 +192,7 @@
     <string name="by">készítette: %1$s</string>
     <string name="licenses">Licencek</string>
     <string name="about_free">Szabad betűtípusok SIL Open Font License vagy Apache License alatt. Vonalkódok: ZXing.</string>
-    <string name="not_affiliated">Nem hivatalos Phomemo- vagy NIIMBOT-termék.</string>
+    <string name="not_affiliated">Nem hivatalos Phomemo-, NIIMBOT- vagy Nelko-termék.</string>
     <string name="only_size">Csak %1$d × %2$d mm</string>
     <string name="all_sizes">Minden méret</string>
     <string name="adapt_ask">Átméretezed a tartalmat?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Ott a számlálók sima szövegként szerepelnek.</string>
     <string name="imported_lossy">Nem mindent sikerült pontosan átvenni. Ellenőrizd az eredményt.</string>
     <string name="niimblue_fonts">A NiimBlue-ból hiányzó betűtípusú szövegek képpé alakultak.</string>
+    <string name="cat_cable">Kábel és hálózat</string>
+    <string name="field_link">Másik mező</string>
+    <string name="hint_link">Másik mező tartalmának átvétele</string>
+    <string name="link_from">Ettől a karaktertől (1 = mind)</string>
+    <string name="link_missing">A hivatkozott mező hiányzik vagy érvénytelen</string>
+    <string name="beep">Hangjelzés</string>
+    <string name="shutdown_never">Soha</string>
+    <string name="shutdown_60">60 perc</string>
 </resources>

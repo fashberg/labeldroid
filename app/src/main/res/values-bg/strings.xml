@@ -192,7 +192,7 @@
     <string name="by">от %1$s</string>
     <string name="licenses">Лицензи</string>
     <string name="about_free">Свободни шрифтове под SIL Open Font License или Apache License. Баркодове чрез ZXing.</string>
-    <string name="not_affiliated">Не е официален продукт на Phomemo или NIIMBOT.</string>
+    <string name="not_affiliated">Не е официален продукт на Phomemo, NIIMBOT или Nelko.</string>
     <string name="only_size">Само %1$d × %2$d мм</string>
     <string name="all_sizes">Всички размери</string>
     <string name="adapt_ask">Да се адаптира ли съдържанието?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Там броячите са обикновен текст.</string>
     <string name="imported_lossy">Не всичко можа да се пренесе точно. Проверете резултата.</string>
     <string name="niimblue_fonts">Текстовете с шрифтове, които NiimBlue няма, станаха изображения.</string>
+    <string name="cat_cable">Кабели и мрежа</string>
+    <string name="field_link">Друго поле</string>
+    <string name="hint_link">Използване на съдържанието на друго поле</string>
+    <string name="link_from">От знак (1 = всичко)</string>
+    <string name="link_missing">Посоченото поле липсва или е невалидно</string>
+    <string name="beep">Звуков сигнал</string>
+    <string name="shutdown_never">Никога</string>
+    <string name="shutdown_60">60 минути</string>
 </resources>

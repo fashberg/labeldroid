@@ -192,7 +192,7 @@
     <string name="by">av %1$s</string>
     <string name="licenses">Licenser</string>
     <string name="about_free">Fria typsnitt under SIL Open Font License eller Apache License. Streckkoder med ZXing.</string>
-    <string name="not_affiliated">Ingen officiell produkt från Phomemo eller NIIMBOT.</string>
+    <string name="not_affiliated">Ingen officiell produkt från Phomemo, NIIMBOT eller Nelko.</string>
     <string name="only_size">Bara %1$d × %2$d mm</string>
     <string name="all_sizes">Alla storlekar</string>
     <string name="adapt_ask">Anpassa innehållet?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Räknare är vanlig text där.</string>
     <string name="imported_lossy">Allt kunde inte överföras exakt. Kontrollera resultatet.</string>
     <string name="niimblue_fonts">Text i typsnitt som NiimBlue inte har blev till bilder.</string>
+    <string name="cat_cable">Kablar och nätverk</string>
+    <string name="field_link">Annat fält</string>
+    <string name="hint_link">Använd innehållet i ett annat fält</string>
+    <string name="link_from">Från tecken (1 = allt)</string>
+    <string name="link_missing">Fältet som det hänvisas till saknas eller är ogiltigt</string>
+    <string name="beep">Ljudsignal</string>
+    <string name="shutdown_never">Aldrig</string>
+    <string name="shutdown_60">60 minuter</string>
 </resources>

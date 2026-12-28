@@ -64,7 +64,11 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         return common(type, (cx + dx).roundToInt().toFloat(), (cy + dy).roundToInt().toFloat(), w, h, angle = rot * 90).put("strokeWidth", 1)
     }
 
-    private fun export(e: Element): JSONObject {
+    /** Verweise gibt es dort nicht, sie werden durch den Inhalt ersetzt. */
+    private fun plain(e: Element) = if (e.refs.isEmpty()) e else e.copy(text = Fields.unlink(e.text, e.refs), refs = emptyMap())
+
+    private fun export(raw: Element): JSONObject {
+        val e = plain(raw)
         val color = if (e.white) "white" else "black"
         return when {
             e.kind == Kind.TEXT && !e.isSymbol && e.text.isNotBlank() && !asPicture(e) -> exportText(substitute(e), color)
@@ -115,7 +119,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
     }
 
     /** Ob ein Text nur als Bild so aussieht wie hier. */
-    fun asPicture(e: Element) = e.kind == Kind.TEXT && !e.isSymbol && e.font !in FAMILIES && exportFields(e.text) == Fields.expand(e.text)
+    fun asPicture(e: Element) = e.kind == Kind.TEXT && !e.isSymbol && e.font !in FAMILIES && plain(e).text.let { exportFields(it) == Fields.expand(it) }
 
     /** Derselbe Text an derselben Stelle in einer Schrift, die es dort gibt; höchstens so breit und hoch wie bisher. */
     private fun substitute(e: Element): Element {

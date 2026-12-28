@@ -202,3 +202,13 @@ eingefroren am	congelado el
 Backmischung	Preparado para hornear
 Rezept	Receta
 Süße Grüße	Dulces saludos
+Kabelfahne	Bandera para cable
+Raum 2.14	Sala 2.14
+Kabel von/nach	Cable desde/hasta
+VON	DE
+NACH	A
+SW1 / Port 24	SW1 / Puerto 24
+Patchfeld A / 12	Panel A / 12
+Kabel zum Wickeln	Envoltura de cable
+Kabelnummer mit QR	Número de cable con QR
+Port und VLAN	Puerto y VLAN

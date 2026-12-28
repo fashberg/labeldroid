@@ -192,7 +192,7 @@
     <string name="by">di %1$s</string>
     <string name="licenses">Licenze</string>
     <string name="about_free">Font liberi con SIL Open Font License o Apache License. Codici a barre con ZXing.</string>
-    <string name="not_affiliated">Non è un prodotto ufficiale Phomemo o NIIMBOT.</string>
+    <string name="not_affiliated">Non è un prodotto ufficiale Phomemo, NIIMBOT o Nelko.</string>
     <string name="only_size">Solo %1$d × %2$d mm</string>
     <string name="all_sizes">Tutti i formati</string>
     <string name="adapt_ask">Adattare il contenuto?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Lì i contatori sono testo fisso.</string>
     <string name="imported_lossy">Non è stato possibile riprendere tutto in modo esatto. Controlla il risultato.</string>
     <string name="niimblue_fonts">I testi con font che NiimBlue non ha sono diventati immagini.</string>
+    <string name="cat_cable">Cavi e rete</string>
+    <string name="field_link">Altro campo</string>
+    <string name="hint_link">Usa il contenuto di un altro campo</string>
+    <string name="link_from">Dal carattere (1 = tutto)</string>
+    <string name="link_missing">Il campo a cui rimanda manca o non è valido</string>
+    <string name="beep">Segnale acustico</string>
+    <string name="shutdown_never">Mai</string>
+    <string name="shutdown_60">60 minuti</string>
 </resources>

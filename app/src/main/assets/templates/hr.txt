@@ -202,3 +202,13 @@ eingefroren am	zamrznuto dana
 Backmischung	Smjesa za pečenje
 Rezept	Recept
 Süße Grüße	Slatki pozdravi
+Kabelfahne	Zastavica za kabel
+Raum 2.14	Soba 2.14
+Kabel von/nach	Kabel od/do
+VON	OD
+NACH	DO
+SW1 / Port 24	SW1 / Port 24
+Patchfeld A / 12	Patch panel A / 12
+Kabel zum Wickeln	Omot za kabel
+Kabelnummer mit QR	Broj kabela s QR-om
+Port und VLAN	Port i VLAN

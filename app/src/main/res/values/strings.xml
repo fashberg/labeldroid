@@ -193,7 +193,7 @@
     <string name="by">by %1$s</string>
     <string name="licenses">Licenses</string>
     <string name="about_free">Free fonts under the SIL Open Font License or Apache License. Barcodes by ZXing.</string>
-    <string name="not_affiliated">Not an official Phomemo or NIIMBOT product.</string>
+    <string name="not_affiliated">Not an official Phomemo, NIIMBOT or Nelko product.</string>
     <string name="only_size">Only %1$d × %2$d mm</string>
     <string name="all_sizes">All sizes</string>
     <string name="adapt_ask">Adapt content?</string>
@@ -403,4 +403,12 @@
     <string name="niimblue_counter">Counters are plain text there.</string>
     <string name="imported_lossy">Not everything could be carried over exactly. Please check the result.</string>
     <string name="niimblue_fonts">Text in fonts that NiimBlue does not have became pictures.</string>
+    <string name="cat_cable">Cables &amp; network</string>
+    <string name="field_link">Other field</string>
+    <string name="hint_link">Use the content of another field</string>
+    <string name="link_from">From character (1 = all)</string>
+    <string name="link_missing">The field it refers to is missing or invalid</string>
+    <string name="beep">Beep</string>
+    <string name="shutdown_never">Never</string>
+    <string name="shutdown_60">60 minutes</string>
 </resources>

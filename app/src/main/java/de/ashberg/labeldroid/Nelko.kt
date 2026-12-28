@@ -1,0 +1,129 @@
+package de.ashberg.labeldroid
+
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
+
+/**
+ * Nelko P21 und P22: Textkommandos nach Art von TSPL, dazu zwei binäre Statusabfragen. Das Protokoll hat
+ * github.com/merlinschumacher/nelko-p21-print dokumentiert. [write] überträgt Bytes zum Drucker.
+ */
+class Nelko(private val write: suspend (ByteArray) -> Unit) {
+    /** [status] ist das Statusbyte des Druckers. */
+    class Failure(val status: Int) : IOException("Status $status")
+
+    /** Gespeichert im Drucker. [timer]: 0 nie, 1 = 15, 2 = 30, 3 = 60 Minuten. */
+    data class Config(val firmware: String, val timer: Int, val beep: Boolean)
+
+    /** Statusbyte und NFC-Chip der Rolle; ohne lesbaren Chip ist [code] null. Maße (Länge, Breite) und Lücke in mm. */
+    data class Label(val status: Int, val code: String? = null, val endless: Boolean = false, val size: Pair<Int, Int>? = null, val gap: Int? = null)
+
+    private val incoming = Channel<ByteArray>(Channel.UNLIMITED)
+
+    fun receive(bytes: ByteArray) { incoming.trySend(bytes) }
+
+    /** Der Drucker verträgt nur eine Frage auf einmal; Antworten können in Stücken kommen. */
+    private suspend fun ask(command: ByteArray, size: Int): ByteArray {
+        while (incoming.tryReceive().isSuccess) { /* Reste verwerfen */ }
+        write(command)
+        var answer = ByteArray(0)
+        try {
+            withTimeout(3000) { while (answer.size < size) answer += incoming.receive() }
+        } catch (_: TimeoutCancellationException) {
+            throw IOException("?")
+        }
+        // Neuere Firmware antwortet teils länger; der Rest gehört nicht zur nächsten Frage.
+        while (true) answer += withTimeoutOrNull(30) { incoming.receive() } ?: break
+        return answer
+    }
+
+    private suspend fun ask(name: String, size: Int): List<Int> {
+        val a = ask("$name?\r\n".toByteArray(), name.length + 1 + size)
+        if (!String(a, Charsets.ISO_8859_1).startsWith("$name ")) throw IOException(name)
+        return a.drop(name.length + 1).map { it.toInt() and 0xFF }
+    }
+
+    suspend fun config() = ask("CONFIG", 10).let { c -> Config("${c[5]}.${c[6]}.${c[7]}", c[8], c[9] != 0) }
+
+    /** Ladung in Prozent, als zwei Dezimalziffern übertragen. */
+    suspend fun battery() = ask("BATTERY", 2)[0].let { (it shr 4) * 10 + (it and 15) }.takeIf { it <= 100 }
+
+    suspend fun label(): Label = parse(ask(byteArrayOf(0x1b, 0x21, 0x6f), 16))
+
+    suspend fun setBeep(on: Boolean) = write("BEEP ".toByteArray() + (if (on) 1 else 0) + CRLF)
+    suspend fun setTimer(step: Int) = write("TIMER ".toByteArray() + step.toByte() + CRLF)
+
+    /** [raster] kommt von [PrintEncoder.raster]; [tapeMm] ist die Breite des Etiketts. */
+    suspend fun print(raster: ByteArray, tapeMm: Int, endless: Boolean, copies: Int, onProgress: (Float) -> Unit) {
+        val label = ready(4000)
+        val gap = if (endless) 0 else label.gap ?: DEFAULT_GAP
+        val job = job(raster, tapeMm, gap, copies)
+        for (i in job.indices step CHUNK) {
+            write(job.copyOfRange(i, minOf(i + CHUNK, job.size)))
+            delay(PACE)
+            onProgress(minOf(i + CHUNK, job.size).toFloat() / job.size)
+        }
+        // Der Drucker meldet das Ende nicht von sich aus. Bleibt er stumm, gilt der Druck nach einer Weile als erledigt.
+        delay(1000)
+        try { ready(3000L + raster.size / ROW_BYTES / DOTS_PER_MM * 100L * copies) } catch (e: IOException) { if (e is Failure && !busy(e.status)) throw e }
+    }
+
+    /** Wartet, solange der Drucker beschäftigt ist, und meldet Fehler. */
+    private suspend fun ready(ms: Long): Label {
+        var last: Label? = null
+        return withTimeoutOrNull(ms) {
+            while (true) {
+                val l = label()
+                last = l
+                if (l.status == 0) return@withTimeoutOrNull l
+                if (!busy(l.status)) throw Failure(l.status)
+                delay(300)
+            }
+            @Suppress("UNREACHABLE_CODE") null
+        } ?: throw last?.let { Failure(it.status) } ?: IOException("?")
+    }
+
+    companion object {
+        private const val ROW_BYTES = HEAD_DOTS / 8
+        /** Der Drucker nimmt höchstens 20 Bytes je Paket und braucht dazwischen eine kurze Pause. */
+        const val CHUNK = 20
+        private const val PACE = 12L
+        /** Lücke der Originalrollen, falls der Chip nichts dazu sagt. */
+        const val DEFAULT_GAP = 5
+        private val CRLF = "\r\n".toByteArray()
+
+        /** Vorschub oder Druck läuft noch. */
+        fun busy(status: Int) = status == 0x02 || status == 0x20
+
+        /** Ein Druckauftrag. Gesetzte Punkte sind dort 0, hier 1. */
+        fun job(raster: ByteArray, tapeMm: Int, gap: Int, copies: Int): ByteArray {
+            val rows = raster.size / ROW_BYTES
+            val head = "\r\nSIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm\r\nGAP $gap mm,0 mm\r\nDIRECTION 1,1\r\nDENSITY 15\r\nCLS\r\nBITMAP 0,0,$ROW_BYTES,$rows,1,"
+            return head.toByteArray() + ByteArray(raster.size) { raster[it].toInt().inv().toByte() } + "\r\nPRINT $copies\r\n".toByteArray()
+        }
+
+        fun parse(a: ByteArray): Label {
+            val b = a.map { it.toInt() and 0xFF }
+            val tag = b.subList(2, 14)
+            if (tag.all { it == 0 } || crc(a.copyOf(14)) != (b[14] shl 8 or b[15])) return Label(b[0])
+            val newer = b[3] shr 4 >= 2
+            val endless = (if (newer) b[7] and 15 else b[7]) == 0
+            return Label(b[0], tag.joinToString("") { "%02X".format(it) }, endless,
+                (b[11] to b[13]).takeIf { !endless && it.first in Layout.LENGTHS && it.second in Layout.TAPES },
+                b[8].takeIf { newer && it in 1..20 })
+        }
+
+        /** CRC16/MODBUS */
+        fun crc(d: ByteArray): Int {
+            var c = 0xFFFF
+            for (x in d) {
+                c = c xor (x.toInt() and 0xFF)
+                repeat(8) { c = if (c and 1 != 0) c shr 1 xor 0xA001 else c shr 1 }
+            }
+            return c
+        }
+    }
+}

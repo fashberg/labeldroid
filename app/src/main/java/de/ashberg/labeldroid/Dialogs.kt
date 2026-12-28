@@ -142,7 +142,7 @@ fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
                     Icon(Icons.Default.Edit, stringResource(R.string.loaded_labels), Modifier.padding(start = 6.dp).size(16.dp))
                 }
                 // Die Schritte gelten für den D30.
-                if (d?.niimbot != true) TextButton({ help = true }, contentPadding = pad) { Text(stringResource(R.string.align_help)) }
+                if (d?.phomemo != false) TextButton({ help = true }, contentPadding = pad) { Text(stringResource(R.string.align_help)) }
                 if (d != null) TextButton(
                     { if (vm.roll == null) askSize = true else calibrate = true },
                     enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH, contentPadding = pad,

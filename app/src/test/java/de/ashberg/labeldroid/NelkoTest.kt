@@ -1,0 +1,79 @@
+package de.ashberg.labeldroid
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Simulierter P21 nach der Beschreibung in nelko-p21-print; auf einem echten Gerät ist das noch nicht erprobt. */
+class NelkoTest {
+    private fun bytes(hex: String) = hex.filter { it != ' ' }.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    private val roll = bytes("000c01120300030112121528 0f0eed03")
+
+    private class Fake(val states: MutableList<ByteArray>, val chunk: Int = 20) {
+        val sent = ArrayList<ByteArray>()
+        val printer: Nelko = Nelko { p -> sent += p; answer(p) }
+        private fun reply(b: ByteArray) = b.asIterable().chunked(chunk).forEach { printer.receive(it.toByteArray()) }
+        private fun answer(p: ByteArray) {
+            val s = String(p, Charsets.ISO_8859_1)
+            when {
+                s == "CONFIG?\r\n" -> reply("CONFIG ".toByteArray() + byteArrayOf(0, 0xcb.toByte(), 0, 0, 3, 4, 2, 4, 1, 1) + "\r\n".toByteArray())
+                s == "BATTERY?\r\n" -> reply("BATTERY ".toByteArray() + byteArrayOf(0x87.toByte(), 0) + "\r\n".toByteArray())
+                s == "\u001b!o" -> reply(if (states.size > 1) states.removeAt(0) else states[0])
+            }
+        }
+        fun job() = sent.filter { it.size > 3 || it[0] != 0x1b.toByte() }.fold(ByteArray(0)) { a, b -> a + b }
+    }
+
+    private fun state(status: Int) = roll.copyOf().also {
+        it[0] = status.toByte()
+        val c = Nelko.crc(it.copyOf(14)); it[14] = (c shr 8).toByte(); it[15] = c.toByte()
+    }
+
+    @Test fun readsPrinter() = runBlocking {
+        for (chunk in listOf(1, 7, 20)) {
+            val n = Fake(mutableListOf(roll), chunk).printer
+            assertEquals(Nelko.Config("4.2.4", 1, true), n.config())
+            assertEquals(87, n.battery())
+            assertEquals(Nelko.Label(0, "011203000301121215280F0E", false, 40 to 14), n.label())
+        }
+    }
+
+    @Test fun rollWithoutChip() {
+        val empty = ByteArray(16).also { it[1] = 0x0c; val c = Nelko.crc(it.copyOf(14)); it[14] = (c shr 8).toByte(); it[15] = c.toByte() }
+        assertEquals(Nelko.Label(0), Nelko.parse(empty))
+        assertEquals(Nelko.Label(0), Nelko.parse(roll.copyOf().also { it[11] = 50 })) // Prüfsumme falsch
+    }
+
+    @Test fun printJob() = runBlocking {
+        val raster = PrintEncoder.raster(320, 96) { x, y -> x == 0 && y == 95 }
+        val f = Fake(mutableListOf(roll, state(0x20), state(0x02), roll))
+        var progress = 0f
+        f.printer.print(raster, 14, false, 3) { progress = it }
+        val head = "\r\nSIZE 14 mm,40 mm\r\nGAP 5 mm,0 mm\r\nDIRECTION 1,1\r\nDENSITY 15\r\nCLS\r\nBITMAP 0,0,12,320,1,".toByteArray()
+        val image = ByteArray(3840) { 0xff.toByte() }.also { it[0] = 0x7f }
+        assertArrayEquals(head + image + "\r\nPRINT 3\r\n".toByteArray(), f.job())
+        assertTrue(f.sent.all { it.size <= Nelko.CHUNK })
+        assertEquals(1f, progress)
+        assertTrue(String(Nelko.job(raster, 12, 0, 1), Charsets.ISO_8859_1).contains("GAP 0 mm,0 mm"))
+    }
+
+    @Test fun reportsErrors() = runBlocking {
+        for (states in listOf(listOf(state(4)), listOf(roll, state(0x24)), listOf(state(0x20), state(1)))) {
+            val f = Fake(states.toMutableList())
+            val e = runCatching { f.printer.print(ByteArray(120), 14, false, 1) {} }.exceptionOrNull()
+            assertEquals(states.last()[0].toInt(), (e as Nelko.Failure).status)
+        }
+    }
+
+    @Test fun settings() = runBlocking {
+        val f = Fake(mutableListOf(roll))
+        f.printer.setBeep(true); f.printer.setTimer(3)
+        assertArrayEquals("BEEP \u0001\r\nTIMER \u0003\r\n".toByteArray(), f.job())
+    }
+
+    @Test fun names() {
+        for (n in listOf("P21", "P22", "Nelko P21", "P21-1234")) assertTrue(n, Found("", n, 0).nelko && Found.isCompatible(n))
+        for (n in listOf("P210", "XP21", "P2", "D110")) assertFalse(n, Found.isNelko(n))
+        assertTrue(Found("", "D30", 0).phomemo)
+    }
+}

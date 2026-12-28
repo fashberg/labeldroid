@@ -45,6 +45,29 @@ class LabelsTest {
         assertNull(renderer.problem(ean("400638133393"))); assertNotNull(renderer.problem(ean("4006381333931")))
     }
 
+    @Test fun linkedFieldsFollowTheirSource() {
+        val source = text(1, "K-{counter:099}")
+        val qr = renderer.fitSize(Element(2, Kind.QR, w = 80f, h = 80f, maxW = 80f, text = "https://x.de/{field:1,3}"))
+        val copy = renderer.fitInto(text(3, "{Feld:1}"), 100f, 30f, 60f).copy(maxW = 100f, maxH = 30f, maxSize = 60f)
+        val d = renderer.relink(Doc(elements = listOf(source, qr, copy)))
+        assertEquals(listOf("K-099", "https://x.de/099", "K-099"), d.elements.map { it.expanded() })
+        assertEquals(listOf("K-100", "https://x.de/100", "K-100"), renderer.resolve(d, step = 1).elements.map { it.text })
+        val next = renderer.advance(d)
+        assertEquals(listOf("K-100", "https://x.de/100", "K-100"), next.elements.map { it.expanded() })
+        assertEquals(next, docFromJson(next.toJson()))
+        assertTrue(d.elements.all { renderer.problem(it) == null })
+        // Langer Text bleibt im Platz, und gedruckt wird dasselbe wie mit eingetipptem Inhalt.
+        val long = renderer.relink(d.copy(elements = listOf(source.copy(text = "Ein sehr langer Name"), qr, copy)))
+        assertTrue(long.elements[2].w <= 100f && long.elements[2].h <= 30f)
+        assertArrayEquals(pixels(renderer.render(renderer.resolve(long))), pixels(renderer.render(long)))
+        // Fehlendes Ziel wird bemängelt.
+        val gone = renderer.relink(d.copy(elements = d.elements.drop(1)))
+        assertEquals(R.string.link_missing, renderer.problem(gone.elements[0]))
+        // NiimBlue kennt keine Verweise.
+        val out = NiimBlue(renderer, Fonts(app)).write(listOf(Exchange.Label("x", false, d)))
+        assertTrue(out.let { "099" in it && "field:" !in it && "Feld:" !in it })
+    }
+
     @Test fun printsCountEverywhere() {
         lateinit var vm: EditorViewModel
         fun main(f: () -> Unit) { ins.runOnMainSync(f); ins.waitForIdleSync() }

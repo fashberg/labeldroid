@@ -44,7 +44,7 @@ class TemplatesTest {
 
     @Test fun templatesAreCompleteAndTidy() {
         val all = build("de", 40) + build("en", 40)
-        assertEquals(200, all.size)
+        assertEquals(210, all.size)
         assertEquals(emptySet<String>(), Templates.untranslated(renderer))
         assertEquals("", check(all, 14f).joinToString("\n"))
     }
@@ -90,7 +90,7 @@ class TemplatesTest {
             }
         }
         File(ctx.filesDir, "languages.txt").writeText(problems.joinToString("\n"))
-        for (lang in langs) sheet("lang_$lang.png", build(lang, 40).map { it.name to it.doc })
+        for (lang in langs + "de") sheet("lang_$lang.png", build(lang, 40).map { it.name to it.doc })
         assertEquals("", problems.take(40).joinToString("\n"))
     }
 

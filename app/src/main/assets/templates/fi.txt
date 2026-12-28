@@ -202,3 +202,13 @@ eingefroren am	pakastettu
 Backmischung	Leivontaseos
 Rezept	Resepti
 Süße Grüße	Makeita terveisiä
+Kabelfahne	Kaapelilippu
+Raum 2.14	Huone 2.14
+Kabel von/nach	Kaapeli mistä/mihin
+VON	MISTÄ
+NACH	MIHIN
+SW1 / Port 24	SW1 / Portti 24
+Patchfeld A / 12	Paneeli A / 12
+Kabel zum Wickeln	Kaapelin ympärille
+Kabelnummer mit QR	Kaapelinumero ja QR
+Port und VLAN	Portti ja VLAN

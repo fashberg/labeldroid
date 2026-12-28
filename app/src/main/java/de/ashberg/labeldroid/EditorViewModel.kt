@@ -88,7 +88,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Änderungen mit gleichem [key] kurz hintereinander (Tippen, Regler) ergeben einen Schritt. */
     private fun change(key: String? = null, wanted: Doc) {
-        val new = Layout.fitLength(wanted)
+        val new = Layout.fitLength(renderer.relink(wanted))
         if (new == doc) return
         val now = SystemClock.uptimeMillis()
         if (key == null || key != lastKey || now - lastTime > 1000) undo = (undo + doc).takeLast(100)
@@ -132,7 +132,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun edit(key: String? = null, f: (Element) -> Element) =
         change(key?.let { "$it$selection" }, mapSelected { old ->
             var n = f(old)
-            if (n.text != old.text) n = n.copy(placeholder = false)
+            if (n.text != old.text) n = n.copy(placeholder = false, refs = Fields.links(n.text, doc.elements.associate { it.id to if (it.id == n.id) n.text else it.text }))
             // Eine von Hand gewählte Größe beendet das automatische Einpassen.
             if (n.size != old.size) n = n.copy(maxW = 0f, maxH = 0f)
             if (n.kind == Kind.TEXT && n.maxH > 0) n = renderer.fitInto(n, n.maxW, n.maxH, n.maxSize)
@@ -185,6 +185,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun duplicate() {
         var id = doc.elements.maxOfOrNull { it.id } ?: 0
         val copies = doc.elements.filter { it.id in selection }.map { it.copy(id = ++id, x = it.x + 8, y = it.y + 8) }
+            .let { list ->
+                val ids = doc.elements.filter { it.id in selection }.map { it.id }.zip(list.map { it.id }).toMap()
+                list.map { it.copy(text = Fields.relocate(it.text, ids)) }
+            }
         change(null, doc.copy(elements = doc.elements + copies))
         selection = copies.map { it.id }
     }
@@ -317,7 +321,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Felder -------------------------------------------------------------------------------
 
     /** Neues Feld mit dem zuletzt gewählten Format. */
-    fun newField(t: Fields.Type): String {
+    fun newField(t: Fields.Type, e: Element? = null): String {
+        if (t == Fields.Type.LINK) return Fields.linkToken(linkTargets(e).first().id, 1, str(R.string.lang) == "de")
         val value = prefs.getString("field${t.name}", null) ?: when (t) {
             Fields.Type.COUNTER -> "001"
             else -> fieldFormats(t).first()
@@ -325,7 +330,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         return Fields.token(t, value, str(R.string.lang) == "de")
     }
 
-    fun rememberFormat(t: Fields.Type, pattern: String) { if (t != Fields.Type.COUNTER) prefs.edit { putString("field${t.name}", pattern) } }
+    /** Elemente, deren Inhalt [e] übernehmen kann, ohne dass Verweise im Kreis laufen. */
+    fun linkTargets(e: Element?) = doc.elements.filter {
+        it.kind in setOf(Kind.TEXT, Kind.QR, Kind.BARCODE) && !it.isSymbol && (e == null || it.id != e.id && e.id !in it.refs)
+    }
+
+    fun rememberFormat(t: Fields.Type, pattern: String) { if (t != Fields.Type.COUNTER && t != Fields.Type.LINK) prefs.edit { putString("field${t.name}", pattern) } }
 
     /** Auswahl im Dialog, zuerst die Schreibweise der Gerätesprache. */
     fun fieldFormats(t: Fields.Type): List<String> {
@@ -336,7 +346,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             Fields.Type.DATE -> listOf(date, best("ddMMyy"), best("dMMMMyyyy"), best("dMMMyyyy"), best("EEddMM"), best("MMyyyy"), "yyyy-MM-dd", "yyyyMMdd", "yyyy")
             Fields.Type.TIME -> listOf(time, best("HHmmss"), "h:mm a", "HHmm")
             Fields.Type.BOTH -> listOf("$date $time", "${best("ddMMyy")} $time", "${best("dMMMMyyyy")} $time", "yyyy-MM-dd HH:mm", "yyyyMMdd-HHmm")
-            Fields.Type.COUNTER -> emptyList()
+            Fields.Type.COUNTER, Fields.Type.LINK -> emptyList()
         }.distinct()
     }
 
@@ -829,12 +839,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val printed = pages.first()
                 // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
-                val mode = if (d.niimbot) printed.endless else if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
-                if (mode == true && !d.niimbot) prefs.edit { putBoolean("wasEndless", true) }
+                val mode = if (!d.phomemo) printed.endless else if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
+                if (mode == true && d.phomemo) prefs.edit { putBoolean("wasEndless", true) }
                 pages.forEachIndexed { i, page ->
                     val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0)
-                    printer.print(d, data, copies, mode) { progress = (i + it) / pages.size }
-                    if (i == 0 && !page.endless && !d.niimbot) prefs.edit { putBoolean("wasEndless", false) }
+                    printer.print(d, data, copies, mode, page.tapeMm) { progress = (i + it) / pages.size }
+                    if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean("wasEndless", false) }
                     onDone()
                 }
                 message = str(R.string.printed)
@@ -853,13 +863,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var settingsBusy by mutableStateOf(false)
         private set
 
-    fun printerSettings(change: (suspend (Niimbot) -> Unit)? = null) {
+    fun printerSettings(change: (suspend (Niimbot) -> Unit)? = null) = setPrinter(change != null) { printer.settings(change) }
+    fun nelkoSettings(change: suspend (Nelko) -> Unit) = setPrinter(true) { printer.nelkoSettings(change) }
+
+    private fun setPrinter(changes: Boolean, action: suspend () -> Unit) {
         if (printing || settingsBusy) return
         settingsBusy = true
-        if (change != null) printError = null
+        if (changes) printError = null
         viewModelScope.launch {
             try {
-                printer.settings(change)
+                action()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

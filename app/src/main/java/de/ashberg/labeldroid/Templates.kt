@@ -6,21 +6,22 @@ class Template(val name: String, val category: Int, val doc: Doc)
 /**
  * 100 Vorlagen, die für jede Etikettgröße eigens gesetzt werden: Schmale Etiketten bekommen einen anderen Aufbau
  * als breite, Ornamente behalten ihre Form. Was auf einer Größe nicht lesbar wäre, wird dort weggelassen.
- * Texte, die mit „~“ beginnen, sind Platzhalter und müssen vor dem Drucken geändert werden.
+ * Texte, die mit „~“ beginnen, sind Platzhalter und müssen vor dem Drucken geändert werden; „#“ heißt: nicht übersetzen.
  */
 object Templates {
     val OFFICE = R.string.cat_office
     val BIRTHDAY = R.string.cat_birthday
     val XMAS = R.string.cat_xmas
     val JAR = R.string.cat_jar
-    val CATEGORIES = listOf(OFFICE, BIRTHDAY, XMAS, JAR)
+    val CABLE = R.string.cat_cable
+    val CATEGORIES = listOf(OFFICE, CABLE, BIRTHDAY, XMAS, JAR)
 
     fun build(r: Renderer, lang: String, lengthMm: Int, tapeMm: Int): List<Template> =
-        Builder(r, lang, Doc(lengthMm, tapeMm)).apply { office(); birthday(); xmas(); jars() }.out
+        Builder(r, lang, Doc(lengthMm, tapeMm)).apply { office(); cables(); birthday(); xmas(); jars() }.out
 
     /** Vorlagentexte ohne Übersetzung; der Gerätetest erwartet eine leere Liste. */
     fun untranslated(r: Renderer, lang: String = "en"): Set<String> =
-        Builder(r, lang, Doc()).apply { office(); birthday(); xmas(); jars() }.missing
+        Builder(r, lang, Doc()).apply { office(); cables(); birthday(); xmas(); jars() }.missing
 
     /** Englisch steht im Programm, die übrigen Sprachen in assets/templates: je Zeile der deutsche Text, ein Tabulator, die Übersetzung. */
     private fun texts(r: Renderer, lang: String): Map<String, String> = if (lang == "en") TemplatesEn.TEXTS else
@@ -65,7 +66,8 @@ object Templates {
         private val texts = if (lang == "de") emptyMap() else texts(r, lang)
 
         private fun tr(s: String): String {
-            if (lang == "de") return s
+            if (s.startsWith("#")) return s.drop(1)
+            if (lang == "de" || Fields.hasLink(s)) return s
             texts[s]?.let { return it }
             if (s.any { it.isLetter() }) missing += s
             return s
@@ -100,17 +102,20 @@ object Templates {
         /** Text, so groß wie möglich in den Kasten x/y/w/h gesetzt. Höhen beziehen sich auf 96 Punkte. */
         fun txt(
             s: String, font: String, x: Int, y: Int, w: Int, h: Int,
-            align: HAlign = HAlign.CENTER, bold: Boolean = false, white: Boolean = false,
+            align: HAlign = HAlign.CENTER, bold: Boolean = false, white: Boolean = false, rot: Int = 0,
         ) {
             val bh = h * v
+            val text = tr(s.removePrefix("~"))
             val e = r.fitInto(
-                Element(0, Kind.TEXT, text = tr(s.removePrefix("~")), font = letters[font] ?: font, bold = bold, white = white, align = align),
+                Element(0, Kind.TEXT, text = text, refs = links(text), rot = rot, font = letters[font] ?: font, bold = bold, white = white, align = align),
                 w.toFloat(), bh, 90f)
             add(e.copy(
                 x = when (align) { HAlign.LEFT -> x.toFloat(); HAlign.CENTER -> x + (w - e.w) / 2; HAlign.RIGHT -> x + w - e.w },
                 y = y * v + (bh - e.h) / 2,
                 placeholder = s.startsWith("~"), maxW = w.toFloat(), maxH = bh, maxSize = e.size))
         }
+
+        private fun links(text: String) = Fields.links(text, els.associate { it.id to it.text })
 
         fun sym(s: String, x: Int, y: Int, w: Int, h: Int, white: Boolean = false) =
             txt(s, SYMBOL_FONT, x, y, w, h, bold = true, white = white)
@@ -187,6 +192,53 @@ object Templates {
             add(e.copy(x = 10 + (k - e.w) / 2, y = (base.h - e.h) / 2))
             val x = (k + if (narrow) 10 else 26).toInt()
             txt(a, f1, x, 16, W - x - 8, 26, HAlign.LEFT, bold = true); txt(b, f1, x, 52, W - x - 8, 26, HAlign.LEFT)
+        }
+
+        /** Beide Hälften gleich, die rechte verweist auf die linke; die Strichlinie ist die Mitte am Kabel. */
+        fun flag(a: String, b: String, f1: String, f2: String) {
+            val g = if (narrow) 8 else 12
+            val w = W / 2 - g
+            txt(a, f1, 0, 12, w, 42, bold = true); txt(b, f2, 0, 60, w, 24)
+            txt("{field:1}", f1, W / 2 + g, 12, w, 42, bold = true); txt("{field:2}", f2, W / 2 + g, 60, w, 24)
+            for (i in 0..5) black(W / 2 - 1, 6 + i * 15, 2, 8)
+        }
+
+        fun fromTo(a: String, b: String, f1: String, f2: String) {
+            val k = if (narrow) 32 else 50
+            val x = k + if (narrow) 14 else 22
+            black(0, 0, k + 12, 48); black(0, 47, W, 2)
+            txt("VON", f1, 4, 12, k, 24, white = true); txt(a, f2, x, 8, W - x - 6, 32, HAlign.LEFT, bold = true)
+            txt("NACH", f1, 4, 60, k, 24); txt(b, f2, x, 56, W - x - 6, 32, HAlign.LEFT, bold = true)
+        }
+
+        /** Quer zum Etikett und so oft wiederholt, dass rund ums Kabel immer eine Nummer zu sehen ist. */
+        fun wrap(a: String, f: String) {
+            val n = maxOf(2, W / 62)
+            for (i in 0 until n) txt(if (i == 0) a else "{field:1}", f, i * W / n + (W / n - 48) / 2, 6, 48, 84, bold = true, rot = 3)
+        }
+
+        /** Der Code enthält die Nummer daneben; davor lässt sich eine Adresse setzen. */
+        fun coded(a: String, b: String, f1: String, f2: String) {
+            val k = 78 * v
+            val x = (k + if (narrow) 10 else 24).toInt()
+            txt(a, f1, x, 8, W - x - 6, 44, HAlign.LEFT, bold = true); txt(b, f2, x, 60, W - x - 6, 26, HAlign.LEFT)
+            val e = r.fitSize(Element(0, Kind.QR, w = k, h = k, text = "{field:1}", refs = links("{field:1}"), maxW = k))
+            add(e.copy(x = 4 + (k - e.w) / 2, y = (base.h - e.h) / 2))
+        }
+
+        fun port(a: String, b: String, c: String, f1: String, f2: String, f3: String) {
+            val k = if (narrow) 54 else 92
+            black(0, 0, k, 96); txt(a, f1, 4, 14, k - 8, 68, white = true)
+            txt(b, f2, k + 10, 10, W - k - 16, 38, HAlign.LEFT, bold = true); txt(c, f3, k + 10, 56, W - k - 16, 28, HAlign.LEFT)
+        }
+
+        fun cables() {
+            cat = CABLE
+            t("Kabelfahne") { flag("~#SW1-24", "~Raum 2.14", "oswald", "archivonarrow") }
+            t("Kabel von/nach") { fromTo("~SW1 / Port 24", "~Patchfeld A / 12", "oswald", "archivonarrow") }
+            t("Kabel zum Wickeln") { wrap("~#A-024", "oswald") }
+            t("Kabelnummer mit QR") { coded("~#K-0815", "~#Uplink · Cat 6A", "oswald", "archivonarrow") }
+            t("Port und VLAN") { port("~#24", "~#VLAN 20 · VoIP", "~#Switch 1 · Rack A", "anton", "oswald", "archivonarrow") }
         }
 
         fun office() {

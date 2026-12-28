@@ -139,6 +139,10 @@ private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
             PrintStatus(vm)
             HorizontalDivider()
 
+            if (vm.device?.nelko == true) {
+                NelkoSettings(vm)
+                HorizontalDivider()
+            }
             if (vm.device?.niimbot == true) {
                 DeviceSettings(vm)
                 HorizontalDivider()
@@ -179,18 +183,35 @@ private fun DeviceSettings(vm: EditorViewModel) {
     }
     toggle(R.string.sound_power, s.powerSound) { n, v -> n.setPowerSound(v) }
     toggle(R.string.sound_connect, s.connectSound) { n, v -> n.setConnectSound(v) }
-    if (s.shutdown != null) Row(verticalAlignment = Alignment.CenterVertically) {
-        val steps = listOf(R.string.shutdown_1, R.string.shutdown_2, R.string.shutdown_3, R.string.shutdown_4)
-        var menu by remember { mutableStateOf(false) }
-        Text(stringResource(R.string.shutdown), Modifier.weight(1f))
-        Box {
-            TextButton({ menu = true }, enabled = ready) { Text(stringResource(steps[s.shutdown - 1])); Icon(Icons.Default.ArrowDropDown, null) }
-            DropdownMenu(menu, { menu = false }) {
-                steps.forEachIndexed { i, label ->
-                    DropdownMenuItem({ Text(stringResource(label)) }, { menu = false; vm.printerSettings { it.setShutdown(i + 1) } })
-                }
-            }
+    if (s.shutdown != null) Shutdown(listOf(R.string.shutdown_1, R.string.shutdown_2, R.string.shutdown_3, R.string.shutdown_4), s.shutdown - 1, ready) { i ->
+        vm.printerSettings { it.setShutdown(i + 1) }
+    }
+}
+
+@Composable
+private fun Shutdown(steps: List<Int>, now: Int, ready: Boolean, pick: (Int) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+    var menu by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.shutdown), Modifier.weight(1f))
+    Box {
+        TextButton({ menu = true }, enabled = ready) { Text(steps.getOrNull(now)?.let { stringResource(it) } ?: "?"); Icon(Icons.Default.ArrowDropDown, null) }
+        DropdownMenu(menu, { menu = false }) {
+            steps.forEachIndexed { i, label -> DropdownMenuItem({ Text(stringResource(label)) }, { menu = false; pick(i) }) }
         }
+    }
+}
+
+@Composable
+private fun NelkoSettings(vm: EditorViewModel) {
+    val info by vm.printer.info.collectAsState()
+    Heading(R.string.device_settings)
+    val c = info.nelko ?: return Text(stringResource(R.string.device_connect), style = MaterialTheme.typography.bodySmall)
+    val ready = !vm.printing && !vm.settingsBusy
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.beep), Modifier.weight(1f))
+        Switch(c.beep, { v -> vm.nelkoSettings { it.setBeep(v) } }, enabled = ready)
+    }
+    Shutdown(listOf(R.string.shutdown_never, R.string.shutdown_1, R.string.shutdown_2, R.string.shutdown_60), c.timer, ready) { i ->
+        vm.nelkoSettings { it.setTimer(i) }
     }
 }
 

@@ -192,7 +192,7 @@
     <string name="by">par %1$s</string>
     <string name="licenses">Licences</string>
     <string name="about_free">Polices libres sous SIL Open Font License ou Apache License. Codes-barres par ZXing.</string>
-    <string name="not_affiliated">Produit non officiel, sans lien avec Phomemo ou NIIMBOT.</string>
+    <string name="not_affiliated">Produit non officiel, sans lien avec Phomemo, NIIMBOT ou Nelko.</string>
     <string name="only_size">%1$d × %2$d mm uniquement</string>
     <string name="all_sizes">Tous les formats</string>
     <string name="adapt_ask">Adapter le contenu ?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Les compteurs y sont du texte fixe.</string>
     <string name="imported_lossy">Tout n\'a pas pu être repris à l\'identique. Vérifiez le résultat.</string>
     <string name="niimblue_fonts">Les textes dont la police n\'existe pas dans NiimBlue ont été convertis en images.</string>
+    <string name="cat_cable">Câbles et réseau</string>
+    <string name="field_link">Autre champ</string>
+    <string name="hint_link">Reprendre le contenu d’un autre champ</string>
+    <string name="link_from">À partir du caractère (1 = tout)</string>
+    <string name="link_missing">Le champ auquel il renvoie est absent ou non valide</string>
+    <string name="beep">Bip sonore</string>
+    <string name="shutdown_never">Jamais</string>
+    <string name="shutdown_60">60 minutes</string>
 </resources>

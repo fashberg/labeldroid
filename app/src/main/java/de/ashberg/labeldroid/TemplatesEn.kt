@@ -22,6 +22,17 @@ object TemplatesEn {
         "Batterie gewechselt" to "Battery changed", "Gewechselt am" to "Changed on", "Kaffeekasse" to "Coffee fund",
         "Betrag" to "Amount", "Leihgabe" to "On loan", "Leihgabe von" to "On loan from",
         "Nächste Prüfung" to "Next inspection", "MM / JJJJ" to "MM / YYYY",
+        // Kabel & Netzwerk
+        "Kabelfahne" to "Cable flag",
+        "Raum 2.14" to "Room 2.14",
+        "Kabel von/nach" to "Cable from/to",
+        "VON" to "FROM",
+        "NACH" to "TO",
+        "SW1 / Port 24" to "SW1 / Port 24",
+        "Patchfeld A / 12" to "Patch panel A / 12",
+        "Kabel zum Wickeln" to "Cable wrap",
+        "Kabelnummer mit QR" to "Cable number with QR",
+        "Port und VLAN" to "Port and VLAN",
         // Geburtstag
         "Alles Gute" to "Best wishes", "Happy Birthday" to "Happy Birthday", "Zahl groß" to "Big number",
         "Alles Gute!" to "Congrats!", "Schnörkel elegant" to "Elegant swirls", "Zum Geburtstag" to "Happy Birthday",

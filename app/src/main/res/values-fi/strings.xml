@@ -192,7 +192,7 @@
     <string name="by">tekijä: %1$s</string>
     <string name="licenses">Lisenssit</string>
     <string name="about_free">Vapaat fontit SIL Open Font License- tai Apache License -lisenssillä. Viivakoodit: ZXing.</string>
-    <string name="not_affiliated">Ei virallinen Phomemo- tai NIIMBOT-tuote.</string>
+    <string name="not_affiliated">Ei virallinen Phomemo-, NIIMBOT- tai Nelko-tuote.</string>
     <string name="only_size">Vain %1$d × %2$d mm</string>
     <string name="all_sizes">Kaikki koot</string>
     <string name="adapt_ask">Sovitetaanko sisältö?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Laskurit ovat siellä tavallista tekstiä.</string>
     <string name="imported_lossy">Kaikkea ei voitu siirtää täsmälleen. Tarkista tulos.</string>
     <string name="niimblue_fonts">Tekstit, joiden fonttia NiimBluessa ei ole, muutettiin kuviksi.</string>
+    <string name="cat_cable">Kaapelit ja verkko</string>
+    <string name="field_link">Toinen kenttä</string>
+    <string name="hint_link">Käytä toisen kentän sisältöä</string>
+    <string name="link_from">Merkistä alkaen (1 = kaikki)</string>
+    <string name="link_missing">Viitattu kenttä puuttuu tai on virheellinen</string>
+    <string name="beep">Merkkiääni</string>
+    <string name="shutdown_never">Ei koskaan</string>
+    <string name="shutdown_60">60 minuuttia</string>
 </resources>

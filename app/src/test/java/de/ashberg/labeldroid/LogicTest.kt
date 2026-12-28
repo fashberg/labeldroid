@@ -102,6 +102,19 @@ class LogicTest {
         for (type in Fields.Type.entries) for (de in listOf(true, false)) assertEquals(type, Fields.find(Fields.token(type, "1", de)).single().type)
     }
 
+    @Test fun linksBetweenFields() {
+        val texts = mapOf(1L to "K-{counter:007}", 2L to "x{field:1,3}", 3L to "{Feld:2}", 4L to "{field:5}", 5L to "{field:4}", 6L to "{field:9}", 7L to "{field:7}")
+        fun show(id: Long) = Fields.links(texts[id]!!, texts).let { refs -> Fields.expand(texts[id]!!, step = 1, refs = refs) to Fields.find(texts[id]!!).all { Fields.valid(it, refs) } }
+        assertEquals("K-008" to true, show(1))
+        assertEquals("x008" to true, show(2))
+        assertEquals("x008" to true, show(3))
+        for (i in 4L..7L) assertEquals(texts[i] to false, show(i))
+        assertEquals("", Fields.expand("{field:1,99}", refs = mapOf(1L to "abc")))
+        assertEquals("{Feld:12,4} {field:3}", Fields.relocate("{Feld:2,4} {field:3}", mapOf(2L to 12L)))
+        assertEquals("K-{counter:007} 007", Fields.unlink("{field:1} {field:1,3}", texts))
+        for (bad in listOf("", "a", "0,0", "1,0", "1,")) assertFalse(Fields.valid(Fields.Field(Fields.Type.LINK, bad, 0..1), texts))
+    }
+
     @Test fun alignAndDistribute() {
         val ref = Box(10f, 10f, 100f, 50f); val b = Box(0f, 0f, 20f, 10f)
         assertEquals(90f, Layout.align(b, AlignTo.RIGHT, ref).x, 0f)

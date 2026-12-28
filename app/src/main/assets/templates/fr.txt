@@ -202,3 +202,13 @@ eingefroren am	congelé le
 Backmischung	Préparation à gâteau
 Rezept	Recette
 Süße Grüße	Douces pensées
+Kabelfahne	Drapeau de câble
+Raum 2.14	Salle 2.14
+Kabel von/nach	Câble de/vers
+VON	DE
+NACH	VERS
+SW1 / Port 24	SW1 / Port 24
+Patchfeld A / 12	Panneau A / 12
+Kabel zum Wickeln	Enroulé sur câble
+Kabelnummer mit QR	Numéro de câble avec QR
+Port und VLAN	Port et VLAN

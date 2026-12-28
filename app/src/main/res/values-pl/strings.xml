@@ -192,7 +192,7 @@
     <string name="by">autor: %1$s</string>
     <string name="licenses">Licencje</string>
     <string name="about_free">Wolne czcionki na licencji SIL Open Font License lub Apache License. Kody kreskowe: ZXing.</string>
-    <string name="not_affiliated">To nie jest oficjalny produkt Phomemo ani NIIMBOT.</string>
+    <string name="not_affiliated">To nie jest oficjalny produkt Phomemo, NIIMBOT ani Nelko.</string>
     <string name="only_size">Tylko %1$d × %2$d mm</string>
     <string name="all_sizes">Wszystkie rozmiary</string>
     <string name="adapt_ask">Dopasować zawartość?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Liczniki są tam zwykłym tekstem.</string>
     <string name="imported_lossy">Nie wszystko udało się dokładnie przenieść. Sprawdź wynik.</string>
     <string name="niimblue_fonts">Teksty w czcionkach, których NiimBlue nie ma, zamieniono na obrazy.</string>
+    <string name="cat_cable">Kable i sieć</string>
+    <string name="field_link">Inne pole</string>
+    <string name="hint_link">Użyj zawartości innego pola</string>
+    <string name="link_from">Od znaku (1 = wszystko)</string>
+    <string name="link_missing">Brak wskazanego pola lub jest ono nieprawidłowe</string>
+    <string name="beep">Sygnał dźwiękowy</string>
+    <string name="shutdown_never">Nigdy</string>
+    <string name="shutdown_60">60 minut</string>
 </resources>

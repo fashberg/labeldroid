@@ -202,3 +202,13 @@ eingefroren am	замразено на
 Backmischung	Смес за печене
 Rezept	Рецепта
 Süße Grüße	Сладки поздрави
+Kabelfahne	Кабелно флагче
+Raum 2.14	Стая 2.14
+Kabel von/nach	Кабел от/до
+VON	ОТ
+NACH	ДО
+SW1 / Port 24	SW1 / Порт 24
+Patchfeld A / 12	Пач панел A / 12
+Kabel zum Wickeln	Обвивка за кабел
+Kabelnummer mit QR	Номер на кабел с QR
+Port und VLAN	Порт и VLAN

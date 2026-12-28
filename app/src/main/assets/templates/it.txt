@@ -202,3 +202,13 @@ eingefroren am	congelato il
 Backmischung	Preparato per dolci
 Rezept	Ricetta
 Süße Grüße	Dolci saluti
+Kabelfahne	Bandierina per cavo
+Raum 2.14	Stanza 2.14
+Kabel von/nach	Cavo da/a
+VON	DA
+NACH	A
+SW1 / Port 24	SW1 / Porta 24
+Patchfeld A / 12	Pannello A / 12
+Kabel zum Wickeln	Avvolgicavo
+Kabelnummer mit QR	Numero cavo con QR
+Port und VLAN	Porta e VLAN

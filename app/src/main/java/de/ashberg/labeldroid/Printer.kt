@@ -40,10 +40,15 @@ data class Found(val address: String, val name: String, val rssi: Int) {
         /** NIIMBOT hängt die Seriennummer an den Modellnamen, etwa „D110_M-G123456789“. */
         private val NIIMBOT = Regex("^D(11|110|101)([ _-]?(S|H|M|PRO))?([ _-].*)?$", RegexOption.IGNORE_CASE)
         fun isNiimbot(name: String) = NIIMBOT.matches(name.trim())
-        fun isCompatible(name: String) = MODELS.matches(name.trim()) || isNiimbot(name)
+        private val NELKO = Regex("^(Nelko[ _-]?)?P2[12]([ _-].*)?$", RegexOption.IGNORE_CASE)
+        fun isNelko(name: String) = NELKO.matches(name.trim())
+        fun isCompatible(name: String) = MODELS.matches(name.trim()) || isNiimbot(name) || isNelko(name)
     }
 
     val niimbot get() = isNiimbot(name)
+    val nelko get() = isNelko(name)
+    /** Phomemo D30 und Verwandte. */
+    val phomemo get() = !niimbot && !nelko
 }
 
 /** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
@@ -78,10 +83,10 @@ class Printer(private val ctx: Context) {
     data class Info(val battery: Int? = null, val paper: Boolean? = null, val firmware: String? = null, val serial: String? = null,
         /** Ob der Drucker Statusmeldungen schickt; der D30 tut das nur, wenn er gekoppelt ist. */
         val status: Boolean = false,
-        /** Eingelegte Rolle, nur bei NIIMBOT. */
+        /** Eingelegte Rolle, bei NIIMBOT und Nelko. */
         val roll: Niimbot.Roll? = null, val niimbot: Niimbot.Details? = null,
         /** Erst nach [settings] bekannt. */
-        val settings: Niimbot.Settings? = null)
+        val settings: Niimbot.Settings? = null, val nelko: Nelko.Config? = null)
 
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
@@ -90,7 +95,7 @@ class Printer(private val ctx: Context) {
         val address: String, val gatt: BluetoothGatt, val link: Link,
         val ch: BluetoothGattCharacteristic, val chunk: Int, val status: Boolean,
         /** Gesetzt, wenn der Drucker das NIIMBOT-Protokoll spricht. */
-        val niimbot: Niimbot? = null,
+        val niimbot: Niimbot? = null, val nelko: Nelko? = null,
     )
 
     @Volatile private var live: Session? = null
@@ -109,6 +114,7 @@ class Printer(private val ctx: Context) {
         val events = Channel<Event>(Channel.UNLIMITED)
         val done = Channel<Boolean>(Channel.UNLIMITED)
         @Volatile var niimbot: Niimbot? = null
+        @Volatile var nelko: Nelko? = null
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
             events.trySend(Event.State(status, state))
@@ -124,11 +130,12 @@ class Printer(private val ctx: Context) {
         }
         @Deprecated("Bis Android 12")
         @Suppress("DEPRECATION")
-        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) { status(c.value ?: return) }
-        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(value)
+        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) { status(c, c.value ?: return) }
+        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(c, value)
 
-        private fun status(v: ByteArray) {
+        private fun status(c: BluetoothGattCharacteristic, v: ByteArray) {
             niimbot?.let { return it.receive(v) }
+            nelko?.let { if (c.uuid == ANSWER) it.receive(v); return }
             if (v.size < 3 || v[0].toInt() != 0x1a) return
             val b = v[2].toInt() and 0xFF
             when (v[1].toInt()) {
@@ -188,6 +195,7 @@ class Printer(private val ctx: Context) {
         try {
             val device = (adapter ?: throw IOException(ctx.getString(R.string.no_bt))).getRemoteDevice(d.address)
             if (d.niimbot) return openNiimbot(device, attempts)
+            if (d.nelko) return openNelko(device, attempts)
             val s = try {
                 session(device, pair || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000)
             } catch (_: NoStatus) {
@@ -244,9 +252,80 @@ class Printer(private val ctx: Context) {
         }
     }
 
+    private suspend fun openNelko(device: BluetoothDevice, attempts: Int): Session {
+        val s = nelkoSession(device, attempts)
+        try {
+            val n = s.nelko!!
+            val config = n.config()
+            val battery = n.battery()
+            val label = n.label()
+            live = s
+            info.value = Info(battery = battery, firmware = config.firmware, status = true, nelko = config)
+            show(label)
+            state.value = State.CONNECTED
+            return s
+        } catch (e: Throwable) {
+            if (live !== s) { s.gatt.disconnect(); s.gatt.close() }
+            throw silent(e)
+        }
+    }
+
+    /** Die Antworten kommen auf ff01; Kopplung braucht der Drucker über Bluetooth LE nicht. */
+    private suspend fun nelkoSession(device: BluetoothDevice, attempts: Int): Session {
+        val link = Link()
+        val gatt = connect(device, link, attempts)
+        try {
+            discover(gatt, link)
+            val service = gatt.getService(SERVICE)
+            val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_compatible))
+            val answer = service.getCharacteristic(ANSWER) ?: throw IOException(ctx.getString(R.string.not_compatible))
+            val n = Nelko { p -> for (part in p.asIterable().chunked(Nelko.CHUNK)) write(gatt, link, ch, part.toByteArray(), response = false) }
+            link.nelko = n
+            val ok = try { subscribe(gatt, link, answer, 15_000) } catch (_: NoStatus) { false }
+            if (!ok) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
+            return Session(device.address, gatt, link, ch, Nelko.CHUNK, true, nelko = n)
+        } catch (e: Throwable) {
+            gatt.disconnect()
+            gatt.close()
+            throw e
+        }
+    }
+
+    private fun show(l: Nelko.Label) = info.update {
+        it.copy(paper = if (l.status == 0x04 || l.status == 0x24) false else if (l.status == 0) true else null,
+            roll = l.code?.let { c -> Niimbot.Roll(c, size = l.size) })
+    }
+
+    /** Keine oder eine unverständliche Antwort; alle anderen Fehler bleiben, wie sie sind. */
+    private fun silent(e: Throwable) = if (e is IOException && (e.message == "?" || e.message == "CONFIG" || e.message == "BATTERY"))
+        IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect))) else e
+
+    private fun translate(e: Nelko.Failure) = Reported(when (e.status) {
+        0x01 -> ctx.getString(R.string.cover_open)
+        0x04, 0x24 -> ctx.getString(R.string.no_paper)
+        0x30 -> ctx.getString(R.string.battery_low)
+        0x80 -> ctx.getString(R.string.too_hot)
+        else -> ctx.getString(R.string.printer_error, e.status)
+    })
+
+    /** Wie [settings], für Nelko. */
+    suspend fun nelkoSettings(change: suspend (Nelko) -> Unit) = mutex.withLock {
+        val s = live ?: return@withLock
+        val n = s.nelko ?: return@withLock
+        try {
+            change(n)
+            val now = n.config()
+            if (live === s) info.update { it.copy(nelko = now) }
+        } catch (e: IOException) { throw silent(e) }
+    }
+
     /** Liest die Rolle neu ein, falls sie seit dem Verbinden gewechselt wurde. */
     suspend fun refreshRoll() = mutex.withLock {
         val s = live ?: return@withLock
+        s.nelko?.let { n ->
+            try { val l = n.label(); if (live === s) show(l) } catch (_: IOException) { /* wie unten */ }
+            return@withLock
+        }
         val n = s.niimbot ?: return@withLock
         try {
             val roll = n.roll()
@@ -329,7 +408,7 @@ class Printer(private val ctx: Context) {
      * [raster] kommt von [PrintEncoder.raster]. [endless] stellt die Papierart um; null lässt sie, wie sie ist. Die Kommandos sind vom M110 bekannt (0a = Lücken,
      * 0b = endlos), die Original-App schickt 0a auch an den D30.
      */
-    suspend fun print(d: Found, raster: ByteArray, copies: Int, endless: Boolean?, onProgress: (Float) -> Unit) = mutex.withLock {
+    suspend fun print(d: Found, raster: ByteArray, copies: Int, endless: Boolean?, tapeMm: Int, onProgress: (Float) -> Unit) = mutex.withLock {
         if (d.niimbot && endless == true) throw IOException(ctx.getString(R.string.no_endless))
         var s = live?.takeIf { it.address == d.address } ?: open(d, 3)
         try {
@@ -343,6 +422,12 @@ class Printer(private val ctx: Context) {
                     info.update { it.copy(roll = t.copy(size = it.roll?.size)) }
                 }
                 currentCoroutineContext().ensureActive()
+            } else if (s.nelko != null) {
+                val battery = try { s.nelko.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
+                info.update { it.copy(battery = battery) }
+                try { s.nelko!!.print(raster, tapeMm, endless == true, copies, onProgress) }
+                catch (e: Nelko.Failure) { throw translate(e) }
+                catch (e: IOException) { throw silent(e) }
             } else {
                 s = checkPaper(s, d)
                 if (endless != null) query(s, if (endless) 0x0b else 0x0a)
@@ -454,6 +539,8 @@ class Printer(private val ctx: Context) {
         val ADVERTISED: UUID = UUID.fromString("0000af30-0000-1000-8000-00805f9b34fb")
         val NIIMBOT: UUID = UUID.fromString("e7810a71-73ae-499d-8c15-faa9aef0c3f2")
         val SERVICE: UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")
+        /** Antworten des Nelko P21. */
+        val ANSWER: UUID = UUID.fromString("0000ff01-0000-1000-8000-00805f9b34fb")
         val WRITE: UUID = UUID.fromString("0000ff02-0000-1000-8000-00805f9b34fb")
         val NOTIFY: UUID = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")

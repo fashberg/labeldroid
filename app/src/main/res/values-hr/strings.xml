@@ -192,7 +192,7 @@
     <string name="by">autor: %1$s</string>
     <string name="licenses">Licence</string>
     <string name="about_free">Slobodni fontovi pod licencom SIL Open Font License ili Apache License. Crtični kodovi: ZXing.</string>
-    <string name="not_affiliated">Nije službeni proizvod tvrtki Phomemo ili NIIMBOT.</string>
+    <string name="not_affiliated">Nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko.</string>
     <string name="only_size">Samo %1$d × %2$d mm</string>
     <string name="all_sizes">Sve veličine</string>
     <string name="adapt_ask">Prilagoditi sadržaj?</string>
@@ -402,4 +402,12 @@
     <string name="niimblue_counter">Brojači su ondje običan tekst.</string>
     <string name="imported_lossy">Nije se sve moglo točno prenijeti. Provjerite rezultat.</string>
     <string name="niimblue_fonts">Tekstovi s fontovima kojih NiimBlue nema pretvoreni su u slike.</string>
+    <string name="cat_cable">Kabeli i mreža</string>
+    <string name="field_link">Drugo polje</string>
+    <string name="hint_link">Preuzmi sadržaj drugog polja</string>
+    <string name="link_from">Od znaka (1 = sve)</string>
+    <string name="link_missing">Povezano polje nedostaje ili nije valjano</string>
+    <string name="beep">Zvučni signal</string>
+    <string name="shutdown_never">Nikad</string>
+    <string name="shutdown_60">60 minuta</string>
 </resources>

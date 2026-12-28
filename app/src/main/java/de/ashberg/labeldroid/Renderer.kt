@@ -52,7 +52,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     /** Misst die tatsächliche Tinte statt der Schriftmetrik, damit „bündig“ wirklich bündig ist. */
     private fun layout(e: Element, p: Paint): TextLayout {
         val spacing = if (e.lineGap > 0) e.size * e.lineGap else p.fontSpacing
-        val lines = Fields.expand(e.text).split("\n").mapIndexed { i, s ->
+        val lines = e.expanded().split("\n").mapIndexed { i, s ->
             Line(s, Rect().also { p.getTextBounds(s, 0, s.length, it) }, i * spacing)
         }.filter { !it.ink.isEmpty }
         if (lines.isEmpty()) return TextLayout(lines, e.size, 0f, e.size)
@@ -79,7 +79,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Ein einzelnes Element, wie es gedruckt wird, auf durchsichtigem Grund. */
     fun picture(raw: Element): Bitmap {
-        val e = raw.copy(x = 0f, y = 0f, text = Fields.expand(raw.text))
+        val e = raw.copy(x = 0f, y = 0f, text = raw.expanded(), refs = emptyMap())
         val b = Bitmap.createBitmap(max(1, ceil(e.w).toInt()), max(1, ceil(e.h).toInt()), Bitmap.Config.ARGB_8888)
         draw(Canvas(b), e)
         val px = IntArray(b.width * b.height)
@@ -92,7 +92,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     // ---- Codes ------------------------------------------------------------------------------
 
     private fun code(e: Element): Result<BitMatrix> {
-        val text = Fields.expand(e.text)
+        val text = e.expanded()
         val key = "${e.kind}|${e.ean}|$text"
         return codes[key] ?: runCatching {
             val format = when {
@@ -106,7 +106,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         }.also { codes.put(key, it) }
     }
 
-    fun problem(e: Element): Int? = if (Fields.find(e.text).any { !Fields.valid(it) }) R.string.field_invalid else when (e.kind) {
+    fun problem(e: Element): Int? = Fields.find(e.text).find { !Fields.valid(it, e.refs) }?.let { if (it.type == Fields.Type.LINK) R.string.link_missing else R.string.field_invalid } ?: when (e.kind) {
         Kind.QR -> if (code(e).isFailure) R.string.qr_invalid else null
         Kind.BARCODE -> when {
             code(e).isSuccess -> null
@@ -158,24 +158,33 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     /** Neuer Text an der Stelle des alten: eingepasst, wenn das Element einen festen Platz hat. */
     fun retext(e: Element, text: String, d: Doc): Element {
         if (text == e.text) return e
-        val n = e.copy(text = text)
-        return Layout.refit(e, if (n.kind == Kind.TEXT && n.maxH > 0) fitInto(n, n.maxW, n.maxH, n.maxSize) else fitSize(n), d)
+        return refit(e, e.copy(text = text), d)
+    }
+
+    private fun refit(e: Element, n: Element, d: Doc): Element =
+        Layout.refit(e, if (n.kind == Kind.TEXT && n.maxH > 0) fitInto(n, n.maxW, n.maxH, n.maxSize) else fitSize(n), d)
+
+    /** Bringt Verweise auf den Stand der Elemente, auf die sie zeigen, und passt die Größe an. */
+    fun relink(d: Doc): Doc {
+        if (d.elements.none { it.refs.isNotEmpty() || Fields.hasLink(it.text) }) return d
+        val texts = d.elements.associate { it.id to it.text }
+        return d.copy(elements = d.elements.map { e -> Fields.links(e.text, texts).let { if (it == e.refs) e else refit(e, e.copy(refs = it), d) } })
     }
 
     /** Etikett mit eingesetzten Feldern, wie es als [step]-tes weiteres Exemplar gedruckt wird. */
     fun resolve(d: Doc, now: ZonedDateTime = ZonedDateTime.now(), step: Int = 0): Doc =
         if (d.elements.all { Fields.find(it.text).isEmpty() }) d
-        else d.copy(elements = d.elements.map { retext(it, Fields.expand(it.text, now, step), d) })
+        else d.copy(elements = d.elements.map { retext(it, it.expanded(now, step), d).copy(refs = emptyMap()) })
 
     /** Stellt die Zähler weiter; ohne Zähler bleibt das Etikett dasselbe. */
     fun advance(d: Doc, steps: Int = 1): Doc =
-        d.copy(elements = d.elements.map { retext(it, Fields.advance(it.text, steps), d) }).let { if (it == d) d else it }
+        relink(d.copy(elements = d.elements.map { retext(it, Fields.advance(it.text, steps), d) })).let { if (it == d) d else it }
 
     /** Überträgt neue Zählerstände auf eine andere Fassung desselben Etiketts, soweit der Text dort noch derselbe ist. */
     fun carry(d: Doc, from: Doc, to: Doc): Doc {
         val old = from.elements.associate { it.id to it.text }
         val new = to.elements.associate { it.id to it.text }
-        return d.copy(elements = d.elements.map { e -> if (old[e.id] == e.text) retext(e, new[e.id] ?: e.text, d) else e })
+        return relink(d.copy(elements = d.elements.map { e -> if (old[e.id] == e.text) retext(e, new[e.id] ?: e.text, d) else e }))
     }
 
     /**
@@ -325,7 +334,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val textH = if (e.caption) minOf(18f, h / 2) else 0f
         for (mx in 0 until m.width) if (m[mx, 0]) c.drawRect(mx * s, 0f, (mx + 1) * s, h - textH, p)
         if (e.caption) {
-            val text = Fields.expand(e.text)
+            val text = e.expanded()
             val t = paint(e.copy(font = "sans", bold = false, italic = false, size = textH)).apply {
                 textAlign = Paint.Align.CENTER
                 val tw = measureText(text)

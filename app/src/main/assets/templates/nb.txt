@@ -202,3 +202,13 @@ eingefroren am	fryst den
 Backmischung	Bakemiks
 Rezept	Oppskrift
 Süße Grüße	Søte hilsener
+Kabelfahne	Kabelflagg
+Raum 2.14	Rom 2.14
+Kabel von/nach	Kabel fra/til
+VON	FRA
+NACH	TIL
+SW1 / Port 24	SW1 / Port 24
+Patchfeld A / 12	Patchepanel A / 12
+Kabel zum Wickeln	Rundt kabelen
+Kabelnummer mit QR	Kabelnummer med QR
+Port und VLAN	Port og VLAN

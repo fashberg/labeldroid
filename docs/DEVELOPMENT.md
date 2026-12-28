@@ -69,6 +69,12 @@ D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14
 - Mit Zähler ist jedes Exemplar ein eigener Druckauftrag. `EditorViewModel.countPrint` stellt nach jedem fertigen Etikett weiter, auch im gespeicherten Etikett, unter „Letzte“ und für „Rückgängig“. Eigene Vorlagen behalten ihren Startwert.
 - Bricht ein Druck ab, gilt das laufende Etikett als nicht gedruckt.
 
+### Verweise (ab 1.11)
+`{Feld:3}` übernimmt den Inhalt des Elements mit der id 3, `{Feld:3,4}` ab dem vierten Zeichen. `Element.refs` hält die Texte der Ziele, damit Messen und Zeichnen ohne das ganze Etikett auskommen. Es wird nicht gespeichert; `Renderer.relink` hält es nach jeder Änderung aktuell. Kreise und fehlende Ziele gelten als ungültig.
+
+## Nelko P21 (ab 1.11)
+`Nelko.kt` nach der Beschreibung in [nelko-p21-print](https://github.com/merlinschumacher/nelko-p21-print) (AGPL, daher nur das Protokoll, kein Code). Bluetooth LE, Dienst ff00: Kommandos an ff02 in 20-Byte-Paketen mit 12 ms Pause, Antworten auf ff01. TSPL-Text, im Bild ist 0 schwarz. Bisher nur gegen einen simulierten Drucker getestet (`NelkoTest`).
+
 ## Dateiformat `.labeldroid` (ab 1.8)
 `Exchange.kt`: ein ZIP mit
 - `label.json`: `format` („labeldroid“), `version` (1), `name`, `template` und `label` (das Etikett wie in `Model.kt`, Maße in Druckpunkten, 8 pro mm)

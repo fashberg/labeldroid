@@ -162,7 +162,7 @@ private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Un
             Box {
                 var menu by remember { mutableStateOf(false) }
                 Insert(R.string.field_text, R.string.hint_field, Icons.Default.DataObject) { menu = true }
-                FieldMenu(menu, { menu = false }) { vm.add(Kind.TEXT, text = vm.newField(it)) }
+                FieldMenu(menu, vm.linkTargets(null).isNotEmpty(), { menu = false }) { vm.add(Kind.TEXT, text = vm.newField(it)) }
             }
         }
         Scroller {
@@ -292,8 +292,19 @@ private fun Properties(vm: EditorViewModel, e: Element) {
         }
         val value = if (typed.text == shown) typed else TextFieldValue(shown, TextRange(shown.length))
         fun type(v: TextFieldValue) { typed = v; if (v.text != shown) vm.edit("text") { it.copy(text = v.text) } }
+        fun insert(token: String) {
+            val s = value.selection
+            // Eine gerade getippte Klammer wird Teil des Platzhalters.
+            val from = if (s.min > 0 && value.text[s.min - 1] == '{') s.min - 1 else s.min
+            type(TextFieldValue(value.text.replaceRange(from, s.max, token), TextRange(from + token.length)))
+        }
         OutlinedTextField(
             value, ::type, Modifier.fillMaxWidth(),
+            trailingIcon = if ('{' in shown || vm.linkTargets(e).isEmpty()) null else ({
+                Hint(stringResource(R.string.hint_link)) {
+                    IconButton({ insert(vm.newField(Fields.Type.LINK, e)) }) { Icon(Icons.Default.Link, stringResource(R.string.hint_link)) }
+                }
+            }),
             placeholder = { Text(e.text) },
             label = { Text(if (e.placeholder) stringResource(R.string.fill_in, e.text) else if (e.kind == Kind.TEXT) stringResource(R.string.kind_text) else stringResource(R.string.content)) },
             isError = problem != null, supportingText = hint?.let { { Text(stringResource(it)) } },
@@ -301,12 +312,7 @@ private fun Properties(vm: EditorViewModel, e: Element) {
             keyboardOptions = if (e.kind == Kind.BARCODE && e.ean) KeyboardOptions(keyboardType = KeyboardType.Number)
                 else KeyboardOptions.Default,
         )
-        if ('{' in shown) FieldRow(vm, e) { token ->
-            val s = value.selection
-            // Eine gerade getippte Klammer wird Teil des Platzhalters.
-            val from = if (s.min > 0 && value.text[s.min - 1] == '{') s.min - 1 else s.min
-            type(TextFieldValue(value.text.replaceRange(from, s.max, token), TextRange(from + token.length)))
-        }
+        if ('{' in shown) FieldRow(vm, e, ::insert)
     }
     when (e.kind) {
         Kind.TEXT -> TextStyle(vm, e)
@@ -339,8 +345,8 @@ private fun Properties(vm: EditorViewModel, e: Element) {
 private val STARTERS = setOf("Text", "https://", "12345678")
 
 @Composable
-private fun FieldMenu(open: Boolean, close: () -> Unit, pick: (Fields.Type) -> Unit) = DropdownMenu(open, close) {
-    for (t in Fields.Type.entries) DropdownMenuItem({ Text(stringResource(t.label)) }, { close(); pick(t) })
+private fun FieldMenu(open: Boolean, links: Boolean, close: () -> Unit, pick: (Fields.Type) -> Unit) = DropdownMenu(open, close) {
+    for (t in Fields.Type.entries) if (links || t != Fields.Type.LINK) DropdownMenuItem({ Text(stringResource(t.label)) }, { close(); pick(t) })
 }
 
 /** Einfügen von Datum, Uhrzeit und Zähler; vorhandene Felder zeigen ihren jetzigen Wert und lassen sich einstellen. */
@@ -351,18 +357,18 @@ private fun FieldRow(vm: EditorViewModel, e: Element, insert: (String) -> Unit) 
     var menu by remember { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         fields.forEachIndexed { i, f ->
-            InputChip(true, { editing = i }, { Text("${stringResource(f.type.label)}: ${Fields.expand(e.text.substring(f.range))}") },
+            InputChip(true, { editing = i }, { Text("${stringResource(f.type.label)}: ${Fields.expand(e.text.substring(f.range), refs = e.refs).replace('\n', ' ').take(24)}") },
                 trailingIcon = { Icon(Icons.Default.Edit, stringResource(R.string.field_edit), Modifier.size(16.dp)) })
         }
         Box {
             Hint(stringResource(R.string.hint_field)) {
                 AssistChip({ menu = true }, { Text(stringResource(R.string.field_add)) }, leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(18.dp)) })
             }
-            FieldMenu(menu, { menu = false }) { insert(vm.newField(it)) }
+            FieldMenu(menu, vm.linkTargets(e).isNotEmpty(), { menu = false }) { insert(vm.newField(it, e)) }
         }
     }
     editing?.let(fields::getOrNull)?.let { f ->
-        FieldDialog(vm, f, { editing = null }) { v ->
+        FieldDialog(vm, e, f, { editing = null }) { v ->
             vm.rememberFormat(f.type, v)
             vm.edit { it.copy(text = Fields.withValue(it.text, f, v)) }
         }

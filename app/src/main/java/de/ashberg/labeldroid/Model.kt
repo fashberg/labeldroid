@@ -59,7 +59,11 @@ data class Element(
     val maxSize: Float = 0f,
     /** Zeilenabstand als Vielfaches der Schriftgröße, 0 = wie es die Schrift vorsieht. */
     val lineGap: Float = 0f,
+    /** Texte der Elemente, auf die [text] verweist. Abgeleitet, siehe [Renderer.relink]; wird nicht gespeichert. */
+    val refs: Map<Long, String> = emptyMap(),
 ) {
+    /** Text mit eingesetzten Feldern und Verweisen. */
+    fun expanded(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(), step: Int = 0) = Fields.expand(text, now, step, refs)
     val isSymbol get() = kind == Kind.TEXT && font == SYMBOL_FONT
     val box get() = Box(x, y, w, h)
 }
@@ -84,6 +88,12 @@ data class Doc(
     val tapeDots get() = tapeMm * DOTS_PER_MM
     /** Links und rechts 1 mm mehr Rand als oben und unten, weil der Vorschub ungenauer ist als der Druckkopf. */
     val marginX get() = if (marginDots == 0) 0 else marginDots + DOTS_PER_MM
+}
+
+/** Trägt bei allen Elementen ein, worauf sie verweisen, ohne ihre Größe zu ändern. */
+fun Doc.linked(): Doc {
+    val texts = elements.associate { it.id to it.text }
+    return copy(elements = elements.map { e -> Fields.links(e.text, texts).let { if (it == e.refs) e else e.copy(refs = it) } })
 }
 
 fun Doc.toJson(): String = JSONObject()
@@ -126,5 +136,5 @@ fun docFromJson(json: String): Doc {
                 maxSize = e.optDouble("maxSize", 0.0).toFloat(), lineGap = e.optDouble("lineGap", 0.0).toFloat(),
             )
         },
-    )
+    ).linked()
 }
