@@ -1,6 +1,6 @@
 # Labeldroid (`de.ashberg.labeldroid`)
 
-Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 über Bluetooth LE.
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 und auf NIIMBOT-Druckern der D-Serie über Bluetooth LE.
 
 ## Bauen
 JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
@@ -10,6 +10,7 @@ JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew te
 - `Layout.kt` Einrasten, Ausrichten, Verteilen (reines Kotlin, getestet)
 - `Renderer.kt` Schwarzweißbild für Vorschau und Druck
 - `PrintEncoder.kt` / `Printer.kt` Druckdaten und BLE (Dienst `ff00`, Characteristic `ff02`)
+- `Niimbot.kt` Protokoll der NIIMBOT-Drucker
 - `EditorViewModel.kt`, `EditorScreen.kt`, `LabelCanvas.kt`, `Dialogs.kt` Bedienung
 
 Protokoll nach phomemo-d30-web-bluetooth und phomemo_d30.
@@ -34,10 +35,17 @@ Englisch in `res/values`, Deutsch in `res/values-de`, Vorlagentexte in `Template
 ## Rahmen und Rand (ab 1.4)
 - Rahmen stehen gruppiert in `Decor.FRAME_GROUPS` und werden in `Decor.frame` gezeichnet; `Decor.around` legt einen um das ganze Etikett.
 - `Doc.marginX`: links und rechts 1 mm mehr Rand als oben und unten.
-- `PrintEncoder.encode(skew = …)` gleicht einen schief stehenden Druckkopf aus (ab 1.4.1).
+- `PrintEncoder.raster(skew = …)` gleicht einen schief stehenden Druckkopf aus (ab 1.4.1).
 
 ## Justieren (ab 1.5)
 `Calibration.kt` erzeugt ein Testetikett mit nummerierten Varianten für Seite, Höhe, Schräge und bedruckbaren Rand und rechnet die Antworten in Punkte um, `CalibrationDialog.kt` fragt sie ab.
 
 ## Endlosband (ab 1.5)
 `Doc.endless` und `Doc.autoLength`; `Layout.fitLength` passt die Länge an den Inhalt an. Vor dem Druck geht `1f 11 0b` raus, vor dem nächsten Druck mit Lücken `1f 11 0a`. Die Kommandos sind vom M110 dokumentiert, beim D30 ist `0b` nicht bestätigt.
+
+## NIIMBOT (ab 1.6)
+Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimbluelib](https://github.com/MultiMote/niimbluelib) (MIT), der Bibliothek hinter NiimBlue.
+- `NiimbotTest` druckt auf einen simulierten Drucker und vergleicht alle vier Abläufe Byte für Byte mit niimbluelib 0.50.1 (`app/src/test/resources/niimbot.txt`). Auf echten Geräten noch nicht erprobt.
+- Gedruckt werden höchstens 12 mm Höhe, auch auf dem breiteren D101. Für 300 dpi (D11_H, D11_PRO) wird das Druckbild hochgerechnet.
+- Nur Etiketten mit Lücken, kein Endlosband.
+- Die Feinabstimmung wird je Drucker gespeichert.

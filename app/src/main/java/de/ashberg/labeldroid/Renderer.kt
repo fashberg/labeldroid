@@ -225,11 +225,11 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         return bmp
     }
 
-    fun encode(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int = 0): ByteArray {
+    fun raster(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int = 0): ByteArray {
         val bmp = render(doc)
         val px = IntArray(doc.w * doc.h)
         bmp.getPixels(px, 0, doc.w, 0, 0, doc.w, doc.h)
-        return PrintEncoder.encode(doc.w, doc.h, rotate180, offsetX, offsetY, skew, tail) { x, y ->
+        return PrintEncoder.raster(doc.w, doc.h, rotate180, offsetX, offsetY, skew, tail) { x, y ->
             px[y * doc.w + x] == Color.BLACK
         }
     }

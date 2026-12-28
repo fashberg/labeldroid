@@ -1,0 +1,278 @@
+package de.ashberg.labeldroid
+
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
+
+/**
+ * Protokoll der NIIMBOT-Drucker der D-Serie, nach niimbluelib (MIT, https://github.com/MultiMote/niimbluelib).
+ * Die Klasse kennt kein Bluetooth: [send] verschickt ein Paket, [receive] bekommt alles, was der Drucker meldet.
+ */
+class Niimbot(private val send: suspend (ByteArray) -> Unit) {
+    /** [code]: Fehlernummer des Druckers (ab 1) oder eine der Konstanten. */
+    class Failure(val code: Int, val detail: String = "") : IOException("NIIMBOT $code $detail") {
+        companion object { const val REFUSED = 0; const val TIMEOUT = -1; const val MODEL = -2 }
+    }
+
+    class Packet(val cmd: Int, val data: ByteArray)
+
+    /** Die Modelle unterscheiden sich im Ablauf des Drucks; Namen wie in niimbluelib. */
+    enum class Task { D11_V1, D110, B1, D110M_V4 }
+
+    data class Model(val name: String, val dpi: Int, val density: Int)
+
+    data class Details(val model: Model, val task: Task, val headDots: Int, val serial: String?, val battery: Int?)
+
+    var details: Details? = null
+        private set
+
+    // ---- Empfang ------------------------------------------------------------------------------
+
+    private val replies = Channel<Packet>(Channel.UNLIMITED)
+    private val pageIndex = MutableStateFlow(0)
+    private var buf = ByteArray(0)
+
+    /** Setzt Pakete aus beliebig zerteilten Meldungen zusammen; Unlesbares wird übersprungen. */
+    fun receive(bytes: ByteArray) {
+        buf += bytes
+        while (buf.size >= 4) {
+            val size = u8(buf, 3) + 7
+            if (u8(buf, 0) == HEAD && u8(buf, 1) == HEAD) {
+                if (buf.size < size) return
+                val data = buf.copyOfRange(4, size - 3)
+                val cmd = u8(buf, 2)
+                if (u8(buf, size - 1) == TAIL && u8(buf, size - 2) == TAIL && u8(buf, size - 3) == checksum(cmd, data)) {
+                    if (cmd == 0xe0 && data.size == 2) pageIndex.value = u16(data, 0) else replies.trySend(Packet(cmd, data))
+                    buf = buf.copyOfRange(size, buf.size)
+                    continue
+                }
+            }
+            buf = buf.copyOfRange(1, buf.size)
+        }
+    }
+
+    private suspend fun ask(cmd: Int, data: ByteArray, answers: Set<Int>, timeout: Long = 1000): ByteArray {
+        while (replies.tryReceive().isSuccess) { /* Antworten auf frühere Fragen verwerfen */ }
+        send(packet(cmd, data))
+        return withTimeoutOrNull(timeout) {
+            var r = replies.receive()
+            while (r.cmd !in answers && r.cmd != 0xdb && r.cmd != 0x00) r = replies.receive()
+            if (r.cmd == 0xdb) throw Failure(r.data.firstOrNull()?.toInt()?.and(0xFF)?.takeIf { it > 0 } ?: 0xFF)
+            if (r.cmd == 0x00) throw Failure(Failure.REFUSED, "%02x".format(cmd))
+            r.data
+        } ?: throw Failure(Failure.TIMEOUT, "%02x".format(cmd))
+    }
+
+    private suspend fun info(type: Int) = ask(0x40, bytes(type), setOf(0x40 + type), 1500)
+
+    // ---- Verbinden ----------------------------------------------------------------------------
+
+    suspend fun connect(): Details {
+        val protocol = when (u8(ask(0xc1, bytes(1), setOf(0xc2), 3000), 0)) {
+            2 -> 1
+            3 -> protocolVersion(ask(0xa5, bytes(1), setOf(0xb5), 1500))
+            else -> 0
+        }
+        val m = info(8)
+        val id = if (m.size == 1) u8(m, 0) shl 8 else u16(m, 0)
+        val model = MODELS[id]
+        val task = model?.let { task(id, protocol) } ?: throw Failure(Failure.MODEL, "$id/$protocol")
+        val serial = optional { info(11) }?.let { s ->
+            if (s.size >= 8) String(s, Charsets.US_ASCII) else s.takeIf { it.size >= 4 }?.joinToString("") { "%02X".format(it) }
+        }
+        val battery = battery()
+        // Ältere Modelle kennen die Abfrage nicht; dann bleibt die Kopfbreite 0 = unbekannt.
+        val head = optional { ask(0xdc, bytes(3), setOf(0xdd, 0xde, 0xdf, 0xd9)) }?.takeIf { it.size == 10 }?.let { u16(it, 4) } ?: 0
+        return Details(model, task, head, serial, battery).also { details = it }
+    }
+
+    /** Akkustand in Prozent. Bleibt die Antwort aus, ist die Verbindung tot und es gibt einen Fehler. */
+    suspend fun battery(): Int? = try {
+        info(10).firstOrNull()?.let { val b = it.toInt() and 0xFF; if (b <= 4) b * 25 else b }
+    } catch (e: Failure) {
+        if (e.code == Failure.TIMEOUT) throw e else null
+    }
+
+    private suspend fun optional(f: suspend () -> ByteArray): ByteArray? = try { f() } catch (_: Failure) { null }
+
+    // ---- Drucken ------------------------------------------------------------------------------
+
+    /** [raster]: Zeilen zu 96 Punkten bei 203 dpi, siehe [PrintEncoder.raster]. */
+    suspend fun print(raster: ByteArray, copies: Int, onProgress: (Float) -> Unit) {
+        val d = details ?: throw Failure(Failure.TIMEOUT)
+        val image = image(raster, d.model.dpi)
+        val rows = rowPackets(image, d.headDots)
+        pageIndex.value = 0
+        try {
+            val density = suspend { ask(0x21, bytes(d.model.density), setOf(0x31)) }
+            val label = suspend { ask(0x23, bytes(LABEL_WITH_GAPS), setOf(0x33)) }
+            if (d.task == Task.D110M_V4) { label(); density() } else { density(); label() }
+            ask(0x01, when (d.task) {
+                Task.D11_V1, Task.D110 -> bytes(1)
+                Task.B1 -> w(copies) + bytes(0, 0, 0, 0, 0)
+                Task.D110M_V4 -> w(copies) + bytes(0, 0, 0, 0, 0, 1, 0)
+            }, setOf(0x02))
+
+            val size = w(image.rows) + w(image.cols)
+            suspend fun page(cmd: Int, data: ByteArray, answer: Int) = ask(cmd, data, setOf(answer), PAGE_TIMEOUT)
+            when (d.task) {
+                Task.D11_V1, Task.D110 -> {
+                    page(0x20, bytes(1), 0x30)
+                    page(0x03, bytes(1), 0x04)
+                    page(0x13, if (d.task == Task.D110) size else w(image.rows), 0x14)
+                    page(0x15, w(copies), 0x16)
+                }
+                Task.B1 -> {
+                    page(0x03, bytes(1), 0x04)
+                    page(0x13, size + w(copies), 0x14)
+                }
+                Task.D110M_V4 -> {
+                    // Über Bluetooth bleibt das erste Paket nach dem Start manchmal unbeantwortet, daher eins vorweg.
+                    send(packet(0xa3, bytes(1)))
+                    page(0x13, size + w(copies) + bytes(0, 0, 0, 0, 0, 0, 0), 0x14)
+                }
+            }
+            rows.forEachIndexed { i, p -> send(p); onProgress(0.5f * (i + 1) / rows.size) }
+            page(0xe3, bytes(1), 0xe4)
+            val done = { pages: Int -> onProgress(0.5f + 0.5f * pages.coerceAtMost(copies) / copies) }
+            if (d.task == Task.D11_V1) waitForIndex(copies, done) else waitForStatus(copies, done)
+        } catch (e: Throwable) {
+            withContext(NonCancellable) { runCatching { end(d) } }
+            throw e
+        }
+        optional { end(d) }
+    }
+
+    private suspend fun end(d: Details): ByteArray = ask(0xf3, bytes(1), setOf(0xf4)).also {
+        // Das erste Paket nach dem Ende geht bei diesen Modellen verloren.
+        if (d.task == Task.D110M_V4) send(packet(0xdc, bytes(1)))
+    }
+
+    /** Alte D11 melden jede fertige Seite von sich aus. */
+    private suspend fun waitForIndex(copies: Int, done: (Int) -> Unit) {
+        var page = 0
+        while (page < copies) {
+            page = withTimeoutOrNull(STALL) { pageIndex.first { it > page } } ?: throw Failure(Failure.TIMEOUT, "e0")
+            done(page)
+        }
+    }
+
+    private suspend fun waitForStatus(copies: Int, done: (Int) -> Unit) {
+        var last: List<Byte>? = null
+        var idle = 0L
+        while (true) {
+            delay(POLL)
+            val s = try { ask(0xa3, bytes(1), setOf(0xb3), 5000) } catch (e: Failure) {
+                if (e.code != Failure.TIMEOUT) throw e
+                ask(0xa3, bytes(1), setOf(0xb3), 5000)
+            }
+            if (s.size < 4) continue
+            if (s.size == 10 && u8(s, 6) != 0) throw Failure(u8(s, 6))
+            val page = u16(s, 0)
+            done(page)
+            if (page == copies) return
+            val state = s.take(4)
+            idle = if (state == last) idle + POLL else 0
+            last = state
+            if (idle >= STALL) throw Failure(Failure.TIMEOUT, "b3")
+        }
+    }
+
+    /** Einfarbiges Bild, jede Zeile [cols] / 8 Bytes. */
+    class Image(val cols: Int, val rows: Int, val data: ByteArray)
+
+    companion object {
+        private const val HEAD = 0x55
+        private const val TAIL = 0xaa
+        private const val LABEL_WITH_GAPS = 1
+        private const val PAGE_TIMEOUT = 10_000L
+        private const val POLL = 300L
+        private const val STALL = 15_000L
+
+        private val MODELS = mapOf(
+            512 to Model("D11", 203, 2), 514 to Model("D11S", 203, 2),
+            528 to Model("D11_H", 300, 3), 531 to Model("D11_PRO", 300, 3),
+            2304 to Model("D110", 203, 2), 2305 to Model("D110", 203, 2), 2320 to Model("D110_M", 203, 3),
+            2560 to Model("D101", 203, 2),
+        )
+
+        /** null: Für diese Kombination ist kein Ablauf bekannt. */
+        fun task(id: Int, protocol: Int): Task? = when (id) {
+            512 -> if (protocol == 1 || protocol == 2) Task.D110 else Task.D11_V1
+            514 -> Task.D11_V1
+            2304, 2305 -> Task.D110
+            2320 -> if (protocol == 4) Task.D110M_V4 else Task.B1
+            2560 -> Task.B1
+            528 -> Task.D110M_V4
+            else -> if (protocol >= 4) Task.D110M_V4 else null
+        }
+
+        fun protocolVersion(status: ByteArray): Int {
+            if (status.size < 13) return 0
+            val n = u8(status, 11) * 100 + u8(status, 12)
+            return when { n >= 302 -> 5; n >= 300 -> 4; n >= 204 -> 3; else -> 0 }
+        }
+
+        fun packet(cmd: Int, data: ByteArray): ByteArray {
+            val p = bytes(HEAD, HEAD, cmd, data.size) + data + bytes(checksum(cmd, data), TAIL, TAIL)
+            return if (cmd == 0xc1) bytes(3) + p else p
+        }
+
+        private fun checksum(cmd: Int, data: ByteArray) = data.fold(cmd xor data.size) { c, b -> c xor (b.toInt() and 0xFF) }
+        private fun bytes(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
+        private fun w(n: Int) = bytes(n shr 8, n)
+        private fun u8(b: ByteArray, i: Int) = b[i].toInt() and 0xFF
+        private fun u16(b: ByteArray, i: Int) = u8(b, i) shl 8 or u8(b, i + 1)
+
+        /** Rechnet das Druckbild auf Köpfe mit 300 dpi um. */
+        fun image(raster: ByteArray, dpi: Int): Image {
+            val stride = HEAD_DOTS / 8
+            val rows = raster.size / stride
+            if (dpi == 203) return Image(HEAD_DOTS, rows, raster)
+            val cols = (HEAD_DOTS * dpi / 203 + 7) / 8 * 8
+            val outRows = rows * dpi / 203
+            val out = ByteArray(outRows * cols / 8)
+            for (y in 0 until outRows) for (x in 0 until cols) {
+                val sx = x * 203 / dpi
+                if (sx < HEAD_DOTS && u8(raster, y * 203 / dpi * stride + sx / 8) and (0x80 shr sx % 8) != 0) {
+                    val i = y * cols / 8 + x / 8
+                    out[i] = (u8(out, i) or (0x80 shr x % 8)).toByte()
+                }
+            }
+            return Image(cols, outRows, out)
+        }
+
+        /** Gleiche Zeilen werden zusammengefasst, höchstens bis zur nächsten durch 200 teilbaren Zeile. */
+        fun rowPackets(image: Image, headDots: Int): List<ByteArray> {
+            val stride = image.cols / 8
+            val out = ArrayList<ByteArray>()
+            fun row(y: Int) = image.data.copyOfRange(y * stride, (y + 1) * stride)
+            var y = 0
+            while (y < image.rows) {
+                val r = row(y)
+                var n = 1
+                while (y + n < image.rows && (y + n) % 200 != 0 && row(y + n).contentEquals(r)) n++
+                val black = (0 until image.cols).filter { u8(r, it / 8) and (0x80 shr it % 8) != 0 }
+                out += when {
+                    black.isEmpty() -> packet(0x84, w(y) + bytes(n))
+                    black.size <= 6 -> packet(0x83, w(y) + counts(black, stride, headDots) + bytes(n) + black.map(::w).reduce(ByteArray::plus))
+                    else -> packet(0x85, w(y) + counts(black, stride, headDots) + bytes(n) + r)
+                }
+                y += n
+            }
+            return out
+        }
+
+        /** Schwarze Punkte je Drittel des Druckkopfs, bei unbekannter Kopfbreite die Gesamtzahl. */
+        private fun counts(black: List<Int>, stride: Int, headDots: Int): ByteArray {
+            val chunk = headDots / 8 / 3
+            if (stride > chunk * 3) return bytes(0, black.size, black.size shr 8)
+            return IntArray(3).also { c -> black.forEach { c[it / 8 / chunk]++ } }.let { bytes(*it) }
+        }
+    }
+}

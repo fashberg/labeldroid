@@ -3,7 +3,7 @@ package de.ashberg.labeldroid
 import kotlin.math.roundToInt
 
 /**
- * Druckdaten für den Phomemo D30: ESC @, GS v 0 (Rasterbild), ESC d 0.
+ * Druckbild für 96 Punkte breite Köpfe und die Kommandos des Phomemo D30: ESC @, GS v 0 (Rasterbild), ESC d 0.
  * Das Etikett läuft längs durch den Drucker, daher wird das Bild um 90° im Uhrzeigersinn gedreht.
  */
 object PrintEncoder {
@@ -14,7 +14,7 @@ object PrintEncoder {
      * unteren nach rechts (negativ: nach links). Waagerechte Linien bleiben dabei waagerecht.
      * [tail] hängt leere Zeilen an, damit Endlosband bis zur Abrisskante vorläuft.
      */
-    fun encode(
+    fun raster(
         w: Int, h: Int, rotate180: Boolean = false, offsetX: Int = 0, offsetY: Int = 0, skew: Int = 0, tail: Int = 0,
         black: (x: Int, y: Int) -> Boolean,
     ): ByteArray {
@@ -32,6 +32,12 @@ object PrintEncoder {
             val i = row * ROW_BYTES + col / 8
             raster[i] = (raster[i].toInt() or (0x80 shr (col % 8))).toByte()
         }
+        return raster
+    }
+
+    /** Verpackt ein Raster in die Kommandos des D30. */
+    fun wrap(raster: ByteArray): ByteArray {
+        val rows = raster.size / ROW_BYTES
         val header = byteArrayOf(
             0x1b, 0x40, 0x1d, 0x76, 0x30, 0x00,
             ROW_BYTES.toByte(), 0, (rows and 0xFF).toByte(), (rows shr 8).toByte(),

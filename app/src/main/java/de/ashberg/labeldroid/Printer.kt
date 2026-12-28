@@ -35,8 +35,13 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     companion object {
         /** Modelle mit gleichem Protokoll: D30, D30S, D35, Q30, Q30S. */
         private val MODELS = Regex("^(Phomemo[ _-]?)?(D30|D35|Q30)S?([ _-].*)?$", RegexOption.IGNORE_CASE)
-        fun isCompatible(name: String) = MODELS.matches(name.trim())
+        /** NIIMBOT hängt die Seriennummer an den Modellnamen, etwa „D110_M-G123456789“. */
+        private val NIIMBOT = Regex("^D(11|110|101)([ _-]?(S|H|M|PRO))?([ _-].*)?$", RegexOption.IGNORE_CASE)
+        fun isNiimbot(name: String) = NIIMBOT.matches(name.trim())
+        fun isCompatible(name: String) = MODELS.matches(name.trim()) || isNiimbot(name)
     }
+
+    val niimbot get() = isNiimbot(name)
 }
 
 /** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
@@ -69,7 +74,7 @@ class Printer(private val ctx: Context) {
 
     /** Was der Drucker über sich meldet; null = (noch) unbekannt. */
     data class Info(val battery: Int? = null, val paper: Boolean? = null, val firmware: String? = null, val serial: String? = null,
-        /** Ob der Drucker Statusmeldungen schickt; das tut er nur, wenn er gekoppelt ist. */
+        /** Ob der Drucker Statusmeldungen schickt; der D30 tut das nur, wenn er gekoppelt ist. */
         val status: Boolean = false)
 
     val state = MutableStateFlow(State.DISCONNECTED)
@@ -78,6 +83,8 @@ class Printer(private val ctx: Context) {
     private class Session(
         val address: String, val gatt: BluetoothGatt, val link: Link,
         val ch: BluetoothGattCharacteristic, val chunk: Int, val status: Boolean,
+        /** Gesetzt, wenn der Drucker das NIIMBOT-Protokoll spricht. */
+        val niimbot: Niimbot? = null,
     )
 
     @Volatile private var live: Session? = null
@@ -95,6 +102,7 @@ class Printer(private val ctx: Context) {
     private inner class Link : BluetoothGattCallback() {
         val events = Channel<Event>(Channel.UNLIMITED)
         val done = Channel<Boolean>(Channel.UNLIMITED)
+        @Volatile var niimbot: Niimbot? = null
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
             events.trySend(Event.State(status, state))
@@ -114,6 +122,7 @@ class Printer(private val ctx: Context) {
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(value)
 
         private fun status(v: ByteArray) {
+            niimbot?.let { return it.receive(v) }
             if (v.size < 3 || v[0].toInt() != 0x1a) return
             val b = v[2].toInt() and 0xFF
             when (v[1].toInt()) {
@@ -148,8 +157,8 @@ class Printer(private val ctx: Context) {
     private class NoStatus : IOException()
 
     /** Verbindet und bleibt verbunden, bis [disconnect] gerufen wird oder der Drucker ausgeht. */
-    suspend fun connect(address: String, attempts: Int = 3, pair: Boolean = false) = mutex.withLock {
-        if (pair || live?.address != address) open(address, attempts, pair)
+    suspend fun connect(d: Found, attempts: Int = 3, pair: Boolean = false) = mutex.withLock {
+        if (pair || live?.address != d.address) open(d, attempts, pair)
         Unit
     }
 
@@ -167,11 +176,12 @@ class Printer(private val ctx: Context) {
      * Das Abonnieren der Statusmeldungen löst bei ungekoppeltem Drucker die Kopplungsanfrage von Android aus.
      * Drucken geht auch ohne, deshalb nur bei bestehender Kopplung oder auf Wunsch ([pair]).
      */
-    private suspend fun open(address: String, attempts: Int, pair: Boolean = false): Session {
+    private suspend fun open(d: Found, attempts: Int, pair: Boolean = false): Session {
         disconnect()
         state.value = State.CONNECTING
         try {
-            val device = (adapter ?: throw IOException(ctx.getString(R.string.no_bt))).getRemoteDevice(address)
+            val device = (adapter ?: throw IOException(ctx.getString(R.string.no_bt))).getRemoteDevice(d.address)
+            if (d.niimbot) return openNiimbot(device, attempts)
             val s = try {
                 session(device, pair || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000)
             } catch (_: NoStatus) {
@@ -190,23 +200,62 @@ class Printer(private val ctx: Context) {
         }
     }
 
+    private suspend fun openNiimbot(device: BluetoothDevice, attempts: Int): Session = try {
+        val s = niimbotSession(device, attempts)
+        val i = s.niimbot!!.details!!
+        live = s
+        info.value = Info(battery = i.battery, serial = i.serial, status = true)
+        state.value = State.CONNECTED
+        s
+    } catch (e: Niimbot.Failure) {
+        throw translate(e)
+    }
+
+    /** Hier läuft alles über eine Characteristic, die schreiben und melden kann; ohne Meldungen geht nichts. */
+    private suspend fun niimbotSession(device: BluetoothDevice, attempts: Int): Session {
+        val link = Link()
+        val gatt = connect(device, link, attempts)
+        try {
+            val mtu = discover(gatt, link)
+            val need = BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE
+            val ch = gatt.services.sortedByDescending { it.uuid == NIIMBOT }.flatMap { it.characteristics }
+                .find { it.properties and need == need } ?: throw IOException(ctx.getString(R.string.not_compatible))
+            val n = Niimbot { p ->
+                for (part in p.asIterable().chunked(mtu - 3)) write(gatt, link, ch, part.toByteArray(), response = false)
+                delay(10)
+            }
+            link.niimbot = n
+            val ok = try { subscribe(gatt, link, ch, 15_000) } catch (_: NoStatus) { false }
+            if (!ok) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
+            n.connect()
+            return Session(device.address, gatt, link, ch, mtu - 3, true, n)
+        } catch (e: Throwable) {
+            gatt.disconnect()
+            gatt.close()
+            throw e
+        }
+    }
+
+    private fun translate(e: Niimbot.Failure): IOException = when (e.code) {
+        Niimbot.Failure.TIMEOUT -> IOException(ctx.getString(R.string.timed_out, e.detail))
+        Niimbot.Failure.MODEL -> IOException(ctx.getString(R.string.unknown_model, e.detail))
+        Niimbot.Failure.REFUSED -> IOException(ctx.getString(R.string.refused, e.detail))
+        0x01 -> Reported(ctx.getString(R.string.cover_open))
+        0x02, 0x08 -> Reported(ctx.getString(R.string.no_paper))
+        0x03 -> Reported(ctx.getString(R.string.battery_low))
+        0x07 -> Reported(ctx.getString(R.string.too_hot))
+        else -> Reported(ctx.getString(R.string.printer_error, e.code))
+    }
+
     private suspend fun query(s: Session, code: Int) = write(s.gatt, s.link, s.ch, byteArrayOf(0x1f, 0x11, code.toByte()))
 
     private suspend fun session(device: BluetoothDevice, useStatus: Boolean, attempts: Int, statusTimeout: Long): Session {
         val link = Link()
         val gatt = connect(device, link, attempts)
         try {
-            gatt.requestMtu(247)
-            // Ohne Antwort geht es mit der Mindestgröße weiter; ein Abbruch fällt bei der Dienstsuche auf.
-            val mtu = runCatching { link.await<Event.Mtu>(3000, R.string.step_connect) }.getOrNull()
-                ?.takeIf { it.status == BluetoothGatt.GATT_SUCCESS }?.mtu ?: 23
-            currentCoroutineContext().ensureActive()
-            if (!gatt.discoverServices()) throw IOException(ctx.getString(R.string.conn_failed, -1))
-            val services = link.await<Event.Services>(15000, R.string.step_connect)
-            if (services.status != BluetoothGatt.GATT_SUCCESS)
-                throw IOException(ctx.getString(R.string.conn_failed, services.status))
+            val mtu = discover(gatt, link)
             val service = gatt.getService(SERVICE)
-            val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_d30))
+            val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_compatible))
             val status = useStatus && service.getCharacteristic(NOTIFY)?.let { subscribe(gatt, link, it, statusTimeout) } == true
             return Session(device.address, gatt, link, ch, minOf(128, mtu - 3), status)
         } catch (e: Throwable) {
@@ -216,33 +265,56 @@ class Printer(private val ctx: Context) {
         }
     }
 
+    /** Handelt die Paketgröße aus und sucht die Dienste; liefert die MTU. */
+    private suspend fun discover(gatt: BluetoothGatt, link: Link): Int {
+        gatt.requestMtu(247)
+        // Ohne Antwort geht es mit der Mindestgröße weiter; ein Abbruch fällt bei der Dienstsuche auf.
+        val mtu = runCatching { link.await<Event.Mtu>(3000, R.string.step_connect) }.getOrNull()
+            ?.takeIf { it.status == BluetoothGatt.GATT_SUCCESS }?.mtu ?: 23
+        currentCoroutineContext().ensureActive()
+        if (!gatt.discoverServices()) throw IOException(ctx.getString(R.string.conn_failed, -1))
+        val services = link.await<Event.Services>(15000, R.string.step_connect)
+        if (services.status != BluetoothGatt.GATT_SUCCESS)
+            throw IOException(ctx.getString(R.string.conn_failed, services.status))
+        return mtu
+    }
+
     /**
-     * [endless] stellt die Papierart um; null lässt sie, wie sie ist. Die Kommandos sind vom M110 bekannt (0a = Lücken,
+     * [raster] kommt von [PrintEncoder.raster]. [endless] stellt die Papierart um; null lässt sie, wie sie ist. Die Kommandos sind vom M110 bekannt (0a = Lücken,
      * 0b = endlos), die Original-App schickt 0a auch an den D30.
      */
-    suspend fun print(address: String, data: ByteArray, copies: Int, endless: Boolean?, onProgress: (Float) -> Unit) = mutex.withLock {
-        var s = live?.takeIf { it.address == address } ?: open(address, 3)
+    suspend fun print(d: Found, raster: ByteArray, copies: Int, endless: Boolean?, onProgress: (Float) -> Unit) = mutex.withLock {
+        if (d.niimbot && endless == true) throw IOException(ctx.getString(R.string.no_endless))
+        var s = live?.takeIf { it.address == d.address } ?: open(d, 3)
         try {
-            s = checkPaper(s, address)
-            if (endless != null) query(s, if (endless) 0x0b else 0x0a)
-            send(s, data, copies, onProgress)
+            if (s.niimbot != null) {
+                // War eine alte Verbindung unbemerkt tot, wird einmal neu verbunden.
+                val battery = try { s.niimbot.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
+                info.update { it.copy(battery = battery) }
+                try { s.niimbot!!.print(raster, copies, onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
+            } else {
+                s = checkPaper(s, d)
+                if (endless != null) query(s, if (endless) 0x0b else 0x0a)
+                send(s, PrintEncoder.wrap(raster), copies, onProgress)
+            }
         } catch (e: Throwable) {
             // Nach einem Abbruch mitten im Bild ist der Zustand des Druckers unklar: neu verbinden.
-            if (e !is NoPaper) disconnect()
+            if (e !is Reported) disconnect()
             throw e
         }
     }
 
-    private class NoPaper(message: String) : IOException(message)
+    /** Vom Drucker selbst gemeldeter Fehler: Die Verbindung ist in Ordnung und bleibt bestehen. */
+    private class Reported(message: String) : IOException(message)
 
     /** Prüft das Papier; war eine alte Verbindung unbemerkt tot, wird einmal neu verbunden. */
-    private suspend fun checkPaper(old: Session, address: String): Session {
+    private suspend fun checkPaper(old: Session, d: Found): Session {
         var s = old
         if (!s.status) return s
         info.update { it.copy(paper = null) }
-        try { query(s, 0x11) } catch (_: IOException) { s = open(address, 3) }
+        try { query(s, 0x11) } catch (_: IOException) { s = open(d, 3) }
         val paper = withTimeoutOrNull(1000) { info.first { it.paper != null }.paper }
-        if (paper == false) throw NoPaper(ctx.getString(R.string.no_paper))
+        if (paper == false) throw Reported(ctx.getString(R.string.no_paper))
         return s
     }
 
@@ -267,7 +339,7 @@ class Printer(private val ctx: Context) {
                 // Fehlt die Fertigmeldung, gilt der Druck nach großzügiger Wartezeit trotzdem als erledigt.
                 if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false)
                     throw IOException(ctx.getString(R.string.print_aborted))
-                if (info.value.paper == false) throw NoPaper(ctx.getString(R.string.no_paper))
+                if (info.value.paper == false) throw Reported(ctx.getString(R.string.no_paper))
             } else delay(1500)
         }
         if (s.status) query(s, 0x08)
@@ -311,8 +383,8 @@ class Printer(private val ctx: Context) {
     }
 
     @Suppress("DEPRECATION")
-    private suspend fun write(g: BluetoothGatt, link: Link, ch: BluetoothGattCharacteristic, bytes: ByteArray) {
-        val type = if (ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
+    private suspend fun write(g: BluetoothGatt, link: Link, ch: BluetoothGattCharacteristic, bytes: ByteArray, response: Boolean = true) {
+        val type = if (response && ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
         else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         val started = if (Build.VERSION.SDK_INT >= 33) {
@@ -329,6 +401,7 @@ class Printer(private val ctx: Context) {
 
     private companion object {
         val ADVERTISED: UUID = UUID.fromString("0000af30-0000-1000-8000-00805f9b34fb")
+        val NIIMBOT: UUID = UUID.fromString("e7810a71-73ae-499d-8c15-faa9aef0c3f2")
         val SERVICE: UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")
         val WRITE: UUID = UUID.fromString("0000ff02-0000-1000-8000-00805f9b34fb")
         val NOTIFY: UUID = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb")

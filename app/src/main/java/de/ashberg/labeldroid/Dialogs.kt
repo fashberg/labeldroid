@@ -133,7 +133,8 @@ fun PrinterCard(vm: EditorViewModel) {
             var calibrate by rememberSaveable { mutableStateOf(false) }
             var askSize by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                TextButton({ help = true }) { Text(stringResource(R.string.align_help)) }
+                // Die Schritte gelten für den D30.
+                if (d?.niimbot != true) TextButton({ help = true }) { Text(stringResource(R.string.align_help)) } else Spacer(Modifier)
                 if (d != null) TextButton(
                     { if (vm.roll == null) askSize = true else calibrate = true },
                     enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH,

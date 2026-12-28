@@ -1,0 +1,117 @@
+package de.ashberg.labeldroid
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Druckt auf einen simulierten Drucker und vergleicht mit dem, was niimbluelib 0.50.1 für dasselbe Bild sendet. */
+class NiimbotTest {
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+    private fun bytes(hex: String) = hex.filter { it != ' ' }.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    /** Antwortet wie ein Drucker; [special] überschreibt einzelne Kommandos, null heißt keine Antwort. */
+    private class Fake(val model: String, val connect: Int, val status: String = "", val head: Int = 0, val chunk: Int = 20,
+        val special: Map<Int, ByteArray?> = emptyMap()) {
+        val sent = ArrayList<ByteArray>()
+        private var copies = 0
+        private var polls = 0
+        val printer: Niimbot = Niimbot { p -> sent += p; answer(p) }
+
+        private fun reply(cmd: Int, vararg d: Int) = raw(Niimbot.packet(cmd, ByteArray(d.size) { d[it].toByte() }))
+        private fun raw(b: ByteArray) = b.asIterable().chunked(chunk).forEach { printer.receive(it.toByteArray()) }
+
+        private fun answer(p: ByteArray) {
+            val b = if (p[0].toInt() == 3) p.drop(1).toByteArray() else p
+            val d = b.drop(4).dropLast(3).map { it.toInt() and 0xFF }
+            val cmd = b[2].toInt() and 0xFF
+            if (cmd in special) { special[cmd]?.let(::raw); return }
+            when (cmd) {
+                0xc1 -> reply(0xc2, connect)
+                0xa5 -> raw(hexBytes(status))
+                0x40 -> when (d[0]) {
+                    8 -> raw(hexBytes(model))
+                    10 -> reply(0x4a, 3)
+                    11 -> reply(0x4b, *"G326030306".map { it.code }.toIntArray())
+                }
+                0xdc -> if (head == 0) reply(0, 1) else reply(0xde, 4, 1, 4, 23, head shr 8, head and 255, 2, 2, 1, 0)
+                0x21 -> reply(0x31, 1); 0x23 -> reply(0x33, 1); 0x20 -> reply(0x30, 1); 0x03 -> reply(4, 1); 0x01 -> reply(2, 1)
+                0x13 -> { if (d.size >= 6) copies = d[5]; reply(0x14, 1) }
+                0x15 -> { copies = d[1]; reply(0x16, 1) }
+                0xe3 -> { reply(0xe4, 1); for (i in 1..copies) reply(0xe0, 0, i) }
+                0xa3 -> { polls++; reply(0xb3, 0, minOf(polls, copies), 100, 100) }
+                0xf3 -> reply(0xf4, 1)
+            }
+        }
+        private fun hexBytes(h: String) = h.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    private val raster = PrintEncoder.raster(500, 96) { x, y ->
+        x < 3 || x < 21 && (x * 7 + y * 3) % 11 < 4 || x in 21..30 && y == x || x in 271..490 && y < 50 || x > 490 && y % 40 == 0
+    }
+    private val golden = javaClass.getResource("/niimbot.txt")!!.readText().trim().lines().associate { l ->
+        l.split(" ").let { it[0] to it.drop(1) }
+    }
+
+    private fun check(fake: Fake, task: Niimbot.Task, name: String) = runBlocking {
+        val d = fake.printer.connect()
+        assertEquals(task, d.task); assertEquals(name, d.model.name); assertEquals(fake.head, d.headDots)
+        assertEquals(75, d.battery); assertEquals("G326030306", d.serial)
+        fake.sent.clear()
+        val progress = ArrayList<Float>()
+        fake.printer.print(raster, 3) { progress += it }
+        // Wie oft der Status abgefragt wird, hängt nur vom Drucker ab.
+        val poll = hex(Niimbot.packet(0xa3, byteArrayOf(1)))
+        val end = hex(Niimbot.packet(0xe3, byteArrayOf(1)))
+        fun norm(l: List<String>) = l.take(l.indexOf(end) + 1) + l.drop(l.indexOf(end) + 1).filter { it != poll }
+        assertEquals(norm(golden[task.name]!!), norm(fake.sent.map(::hex)))
+        assertEquals(1f, progress.last(), 0f); assertEquals(progress.sorted(), progress)
+    }
+
+    // Antworten von D110 (13.14) und D110_M (4.23) aus Mitschnitten in niimbluelib.
+    private val statusV4 = "5555b5103030232800c80000000a00030112ee0092aaaa"
+    private val statusV3 = "5555b5103030032000c80000000f0102040198 00dfaaaa".replace(" ", "")
+    private fun model(id: Int) = hex(Niimbot.packet(0x48, byteArrayOf((id shr 8).toByte(), id.toByte())))
+
+    @Test fun oldD11() = check(Fake(hex(Niimbot.packet(0x48, byteArrayOf(2))), 1), Niimbot.Task.D11_V1, "D11")
+    @Test fun d110() = check(Fake("555548020900 43aaaa".replace(" ", ""), 2), Niimbot.Task.D110, "D110")
+    @Test fun newerD11() = check(Fake(model(512), 2, chunk = 1), Niimbot.Task.D110, "D11")
+    @Test fun d101() = check(Fake(model(2560), 3, statusV3, head = 192), Niimbot.Task.B1, "D101")
+    @Test fun d11h() = check(Fake(model(528), 3, statusV4, head = 144), Niimbot.Task.D110M_V4, "D11_H")
+
+    @Test fun choosesTaskByProtocol() {
+        assertEquals(4, Niimbot.protocolVersion(bytes(statusV4).copyOfRange(4, 20)))
+        assertEquals(3, Niimbot.protocolVersion(bytes(statusV3).copyOfRange(4, 20)))
+        assertEquals(Niimbot.Task.D110M_V4, Niimbot.task(2320, 4))
+        assertEquals(Niimbot.Task.B1, Niimbot.task(2320, 3))
+        assertNull(Niimbot.task(531, 3))
+    }
+
+    private fun failure(f: suspend () -> Unit): Int = runBlocking {
+        try { f(); fail("kein Fehler"); 0 } catch (e: Niimbot.Failure) { e.code }
+    }
+
+    @Test fun reportsErrors() {
+        // Unbekanntes Modell: B1.
+        assertEquals(Niimbot.Failure.MODEL, failure { Fake(model(4096), 3, statusV3).printer.connect() })
+        assertEquals(Niimbot.Failure.TIMEOUT, failure { Fake(model(2304), 2, special = mapOf(0x40 to null)).printer.connect() })
+        val open = Fake(model(2304), 2, special = mapOf(0xe3 to Niimbot.packet(0xdb, byteArrayOf(1))))
+        assertEquals(1, failure { open.printer.connect(); open.printer.print(raster, 1) {} })
+        // Auch nach einem Fehler wird der Auftrag beendet.
+        assertEquals(0xf3.toByte(), open.sent.last()[2])
+        val empty = Fake(model(2304), 2, special = mapOf(0xa3 to Niimbot.packet(0xb3, byteArrayOf(0, 0, 0, 0, 0, 0, 2, 0, 0, 0))))
+        assertEquals(2, failure { empty.printer.connect(); empty.printer.print(raster, 1) {} })
+    }
+
+    @Test fun skipsGarbage() = runBlocking {
+        val f = Fake(model(2304), 2)
+        f.printer.receive(bytes("ff 55 00 55 55 4a 01 03 00 aa aa"))
+        assertEquals("D110", f.printer.connect().model.name)
+    }
+
+    @Test fun recognisesNames() {
+        for (n in listOf("D11-G123456", "D110-G326030306", "D110_M-H322063", "D11_H-F1234", "D11S", "D101-A1")) {
+            assertTrue(n, Found.isCompatible(n)); assertTrue(n, Found.isNiimbot(n))
+        }
+        for (n in listOf("D30", "Phomemo D30", "B1-G123", "B21", "D1100", "D11X")) assertFalse(n, Found.isNiimbot(n))
+    }
+}

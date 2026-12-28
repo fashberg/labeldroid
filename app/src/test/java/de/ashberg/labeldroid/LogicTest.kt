@@ -4,6 +4,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LogicTest {
+    private fun encode(w: Int, h: Int, rotate180: Boolean = false, offsetX: Int = 0, offsetY: Int = 0, skew: Int = 0, tail: Int = 0, black: (Int, Int) -> Boolean) =
+        PrintEncoder.wrap(PrintEncoder.raster(w, h, rotate180, offsetX, offsetY, skew, tail, black))
+
     private fun snap(b: Box, vararg others: Box) = Layout.snapMove(b, others.toList(), 320f, 96f, 8f, 8f, 6f)
 
     @Test fun snapsToLabelCenter() {
@@ -53,25 +56,25 @@ class LogicTest {
 
     @Test fun encodesOrientation() {
         // Obere linke Ecke des Etiketts: erste Zeile, letztes Bit (90° im Uhrzeigersinn).
-        val d = PrintEncoder.encode(320, 96) { x, y -> x == 0 && y == 0 }
+        val d = encode(320, 96) { x, y -> x == 0 && y == 0 }
         assertEquals(10 + 320 * 12 + 3, d.size)
         assertArrayEquals(
             byteArrayOf(0x1b, 0x40, 0x1d, 0x76, 0x30, 0, 12, 0, 0x40, 1), d.copyOf(10))
         assertEquals(1, d[10 + 11].toInt())
         assertEquals(1, d.drop(10).dropLast(3).count { it.toInt() != 0 })
         assertArrayEquals(byteArrayOf(0x1b, 0x64, 0), d.takeLast(3).toByteArray())
-        val r = PrintEncoder.encode(320, 96, rotate180 = true) { x, y -> x == 0 && y == 0 }
+        val r = encode(320, 96, rotate180 = true) { x, y -> x == 0 && y == 0 }
         assertEquals(0x80.toByte(), r[10 + 319 * 12])
     }
 
     @Test fun encodesOffsetAndClips() {
-        val d = PrintEncoder.encode(10, 96, offsetX = 2, offsetY = 1) { x, y -> x == 0 && y == 0 || x == 9 && y == 95 }
+        val d = encode(10, 96, offsetX = 2, offsetY = 1) { x, y -> x == 0 && y == 0 || x == 9 && y == 95 }
         assertEquals(2, d[10 + 2 * 12 + 11].toInt())
         assertEquals(1, d.drop(10).dropLast(3).count { it.toInt() != 0 })
     }
 
     @Test fun skewLeansOnlyVerticalLines() {
-        fun rows(rot: Boolean, skew: Int, x: Int) = PrintEncoder.encode(20, 96, rot, skew = skew) { px, _ -> px == x }.let { d ->
+        fun rows(rot: Boolean, skew: Int, x: Int) = encode(20, 96, rot, skew = skew) { px, _ -> px == x }.let { d ->
             // Zeile je Kopfpunkt, von oben nach unten.
             (0 until 96).map { a -> val col = 95 - a; (0 until 20).single { d[10 + it * 12 + col / 8].toInt() shr (7 - col % 8) and 1 == 1 } }
         }
@@ -113,7 +116,7 @@ class LogicTest {
     }
 
     @Test fun endlessAddsEmptyFeed() {
-        val e = PrintEncoder.encode(10, 96, tail = 8) { x, y -> x == 9 && y == 0 }
+        val e = encode(10, 96, tail = 8) { x, y -> x == 9 && y == 0 }
         assertEquals(10 + 18 * 12 + 3, e.size); assertEquals(18, e[8].toInt())
         assertEquals(1, e[10 + 9 * 12 + 11].toInt())
     }

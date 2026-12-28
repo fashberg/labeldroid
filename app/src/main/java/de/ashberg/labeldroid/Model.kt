@@ -7,7 +7,7 @@ import org.json.JSONObject
 /** 203 dpi, also 8 Druckpunkte pro Millimeter. Alle Koordinaten im Dokument sind Druckpunkte. */
 const val DOTS_PER_MM = 8
 
-/** Der Druckkopf des D30 ist 96 Punkte (12 mm) breit. */
+/** Die Druckköpfe von D30, D11 und D110 sind 96 Punkte (12 mm) breit. */
 const val HEAD_DOTS = 96
 
 enum class Kind(@param:StringRes val label: Int) {

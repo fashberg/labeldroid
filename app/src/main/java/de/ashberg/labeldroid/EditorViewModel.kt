@@ -482,26 +482,37 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var progress by mutableFloatStateOf(0f)
         private set
     var printError by mutableStateOf<String?>(null)
-    var rotate180 by mutableStateOf(prefs.getBoolean("rot180", false))
+    var rotate180 by mutableStateOf(prefs.getBoolean(tuning("rot180"), false))
         private set
-    var offsetX by mutableStateOf(prefs.getInt("offX", 0))
+    var offsetX by mutableStateOf(prefs.getInt(tuning("offX"), 0))
         private set
-    var offsetY by mutableStateOf(prefs.getInt("offY", 0))
+    var offsetY by mutableStateOf(prefs.getInt(tuning("offY"), 0))
         private set
     private var scanJob: Job? = null
     private var printJob: Job? = null
 
-    var skew by mutableStateOf(prefs.getInt("skew", 0))
+    var skew by mutableStateOf(prefs.getInt(tuning("skew"), 0))
         private set
+
+    /** Die Feinabstimmung gehört zum einzelnen Drucker. */
+    private fun tuning(key: String) = device?.let { "$key@${it.address}" } ?: key
+
+    private fun loadTuning() {
+        rotate180 = prefs.getBoolean(tuning("rot180"), false)
+        offsetX = prefs.getInt(tuning("offX"), 0)
+        offsetY = prefs.getInt(tuning("offY"), 0)
+        skew = prefs.getInt(tuning("skew"), 0)
+    }
 
     fun setPrintOptions(rot: Boolean = rotate180, x: Int = offsetX, y: Int = offsetY, lean: Int = skew) {
         rotate180 = rot; offsetX = x.coerceIn(-40, 40); offsetY = y.coerceIn(-40, 40); skew = lean.coerceIn(-12, 12)
-        prefs.edit { putBoolean("rot180", rot); putInt("offX", offsetX); putInt("offY", offsetY); putInt("skew", skew) }
+        prefs.edit { putBoolean(tuning("rot180"), rot); putInt(tuning("offX"), offsetX); putInt(tuning("offY"), offsetY); putInt(tuning("skew"), skew) }
     }
 
     fun choose(d: Found) {
         stopScan()
         device = d
+        loadTuning()
         printError = null
         prefs.edit { putString("addr", d.address); putString("name", d.name) }
         connect()
@@ -518,7 +529,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         if (!quiet) printError = null
         connectJob = viewModelScope.launch {
             try {
-                printer.connect(d.address, if (quiet) 1 else 3, pair)
+                printer.connect(d, if (quiet) 1 else 3, pair)
                 if (pair && !printer.info.value.status) printError = str(R.string.pair_failed)
             } catch (e: CancellationException) {
                 throw e
@@ -543,6 +554,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetPrinter() {
         disconnect()
         device = null
+        loadTuning()
         prefs.edit { remove("addr"); remove("name") }
     }
 
@@ -607,12 +619,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         printing = true; progress = 0f; printError = null
         printJob = viewModelScope.launch {
             try {
-                val data = renderer.encode(printed, rotate180, offsetX, offsetY, skew, if (printed.endless) feed * DOTS_PER_MM else 0)
+                val data = renderer.raster(printed, rotate180, offsetX, offsetY, skew, if (printed.endless) feed * DOTS_PER_MM else 0)
                 // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
-                val mode = if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
-                if (printed.endless) prefs.edit { putBoolean("wasEndless", true) }
-                printer.print(d.address, data, copies, mode) { progress = it }
-                if (!printed.endless) prefs.edit { putBoolean("wasEndless", false) }
+                val mode = if (d.niimbot) printed.endless else if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
+                if (mode == true && !d.niimbot) prefs.edit { putBoolean("wasEndless", true) }
+                printer.print(d, data, copies, mode) { progress = it }
+                if (!printed.endless && !d.niimbot) prefs.edit { putBoolean("wasEndless", false) }
                 onDone(printed)
                 message = str(R.string.printed)
             } catch (e: CancellationException) {

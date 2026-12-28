@@ -43,7 +43,7 @@
     <string name="timed_out">Der Drucker antwortet nicht (%1$s). Ist er eingeschaltet?</string>
     <string name="conn_failed">Verbindung fehlgeschlagen (Status %1$d)</string>
     <string name="send_failed">Senden fehlgeschlagen (Status %1$d)</string>
-    <string name="not_d30">Das Gerät ist kein kompatibler D30-Drucker</string>
+    <string name="not_compatible">Das Gerät ist kein kompatibler Drucker</string>
     <string name="no_paper">Der Drucker meldet: keine Etiketten eingelegt</string>
     <string name="print_aborted">Der Drucker hat den Druck abgebrochen. Klappe und Etiketten prüfen.</string>
     <string name="no_bt">Dieses Gerät hat kein Bluetooth</string>
@@ -176,7 +176,7 @@
     <string name="no_recent">Noch keine. Gedruckte Etiketten erscheinen hier.</string>
     <string name="settings">Einstellungen</string>
     <string name="about">Über</string>
-    <string name="tagline">Etiketten für den Phomemo D30</string>
+    <string name="tagline">Etiketten für Phomemo D30 und NIIMBOT D11, D110</string>
     <string name="printer">Drucker</string>
     <string name="forget">Drucker vergessen</string>
     <string name="loaded_labels">Eingelegte Etiketten</string>
@@ -193,7 +193,7 @@
     <string name="by">von %1$s</string>
     <string name="licenses">Lizenzen</string>
     <string name="about_free">Freie Schriften unter SIL Open Font License oder Apache License. Barcodes mit ZXing.</string>
-    <string name="not_affiliated">Kein offizielles Produkt von Phomemo.</string>
+    <string name="not_affiliated">Kein offizielles Produkt von Phomemo oder NIIMBOT.</string>
     <string name="only_size">Nur %1$d × %2$d mm</string>
     <string name="all_sizes">Alle Größen</string>
     <string name="adapt_ask">Inhalt anpassen?</string>
@@ -297,4 +297,11 @@
     <string name="lock_v">Senkrecht sperren: nur noch seitlich verschieben</string>
     <string name="lock_h">Waagerecht sperren: nur noch hoch und runter verschieben</string>
     <string name="calibrate_short">Justieren</string>
+    <string name="unknown_model">Dieses NIIMBOT-Modell wird noch nicht unterstützt (%1$s)</string>
+    <string name="refused">Der Drucker kennt dieses Kommando nicht (%1$s)</string>
+    <string name="cover_open">Der Drucker meldet: Deckel offen</string>
+    <string name="battery_low">Der Drucker meldet: Akku zu schwach</string>
+    <string name="too_hot">Der Drucker meldet: zu heiß. Bitte abkühlen lassen.</string>
+    <string name="printer_error">Der Drucker meldet Fehler %1$d</string>
+    <string name="no_endless">Mit NIIMBOT geht hier nur Papier mit Lücken. Bitte eine Etikettgröße wählen.</string>
 </resources>
