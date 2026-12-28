@@ -61,6 +61,45 @@ class TemplatesTest {
         assertEquals("", problems.joinToString("\n"))
     }
 
+    /** Wie beim Tippen im Editor: Text tauschen, neu einpassen, Lage bestimmen. */
+    private fun retype(e: Element, text: String, d: Doc) = e.copy(text = text).let { n ->
+        Layout.refit(e, renderer.fitInto(n, n.maxW, n.maxH, n.maxSize), d)
+    }
+
+    @Test fun editingKeepsLayout() {
+        val problems = mutableListOf<String>()
+        for ((l, t) in listOf(22 to 12, 30 to 14, 40 to 12, 75 to 14, 30 to 8)) for (tpl in build("de", l, t)) for (text in listOf("Al", "Maximiliane Mustermann")) {
+            val id = "$l×$t ${tpl.name} „$text“"
+            var d = tpl.doc
+            for (e in tpl.doc.elements.filter { it.kind == Kind.TEXT && !it.isSymbol }) {
+                val slot = Layout.textBox(e)
+                val n = retype(e, text, d)
+                d = d.copy(elements = d.elements.map { if (it.id == e.id) n else it })
+                fun off(a: Float, b: Float) = kotlin.math.abs(a - b) > 0.1f
+                if (when (e.align) { HAlign.LEFT -> off(n.x, slot.x); HAlign.CENTER -> off(n.box.cx, slot.cx); HAlign.RIGHT -> off(n.box.r, slot.r) })
+                    problems += "$id: „${e.text}“ verrutscht"
+                if (off(n.box.cy, slot.cy)) problems += "$id: „${e.text}“ andere Höhe"
+                // Bei der kleinsten Schrift ist Schluss: 22 Zeichen passen nicht in ein Feld für „1“.
+                if (n.size > 6.1f && (n.x < slot.x - 0.1f || n.box.r > slot.r + 0.1f)) problems += "$id: „${e.text}“ ragt heraus"
+                // Zurückgetippt steht alles wieder wie vorher.
+                val back = retype(n, e.text, d)
+                if (off(back.x, e.x) || off(back.y, e.y) || off(back.size, e.size)) problems += "$id: „${e.text}“ kommt nicht zurück"
+            }
+            if (d.elements.none { it.kind == Kind.TEXT && it.size <= 6.1f }) problems += overlaps(d).map { "$id: $it" }
+        }
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
+    /** Neben einem Symbol beginnen alle Zeilen an derselben Kante. */
+    @Test fun textsBesideSymbolShareEdge() {
+        val d = build("de", 40).single { it.name == "Paket" }.doc
+        val texts = d.elements.filter { it.kind == Kind.TEXT && !it.isSymbol }
+        assertEquals(2, texts.size)
+        assertTrue(texts.all { it.align == HAlign.LEFT && it.x == texts[0].x })
+        val wide = build("de", 75).single { it.name == "Paket" }.doc.elements.filter { it.kind == Kind.TEXT && !it.isSymbol }
+        assertTrue(wide.all { it.align == HAlign.CENTER })
+    }
+
     @Test fun adaptKeepsContentOnLabel() {
         val problems = mutableListOf<String>()
         for (from in listOf(22, 40, 75)) for (t in build("de", from)) for (to in listOf(22, 30, 50, 75)) {
@@ -114,6 +153,10 @@ class TemplatesTest {
             .map { (l, t) -> "$l×$t" to Calibration.label(renderer, l, t) }
         for ((n, d) in cal) for (e in d.elements)
             assertTrue("$n $e", e.x >= 0 && e.y >= 0 && e.box.r <= d.w && e.box.b <= d.h && (e.kind != Kind.TEXT || e.size >= 9))
+        // Je Vorlage: unverändert und mit eingetipptem kurzem Text.
+        sheet("edited.png", build("de", 40).flatMap { t ->
+            listOf(t.name to t.doc, "" to t.doc.copy(elements = t.doc.elements.map { if (it.placeholder && it.kind == Kind.TEXT) retype(it, "Ida", t.doc) else it }))
+        }, 6)
         sheet("cal.png", cal, 2)
         for (l in listOf(22, 30, 75)) sheet("size$l.png", build("de", l).map { it.name to it.doc }, if (l == 75) 4 else 10)
         sheet("adapted.png", build("de", 40).filterIndexed { i, _ -> i % 5 == 0 }

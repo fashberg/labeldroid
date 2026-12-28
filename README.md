@@ -51,3 +51,9 @@ Modelle: D11, D11S, D11_H, D11_PRO, D110, D110_M, D101. Protokoll nach [niimblue
 - Die Feinabstimmung wird je Drucker gespeichert.
 - Rolle erkennen (ab 1.6.1): `Niimbot.roll()` liest den RFID-Chip (Barcode, Zähler) und fragt die Papiermaße ab. Die Maße kennt nicht jedes Modell; sonst merkt sich die App die bestätigte Größe zum Barcode (`label@…`).
 - Fehler 20 (`WriteRfidFail`): Je nach Modell und Firmware druckt der Drucker nur mit gültigem RFID-Chip, siehe niimblue #81.
+
+## Firmware flashen (ab 1.7, nur NIIMBOT)
+`FirmwareDialog.kt` verlinkt den Ordner des Modells auf https://fw.niim.blue/stable/ (die App selbst hat keinen Internetzugriff) und überträgt eine heruntergeladene Datei mit `Niimbot.flash`. `Firmware.check` lehnt ab:
+- beschädigte Dateien, falsche Modelle und andere Hauptversionen (Kopf ab Byte 0x18 mit Modell, Version, CRC32)
+- Dateien ohne Kopf (D11, D110, D101), deren SHA-256 nicht in der Liste der Originale steht
+Der Datenstrom ist mit niimbluelib verglichen, an einem echten Drucker aber nicht erprobt.

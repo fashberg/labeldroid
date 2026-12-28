@@ -81,6 +81,35 @@ object Layout {
         }
     }
 
+    /** Anteil des freien Platzes vor dem Text in x- bzw. y-Richtung; nach halber Drehung liegt der Textanfang hinten. */
+    private fun lead(e: Element) = (e.align.ordinal / 2f).let { if (e.rot < 2) it else 1 - it }
+
+    /** Platz, der einem eingepassten Text zusteht: quer mittig, längs je nach Ausrichtung. */
+    fun textBox(e: Element): Box {
+        val odd = e.rot % 2 != 0
+        val w = maxOf(e.w, if (odd) e.maxH else e.maxW)
+        val h = maxOf(e.h, if (odd) e.maxW else e.maxH)
+        return Box(e.x - (w - e.w) * (if (odd) 0.5f else lead(e)), e.y - (h - e.h) * (if (odd) lead(e) else 0.5f), w, h)
+    }
+
+    /** Setzt einen Text nach seiner Ausrichtung in [b]; Gegenstück zu [textBox]. */
+    fun placeText(e: Element, b: Box): Element {
+        val odd = e.rot % 2 != 0
+        return e.copy(x = b.x + (b.w - e.w) * (if (odd) 0.5f else lead(e)), y = b.y + (b.h - e.h) * (if (odd) lead(e) else 0.5f))
+    }
+
+    /** Lage von [n], das durch eine Änderung aus [old] entstanden ist und eine andere Größe haben kann. */
+    fun refit(old: Element, n: Element, d: Doc): Element {
+        if (n.kind == Kind.TEXT && old.maxH > 0) return placeText(n, textBox(old))
+        // Ausdrücklich links- oder rechtsbündige Texte behalten ihre Kante, auch wenn sie zufällig mittig liegen.
+        if (n.kind == Kind.TEXT && n.align != HAlign.CENTER) return placeText(n, old.box)
+        val fallback = if (n.kind == Kind.TEXT && n.rot == 0 || n.kind == Kind.QR) 0.5f else 0f
+        return n.copy(
+            x = reanchor(old.x, old.w, n.w, d.w.toFloat(), d.w.toFloat(), d.marginX.toFloat(), fallback),
+            y = reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), d.marginDots.toFloat(), if (n.kind == Kind.QR) 0.5f else 0f),
+        )
+    }
+
     fun align(b: Box, to: AlignTo, ref: Box): Box = when (to) {
         AlignTo.LEFT -> b.copy(x = ref.x)
         AlignTo.H_CENTER -> b.copy(x = ref.cx - b.w / 2)

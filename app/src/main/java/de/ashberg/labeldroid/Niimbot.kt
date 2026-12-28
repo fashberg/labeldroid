@@ -16,17 +16,19 @@ import java.io.IOException
 class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     /** [code]: Fehlernummer des Druckers (ab 1) oder eine der Konstanten. */
     class Failure(val code: Int, val detail: String = "") : IOException("NIIMBOT $code $detail") {
-        companion object { const val REFUSED = 0; const val TIMEOUT = -1; const val MODEL = -2 }
+        companion object { const val REFUSED = 0; const val TIMEOUT = -1; const val MODEL = -2; const val FIRMWARE = -3 }
     }
 
-    class Packet(val cmd: Int, val data: ByteArray)
+    /** [chunk] gibt es nur in den Paketen zum Flashen. */
+    class Packet(val cmd: Int, val data: ByteArray, val chunk: Int = 0)
 
     /** Die Modelle unterscheiden sich im Ablauf des Drucks; Namen wie in niimbluelib. */
     enum class Task { D11_V1, D110, B1, D110M_V4 }
 
     data class Model(val name: String, val dpi: Int, val density: Int)
 
-    data class Details(val model: Model, val task: Task, val headDots: Int, val serial: String?, val battery: Int?)
+    data class Details(val id: Int, val model: Model, val task: Task, val headDots: Int, val serial: String?, val battery: Int?,
+        val firmware: Firmware.Version? = null, val hardware: Firmware.Version? = null)
 
     /**
      * Eingelegte Rolle. [barcode], [total] und [used] stehen auf dem RFID-Chip von Originalrollen, [size] (Länge, Breite
@@ -49,9 +51,21 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     fun receive(bytes: ByteArray) {
         buf += bytes
         while (buf.size >= 4) {
-            val size = u8(buf, 3) + 7
+            val flash = u8(buf, 2) in FLASH_REPLIES
+            if (flash && buf.size < 6) return
+            val size = if (flash) u8(buf, 5) + 12 else u8(buf, 3) + 7
             if (u8(buf, 0) == HEAD && u8(buf, 1) == HEAD) {
                 if (buf.size < size) return
+                if (flash) {
+                    val p = Packet(u8(buf, 2), buf.copyOfRange(6, size - 6), u16(buf, 3))
+                    if (flashPacket(p.cmd, p.chunk, p.data).contentEquals(buf.copyOf(size))) {
+                        replies.trySend(p)
+                        buf = buf.copyOfRange(size, buf.size)
+                        continue
+                    }
+                    buf = buf.copyOfRange(1, buf.size)
+                    continue
+                }
                 val data = buf.copyOfRange(4, size - 3)
                 val cmd = u8(buf, 2)
                 if (u8(buf, size - 1) == TAIL && u8(buf, size - 2) == TAIL && u8(buf, size - 3) == checksum(cmd, data)) {
@@ -95,8 +109,12 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         }
         val battery = battery()
         // Ältere Modelle kennen die Abfrage nicht; dann bleibt die Kopfbreite 0 = unbekannt.
-        val head = optional { ask(0xdc, bytes(3), setOf(0xdd, 0xde, 0xdf, 0xd9)) }?.takeIf { it.size == 10 }?.let { u16(it, 4) } ?: 0
-        return Details(model, task, head, serial, battery).also { details = it }
+        val more = optional { ask(0xdc, bytes(3), setOf(0xdd, 0xde, 0xdf, 0xd9)) }?.takeIf { it.size == 10 }
+        // Neuere melden Haupt- und Unterversion je in einem Byte, ältere eine gemeinsame Zahl (0x0522 = 13.14).
+        val old = { b: ByteArray? -> b?.takeIf { it.size == 2 }?.let { u16(it, 0) }?.let { Firmware.Version(it / 100, it % 100) } }
+        val hardware = if (more != null) Firmware.Version(u8(more, 0), u8(more, 1)) else old(optional { info(12) })
+        val firmware = if (more != null) Firmware.Version(u8(more, 2), u8(more, 3)) else old(optional { info(9) })
+        return Details(id, model, task, more?.let { u16(it, 4) } ?: 0, serial, battery, firmware, hardware).also { details = it }
     }
 
     /** Akkustand in Prozent. Bleibt die Antwort aus, ist die Verbindung tot und es gibt einen Fehler. */
@@ -171,6 +189,39 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         if (d.task == Task.D110M_V4) send(packet(0xdc, bytes(1)))
     }
 
+    // ---- Flashen ------------------------------------------------------------------------------
+
+    /** Überträgt eine mit [Firmware.check] geprüfte Datei. Der Drucker fragt die Stücke der Reihe nach an. */
+    suspend fun flash(image: Firmware.Image, onProgress: (Float) -> Unit) {
+        while (replies.tryReceive().isSuccess) { /* Antworten auf frühere Fragen verwerfen */ }
+        suspend fun next(vararg cmds: Int): Packet = withTimeoutOrNull(5000) {
+            var r = replies.receive()
+            while (r.cmd !in cmds && r.cmd != 0xdb && r.cmd != 0x00) r = replies.receive()
+            if (r.cmd == 0xdb || r.cmd == 0x00) throw Failure(Failure.FIRMWARE, "%02x %d".format(r.cmd, r.data.firstOrNull() ?: 0))
+            r
+        } ?: throw Failure(Failure.TIMEOUT, cmds.joinToString("/") { "%02x".format(it) })
+        fun must(r: Packet) { if (r.data.firstOrNull()?.toInt() != 1) throw Failure(Failure.FIRMWARE, "%02x".format(r.cmd)) }
+
+        send(packet(0xf5, bytes(image.version.major, image.version.minor)))
+        next(0x90)
+        val crc = Firmware.crc(image.data).toInt()
+        send(flashPacket(0x91, 0, bytes(crc ushr 24, crc ushr 16, crc ushr 8, crc)))
+        while (true) {
+            // Lehnt der Drucker ab, kommt 9e statt der nächsten Anfrage.
+            val r = next(0x9a, 0x9e)
+            if (r.cmd == 0x9e) throw Failure(Failure.FIRMWARE, "9e")
+            val from = r.chunk * FLASH_CHUNK
+            if (from >= image.data.size) break
+            val to = minOf(from + FLASH_CHUNK, image.data.size)
+            send(flashPacket(0x9b, r.chunk, image.data.copyOfRange(from, to)))
+            onProgress(to.toFloat() / image.data.size)
+        }
+        send(flashPacket(0x9c, 0, bytes(1)))
+        must(next(0x9d))
+        send(flashPacket(0x92, 0, bytes(1)))
+        must(next(0x9e))
+    }
+
     /** Alte D11 melden jede fertige Seite von sich aus. */
     private suspend fun waitForIndex(copies: Int, done: (Int) -> Unit) {
         var page = 0
@@ -210,6 +261,8 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         private const val LABEL_WITH_GAPS = 1
         private const val PAGE_TIMEOUT = 10_000L
         private const val POLL = 300L
+        private const val FLASH_CHUNK = 200
+        private val FLASH_REPLIES = setOf(0x90, 0x9a, 0x9d, 0x9e)
         private const val STALL = 15_000L
 
         private val MODELS = mapOf(
@@ -258,6 +311,13 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         fun packet(cmd: Int, data: ByteArray): ByteArray {
             val p = bytes(HEAD, HEAD, cmd, data.size) + data + bytes(checksum(cmd, data), TAIL, TAIL)
             return if (cmd == 0xc1) bytes(3) + p else p
+        }
+
+        /** Pakete zum Flashen tragen eine Stücknummer und CRC32 statt der einfachen Prüfsumme. */
+        fun flashPacket(cmd: Int, chunk: Int, data: ByteArray): ByteArray {
+            val body = bytes(cmd, chunk shr 8, chunk, data.size) + data
+            val crc = Firmware.crc(body).toInt()
+            return bytes(HEAD, HEAD) + body + bytes(crc ushr 24, crc ushr 16, crc ushr 8, crc, TAIL, TAIL)
         }
 
         private fun checksum(cmd: Int, data: ByteArray) = data.fold(cmd xor data.size) { c, b -> c xor (b.toInt() and 0xFF) }

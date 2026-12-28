@@ -116,18 +116,6 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Bearbeiten ---------------------------------------------------------------------------
 
-    /** Übernimmt eine neue Größe, ohne dass zentrierte oder bündige Elemente ihre Lage verlieren. */
-    private fun refit(old: Element, changed: Element, d: Doc = doc): Element {
-        val n = renderer.fitSize(changed)
-        val m = d.marginDots.toFloat()
-        val fallback = if (n.kind == Kind.TEXT && n.rot == 0) n.align.ordinal / 2f else 0f
-        val fallbackY = if (n.kind == Kind.TEXT && n.maxH > 0) 0.5f else 0f
-        return n.copy(
-            x = Layout.reanchor(old.x, old.w, n.w, d.w.toFloat(), d.w.toFloat(), d.marginX.toFloat(), fallback),
-            y = Layout.reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), m, fallbackY),
-        )
-    }
-
     private fun mapSelected(f: (Element) -> Element) =
         doc.copy(elements = doc.elements.map { if (it.id in selection) f(it) else it })
 
@@ -138,7 +126,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             // Eine von Hand gewählte Größe beendet das automatische Einpassen.
             if (n.size != old.size) n = n.copy(maxW = 0f, maxH = 0f)
             if (n.kind == Kind.TEXT && n.maxH > 0) n = renderer.fitInto(n, n.maxW, n.maxH, n.maxSize)
-            refit(old, n)
+            Layout.refit(old, renderer.fitSize(n), doc)
         })
 
     fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null) {
@@ -662,6 +650,56 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 printError = e.message ?: str(R.string.print_failed)
             } finally {
                 printing = false
+            }
+        }
+    }
+
+    // ---- Firmware -----------------------------------------------------------------------------
+
+    /** Geprüfte Datei oder der Grund der Ablehnung. */
+    var firmware by mutableStateOf<Result<Firmware.Image>?>(null)
+        private set
+    var flashing by mutableStateOf(false)
+        private set
+
+    fun clearFirmware() { if (!flashing) firmware = null }
+
+    fun pickFirmware(uri: Uri) {
+        val details = printer.info.value.niimbot ?: return
+        printError = null
+        viewModelScope.launch {
+            firmware = withContext(Dispatchers.IO) {
+                runCatching {
+                    // Die Dateien sind unter 200 KB groß; Riesiges gar nicht erst ganz einlesen.
+                    val data = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { s ->
+                        val b = ByteArray(2_000_001)
+                        var n = 0
+                        while (n < b.size) { val r = s.read(b, n, b.size - n); if (r < 0) break; n += r }
+                        b.copyOf(n)
+                    }
+                    Firmware.check(data, details)
+                }
+            }
+        }
+    }
+
+    fun flashFirmware() {
+        val image = firmware?.getOrNull() ?: return
+        if (printing) return
+        connectJob?.cancel()
+        // Solange [printing] gesetzt ist, bleiben Trennen, Drucken und Druckerwechsel gesperrt.
+        printing = true; flashing = true; progress = 0f; printError = null
+        viewModelScope.launch {
+            try {
+                printer.flash(image) { progress = it }
+                firmware = null
+                message = str(R.string.fw_done)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                printError = e.message ?: str(R.string.print_failed)
+            } finally {
+                printing = false; flashing = false
             }
         }
     }

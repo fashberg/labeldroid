@@ -108,14 +108,14 @@ object Templates {
 
         // Grundlayouts. f1 ist die Schrift der ersten, f2 die der zweiten Zeile.
 
-        /** Symbol links, zwei Zeilen rechts. Schmal: Überschrift oben, Symbol klein. Breit: Symbol auf beiden Seiten. */
+        /** Symbol links, zwei Zeilen linksbündig daneben. Schmal: Überschrift oben, Symbol klein. Breit: Symbol auf beiden Seiten. */
         fun left(s: String, a: String, b: String, f1: String, f2: String = f1) = when {
             narrow -> {
-                txt(a, f1, 18, 13, W - 36, 27); sym(s, 18, 45, 34, 34); txt(b, f2, 58, 47, W - 76, 31)
+                txt(a, f1, 18, 13, W - 36, 27); sym(s, 18, 45, 34, 34); txt(b, f2, 58, 47, W - 76, 31, HAlign.LEFT)
             }
             wide -> both(s, s, a, b, f1, f2)
-            short -> { sym(s, 14, 24, 48, 48); txt(a, f1, 68, 16, W - 84, 27); txt(b, f2, 68, 48, W - 84, 32) }
-            else -> { sym(s, 18, 18, 60, 60); txt(a, f1, 86, 16, W - 120, 25); txt(b, f2, 86, 47, W - 120, 33) }
+            short -> { sym(s, 14, 24, 48, 48); txt(a, f1, 68, 16, W - 84, 27, HAlign.LEFT); txt(b, f2, 68, 48, W - 84, 32, HAlign.LEFT) }
+            else -> { sym(s, 18, 18, 60, 60); txt(a, f1, 86, 16, W - 120, 25, HAlign.LEFT); txt(b, f2, 86, 47, W - 120, 33, HAlign.LEFT) }
         }
 
         /** Symbole auf beiden Seiten; auf kurzen Etiketten nur eines. */
@@ -197,10 +197,10 @@ object Templates {
             cat = BIRTHDAY
             t("Alles Gute", "scallop") { both("🎂", "🎁", "Alles Gute", "~Name", "lobster") }
             t("Happy Birthday", "dots") { both("🎈", "🎈", "Happy Birthday", "~Name", "pacifico", "fredoka") }
-            t("Zahl groß", "round") { psym("🎉", 16, 20, 56, 56); ptxt("~30", "chewy", 82, 14, 100, 68); ptxt("Alles Gute!", "chewy", 192, 32, 110, 32) }
+            t("Zahl groß", "round") { psym("🎉", 16, 20, 56, 56); ptxt("~30", "chewy", 82, 14, 100, 68); ptxt("Alles Gute!", "chewy", 192, 32, 110, 32, HAlign.LEFT) }
             t("Schnörkel elegant", "curls") { split("Zum Geburtstag", "~Name", "swirl", "greatvibes", "cinzel") }
             t("Geschenkanhänger", "ticket") { left("🎁", "Für", "~Name", "satisfy") }
-            t("Von mir für dich", "dash") { ptxt("Für", "amaticsc", 22, 18, 50, 26, bold = true); ptxt("~Name", "kalam", 80, 15, 216, 30, HAlign.LEFT); ptxt("Von", "amaticsc", 22, 53, 50, 26, bold = true); ptxt("~Name", "kalam", 80, 51, 216, 30, HAlign.LEFT) }
+            t("Von mir für dich", "dash") { ptxt("Für", "amaticsc", 22, 18, 50, 26, HAlign.RIGHT, bold = true); ptxt("~Name", "kalam", 80, 15, 216, 30, HAlign.LEFT); ptxt("Von", "amaticsc", 22, 53, 50, 26, HAlign.RIGHT, bold = true); ptxt("~Name", "kalam", 80, 51, 216, 30, HAlign.LEFT) }
             t("Kindergeburtstag", "zigzag") { both("🎈", "🍭", "Party bei", "~Name", "bubblegumsans", "chewy") }
             t("Mitgebsel", "scallop") { left("🍬", "Danke, dass du da warst,", "~Name", "sniglet") }
             t("Einladung", "vintage") { three("Einladung zum Fest", "~Name wird 40", "~Datum und Uhrzeit", "josefinsans", "dancingscript") }
@@ -231,12 +231,12 @@ object Templates {
             t("Schneeflocken") { block("❄", "Let it snow", "~Name", "grandhotel") }
             t("Rentierpost", "dash") { left("🦌", "Rentierpost für", "~Name", "amaticsc", "kalam") }
             t("Sternenglanz", "deco") { both("🌟", "🌟", "Frohes Fest", "~Name", "cinzeldecorative", "cinzel") }
-            t("Stille Nacht") { black(0, 0, W, 96); psym("🌙", 14, 20, 54, 54, white = true); ptxt("Stille Nacht", "alexbrush", 80, 12, 226, 40, white = true); ptxt("~Name", "cinzel", 80, 60, 226, 22, white = true) }
+            t("Stille Nacht") { black(0, 0, W, 96); psym("🌙", 14, 20, 54, 54, white = true); ptxt("Stille Nacht", "alexbrush", 80, 12, 226, 40, HAlign.LEFT, white = true); ptxt("~Name", "cinzel", 80, 60, 226, 22, HAlign.LEFT, white = true) }
             t("Plätzchen", "scallop") { left("🍪", "Plätzchen", "~Sorte", "pacifico", "merienda") }
             t("Gebrannte Mandeln", "vintage") { split("Gebrannte Mandeln", "~von Name", "diamond", "berkshireswash", "courgette") }
             t("Glühwein", "curls") { left("🍷", "Glühwein", "~Jahrgang", "lobster", "specialelite") }
             t("Lebkuchen", "zigzag") { left("🍪", "Lebkuchen", "~gebacken am", "mountainsofchristmas") }
-            t("Adventskalender", "round") { psym("🌟", 16, 20, 56, 56); ptxt("~1", "mountainsofchristmas", 82, 12, 90, 72, bold = true); ptxt("Dezember", "mountainsofchristmas", 182, 32, 122, 32) }
+            t("Adventskalender", "round") { psym("🌟", 16, 20, 56, 56); ptxt("~1", "mountainsofchristmas", 82, 12, 90, 72, bold = true); ptxt("Dezember", "mountainsofchristmas", 182, 32, 122, 32, HAlign.LEFT) }
             t("Nikolaus", "candy") { left("👢", "Vom Nikolaus für", "~Name", "chewy") }
             t("Christbaumkugeln", "round") { left("🎄", "Baumschmuck", "~Farbe / Inhalt", "josefinsans") }
             t("Lichterkette", "dash") { left("💡", "Lichterkette", "~Raum / Länge", "quicksand") }

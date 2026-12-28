@@ -47,6 +47,27 @@ class LogicTest {
         assertEquals(35f, Layout.reanchor(40f, 50f, 60f, 320f, 320f, 8f, .5f), 0f)
     }
 
+    @Test fun editedTextKeepsItsEdge() {
+        val d = Doc(40, 12)
+        // Linksbündig, aber zufällig genau in der Etikettmitte.
+        val e = Element(1, Kind.TEXT, 110f, 20f, 100f, 20f, align = HAlign.LEFT, maxW = 200f, maxH = 30f)
+        assertEquals(Box(110f, 15f, 200f, 30f), Layout.textBox(e))
+        assertEquals(110f, Layout.refit(e, e.copy(w = 40f), d).x, 0f)
+        assertEquals(110f, Layout.refit(e.copy(maxH = 0f, maxW = 0f), e.copy(w = 40f), d).x, 0f)
+        val r = e.copy(align = HAlign.RIGHT)
+        assertEquals(170f, Layout.refit(r, r.copy(w = 40f), d).x, 0f)
+        // Neue Ausrichtung gilt im selben Kasten.
+        assertEquals(270f, Layout.refit(e, r.copy(w = 40f), d).x, 0f)
+        for (rot in 0..3) for (a in HAlign.entries) {
+            val t = Element(1, Kind.TEXT, 50f, 30f, 20f, 40f, rot, align = a, maxW = 80f, maxH = 60f)
+            val back = Layout.placeText(t, Layout.textBox(t))
+            assertEquals(t.x, back.x, 0f); assertEquals(t.y, back.y, 0f)
+        }
+        // Auf dem Kopf stehend beginnt der Text rechts.
+        val u = e.copy(rot = 2)
+        assertEquals(170f, Layout.refit(u, u.copy(w = 40f), d).x, 0f)
+    }
+
     @Test fun alignAndDistribute() {
         val ref = Box(10f, 10f, 100f, 50f); val b = Box(0f, 0f, 20f, 10f)
         assertEquals(90f, Layout.align(b, AlignTo.RIGHT, ref).x, 0f)

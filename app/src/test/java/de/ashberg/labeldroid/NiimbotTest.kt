@@ -2,7 +2,9 @@ package de.ashberg.labeldroid
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.io.File
 
 /** Druckt auf einen simulierten Drucker und vergleicht mit dem, was niimbluelib 0.50.1 für dasselbe Bild sendet. */
 class NiimbotTest {
@@ -31,6 +33,8 @@ class NiimbotTest {
                 0x40 -> when (d[0]) {
                     8 -> raw(hexBytes(model))
                     10 -> reply(0x4a, 3)
+                    9 -> reply(0x49, 5, 0x22)
+                    12 -> reply(0x4c, 5, 0x1e)
                     11 -> reply(0x4b, *"G326030306".map { it.code }.toIntArray())
                 }
                 0xdc -> if (head == 0) reply(0, 1) else reply(0xde, 4, 1, 4, 23, head shr 8, head and 255, 2, 2, 1, 0)
@@ -124,6 +128,90 @@ class NiimbotTest {
         assertEquals(40 to 12, roll(0x1a to refused, 0x59 to Niimbot.packet(0x69, narrow))!!.size)
         // Rolle ohne Chip: Die Antwort ist ein einzelnes Byte.
         assertNull(roll(0x1a to Niimbot.packet(0x1b, byteArrayOf(0)), 0x59 to null))
+    }
+
+    /** Fragt die Stücke einer Datei an wie ein Drucker beim Flashen. */
+    private class FlashFake(val size: Int, val rejectAt: Int = -1, val checkOk: Int = 1) {
+        val sent = ArrayList<ByteArray>()
+        val printer: Niimbot = Niimbot { p -> sent += p; answer(p) }
+        private fun reply(cmd: Int, chunk: Int, vararg d: Int) = Niimbot.flashPacket(cmd, chunk, ByteArray(d.size) { d[it].toByte() })
+            .asIterable().chunked(7).forEach { printer.receive(it.toByteArray()) }
+        private fun answer(p: ByteArray) {
+            when (p[2].toInt() and 0xFF) {
+                0xf5 -> { printer.receive(Niimbot.packet(0xf6, byteArrayOf(1))); reply(0x90, 0, 1) }
+                0x91 -> reply(0x9a, 0, 1)
+                0x9b -> { val n = p[4].toInt(); if (n == rejectAt) reply(0x9e, 0, 0) else reply(0x9a, n + 1, 1) }
+                0x9c -> reply(0x9d, 0, checkOk)
+                0x92 -> reply(0x9e, 0, 1)
+            }
+        }
+    }
+
+    private val firmware = Firmware.Image(ByteArray(450) { (it * 31 + 7).toByte() }, Firmware.Version(4, 23))
+
+    @Test fun flashesLikeNiimbluelib() = runBlocking {
+        val f = FlashFake(450)
+        val progress = ArrayList<Float>()
+        f.printer.flash(firmware) { progress += it }
+        assertEquals(golden["FLASH"], f.sent.map(::hex))
+        assertEquals(1f, progress.last(), 0f)
+    }
+
+    @Test fun stopsRejectedFirmware() {
+        val f = FlashFake(450, rejectAt = 0)
+        assertEquals(Niimbot.Failure.FIRMWARE, failure { f.printer.flash(firmware) {} })
+        val bad = FlashFake(450, checkOk = 0)
+        assertEquals(Niimbot.Failure.FIRMWARE, failure { bad.printer.flash(firmware) {} })
+        // Ohne bestandene Prüfung darf nichts übernommen werden.
+        for (x in listOf(f, bad)) assertFalse(x.sent.any { it[2] == 0x92.toByte() })
+    }
+
+    private fun details(id: Int, name: String, major: Int, minor: Int) =
+        Niimbot.Details(id, Niimbot.Model(name, 203, 2), Niimbot.Task.D110, 0, null, 75, Firmware.Version(major, minor))
+
+    private fun headed(version: Int, model: Int): ByteArray {
+        val body = ByteArray(300) { it.toByte() }
+        fun le(v: Long, n: Int) = ByteArray(n) { (v shr 8 * it).toByte() }
+        val h = byteArrayOf(0x18, 0, 0, 0) + le(300, 4) + le(Firmware.crc(body), 4) + ByteArray(8) + le(version.toLong(), 2) + le(model.toLong(), 2)
+        return (h + le(Firmware.crc(h), 4) + body).also { it[1] = 0x55; it[2] = 0x11 }
+    }
+
+    private fun problem(data: ByteArray, d: Niimbot.Details) =
+        try { Firmware.check(data, d); null } catch (e: Firmware.Rejected) { e.problem }
+
+    @Test fun checksFirmwareFile() {
+        val m = details(2320, "D110_M", 4, 23)
+        assertEquals(Firmware.Version(4, 31), Firmware.check(headed(431, 2320), m).version)
+        assertEquals(Firmware.Problem.WRONG_MODEL, problem(headed(423, 528), m))
+        assertEquals(Firmware.Problem.WRONG_MAJOR, problem(headed(523, 2320), m))
+        assertEquals(Firmware.Problem.DAMAGED, problem(headed(423, 2320).also { it[100] = 0 }, m))
+        assertEquals(Firmware.Problem.DAMAGED, problem(headed(423, 2320).also { it[20] = 0 }, m))
+        assertEquals(Firmware.Problem.DAMAGED, problem(headed(423, 2320).copyOf(200), m))
+        assertEquals(Firmware.Problem.UNKNOWN_FILE, problem(ByteArray(500), m))
+        assertEquals(Firmware.Problem.UNKNOWN_FILE, problem(ByteArray(0), m))
+        assertEquals(Firmware.Problem.NO_VERSION, problem(headed(423, 2320), m.copy(firmware = null)))
+    }
+
+    /** Nur mit den Originaldateien: FIRMWARE_DIR=… ./gradlew testDebugUnitTest */
+    @Test fun recognisesOriginalFiles() {
+        val dir = System.getenv("FIRMWARE_DIR")?.let(::File)
+        assumeTrue(dir != null)
+        val ids = mapOf("D11" to 512, "D110" to 2304, "D101" to 2560, "D110_M" to 2320, "D11_H" to 528)
+        val files = dir!!.listFiles { f -> f.extension == "bin" }!!
+        assertTrue(files.size >= 32)
+        for (f in files) {
+            val (model, version) = f.nameWithoutExtension.let { it.substringBeforeLast("_") to it.substringAfterLast("_") }
+            val (a, b) = version.split(".").map { it.toInt() }
+            assertEquals(f.name, Firmware.Version(a, b), Firmware.check(f.readBytes(), details(ids[model]!!, model, a, b)).version)
+            assertEquals(f.name, Firmware.Problem.WRONG_MAJOR, problem(f.readBytes(), details(ids[model]!!, model, a + 1, b)))
+            assertEquals(f.name, Firmware.Problem.WRONG_MODEL, problem(f.readBytes(), details(1, "X", a, b)))
+        }
+    }
+
+    @Test fun readsVersions() = runBlocking {
+        // D110: 05 22 bedeutet 13.14, D110_M: 04 17 bedeutet 4.23 (Mitschnitte aus niimbluelib).
+        assertEquals("13.14 / 13.10", Fake(model(2304), 2).printer.connect().let { "${it.firmware} / ${it.hardware}" })
+        assertEquals("4.23 / 4.01", Fake(model(2320), 3, statusV4, head = 96).printer.connect().let { "${it.firmware} / ${it.hardware}" })
     }
 
     @Test fun recognisesNames() {

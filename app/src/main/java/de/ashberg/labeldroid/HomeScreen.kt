@@ -138,6 +138,15 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             PrintStatus(vm)
             HorizontalDivider()
 
+            if (vm.device?.niimbot == true) {
+                var firmware by rememberSaveable { mutableStateOf(false) }
+                Heading(R.string.firmware)
+                Text(stringResource(R.string.fw_short), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton({ vm.printError = null; firmware = true }, enabled = !vm.printing) { Text(stringResource(R.string.fw_open)) }
+                if (firmware) FirmwareDialog(vm) { firmware = false }
+                HorizontalDivider()
+            }
+
             Heading(R.string.editor)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.snap_long), Modifier.weight(1f))

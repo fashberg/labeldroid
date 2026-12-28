@@ -14,6 +14,7 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Build
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -77,7 +79,7 @@ class Printer(private val ctx: Context) {
         /** Ob der Drucker Statusmeldungen schickt; der D30 tut das nur, wenn er gekoppelt ist. */
         val status: Boolean = false,
         /** Eingelegte Rolle, nur bei NIIMBOT. */
-        val roll: Niimbot.Roll? = null)
+        val roll: Niimbot.Roll? = null, val niimbot: Niimbot.Details? = null)
 
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
@@ -206,7 +208,7 @@ class Printer(private val ctx: Context) {
         val s = niimbotSession(device, attempts)
         val i = s.niimbot!!.details!!
         live = s
-        info.value = Info(battery = i.battery, serial = i.serial, status = true)
+        info.value = Info(battery = i.battery, firmware = i.firmware?.toString(), serial = i.serial, status = true, niimbot = i)
         state.value = State.CONNECTED
         val roll = s.niimbot.roll()
         info.update { it.copy(roll = roll) }
@@ -250,9 +252,23 @@ class Printer(private val ctx: Context) {
         } catch (_: IOException) { /* Der nächste Druck verbindet neu. */ }
     }
 
+    /** Überträgt Firmware auf den verbundenen Drucker; danach startet er neu und die Verbindung ist weg. */
+    suspend fun flash(image: Firmware.Image, onProgress: (Float) -> Unit) = mutex.withLock {
+        val n = live?.niimbot ?: throw IOException(ctx.getString(R.string.fw_connect))
+        try {
+            // Ein begonnener Vorgang wird nicht mehr abgebrochen.
+            withContext(NonCancellable) { n.flash(image, onProgress) }
+        } catch (e: Niimbot.Failure) {
+            throw translate(e)
+        } finally {
+            disconnect()
+        }
+    }
+
     private fun translate(e: Niimbot.Failure): IOException = when (e.code) {
         Niimbot.Failure.TIMEOUT -> IOException(ctx.getString(R.string.timed_out, e.detail))
         Niimbot.Failure.MODEL -> IOException(ctx.getString(R.string.unknown_model, e.detail))
+        Niimbot.Failure.FIRMWARE -> IOException(ctx.getString(R.string.fw_refused, e.detail))
         Niimbot.Failure.REFUSED -> IOException(ctx.getString(R.string.refused, e.detail))
         0x01 -> Reported(ctx.getString(R.string.cover_open))
         0x02, 0x08 -> Reported(ctx.getString(R.string.no_paper))

@@ -138,14 +138,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         fun fillsX(e: Element) = shape(e) && e.w >= 0.8f * ow
         fun fillsY(e: Element) = e.kind == Kind.RECT && e.h >= 0.8f * oh
         /** Eingepasste Texte zählen mit ihrem ganzen Kasten. */
-        fun area(e: Element): Box {
-            if (e.kind != Kind.TEXT || e.maxH <= 0) return e.box
-            val odd = e.rot % 2 != 0
-            val w = max(e.w, if (odd) e.maxH else e.maxW)
-            val h = max(e.h, if (odd) e.maxW else e.maxH)
-            val x = if (odd || e.align == HAlign.CENTER) e.box.cx - w / 2 else if (e.align == HAlign.LEFT) e.x else e.box.r - w
-            return Box(x, e.box.cy - h / 2, w, h)
-        }
+        fun area(e: Element) = if (e.kind == Kind.TEXT && e.maxH > 0) Layout.textBox(e) else e.box
 
         val content = doc.elements.filter { !fillsX(it) && !fillsY(it) }.ifEmpty { doc.elements }
         val b = Layout.bounds(content.map(::area))
@@ -186,10 +179,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
                 val w = a.w * fx; val h = a.h * fy
                 val m = e.copy(maxW = if (odd) h else w, maxH = if (odd) w else h, maxSize = e.maxSize * max(1f, k))
                 val f = fitInto(m, m.maxW, m.maxH, m.maxSize)
-                val x = bx + (a.x - b.x) * fx
-                return@map f.copy(
-                    x = if (odd || e.align == HAlign.CENTER) x + (w - f.w) / 2 else if (e.align == HAlign.LEFT) x else x + w - f.w,
-                    y = by + (a.y - b.y) * fy + (h - f.h) / 2)
+                return@map Layout.placeText(f, Box(bx + (a.x - b.x) * fx, by + (a.y - b.y) * fy, w, h))
             }
             if (shape(e)) {
                 // Volle Länge/Höhe behält ihren Abstand zum Etikettrand.
