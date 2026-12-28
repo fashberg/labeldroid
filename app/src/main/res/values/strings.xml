@@ -307,4 +307,6 @@
     <string name="no_endless">NIIMBOT printers only print on labels with gaps here. Please choose a label size.</string>
     <string name="labels_left">%1$d of %2$d left</string>
     <string name="no_chip">The printer refuses to print: no valid NIIMBOT chip found on the roll. This lock is in the printer, not in the app.</string>
+    <string name="size_unknown">Label size unknown</string>
+    <string name="choose_size">Choose</string>
 </resources>

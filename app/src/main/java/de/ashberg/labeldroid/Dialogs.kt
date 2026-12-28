@@ -132,6 +132,17 @@ fun PrinterCard(vm: EditorViewModel) {
             var help by rememberSaveable { mutableStateOf(false) }
             var calibrate by rememberSaveable { mutableStateOf(false) }
             var askSize by remember { mutableStateOf(false) }
+            var changeSize by rememberSaveable { mutableStateOf(false) }
+            if (d != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(vm.rollPaper?.let { stringResource(R.string.loaded_is, paperName(it)) } ?: stringResource(R.string.size_unknown),
+                    Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                TextButton({ changeSize = true }, enabled = !vm.printing) {
+                    Text(stringResource(if (vm.roll == null) R.string.choose_size else R.string.change))
+                }
+            }
+            if (changeSize) SizeDialog(stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { changeSize = false }) { p, _ ->
+                vm.chooseRoll(p)
+            }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                 // Die Schritte gelten für den D30.
                 if (d?.niimbot != true) TextButton({ help = true }) { Text(stringResource(R.string.align_help)) } else Spacer(Modifier)

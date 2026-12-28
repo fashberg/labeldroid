@@ -306,4 +306,6 @@
     <string name="no_endless">Mit NIIMBOT geht hier nur Papier mit Lücken. Bitte eine Etikettgröße wählen.</string>
     <string name="labels_left">noch %1$d von %2$d</string>
     <string name="no_chip">Der Drucker verweigert den Druck: kein gültiger NIIMBOT-Chip an der Rolle erkannt. Die Sperre sitzt im Drucker, nicht in der App.</string>
+    <string name="size_unknown">Etikettgröße unbekannt</string>
+    <string name="choose_size">Wählen</string>
 </resources>
