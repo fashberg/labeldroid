@@ -8,3 +8,4 @@ local.properties
 play-service-account.json
 app/src/main/play/contact-email.txt
 CLAUDE.local.md
+/local/

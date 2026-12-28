@@ -56,16 +56,17 @@ def uri(im):
 
 
 def feature(loc):
+    """Play beschneidet die Grafik in manchen Ansichten auf 16:9: Je 68 Pixel links und rechts müssen entbehrlich sein."""
     claim, printers, tag = map(html.escape, TEXT[loc])
     pics = labels(loc)[:4]
     assert len(pics) == 4, (loc, len(pics))
-    stack = ''.join(f'<img src="{uri(p)}" style="top:{28 + i * 116}px;right:{(20, 64)[i % 2]}px">' for i, p in enumerate(pics))
+    stack = ''.join(f'<img src="{uri(p)}" style="top:{78 + i * 101}px;right:{(92, 128)[i % 2]}px">' for i, p in enumerate(pics))
     render(f'''<style>body{{width:1024px;height:500px;position:relative;color:#fff;font-family:"Segoe UI",Roboto,sans-serif;
       background:radial-gradient(circle at 78% 45%,#0a8a8f 0,#00696d 42%,#00393b 100%)}}
-      .l{{position:absolute;inset:0;transform:rotate(-5deg)}} .l img{{position:absolute;width:350px;border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,.4)}}
-      .t{{position:absolute;left:48px;top:0;bottom:0;width:540px;display:flex;flex-direction:column;justify-content:center}}
-      h1{{margin:0;font-size:78px;font-weight:800;letter-spacing:-2px;line-height:1}} p{{margin:0}}
-      .c{{font-size:32px;font-weight:600;margin-top:22px;line-height:1.2}} .p{{font-size:23px;margin-top:20px;color:#cce8e9}} .g{{font-size:23px;margin-top:6px;color:#ffd97a;font-weight:600}}</style>
+      .l{{position:absolute;inset:0;transform:rotate(-5deg)}} .l img{{position:absolute;width:290px;border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,.4)}}
+      .t{{position:absolute;left:96px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center}}
+      h1{{margin:0;font-size:76px;font-weight:800;letter-spacing:-2px;line-height:1}} p{{margin:0}}
+      .c{{font-size:30px;font-weight:600;margin-top:22px;line-height:1.2}} .p{{font-size:21px;margin-top:20px;color:#cce8e9}} .g{{font-size:21px;margin-top:6px;color:#ffd97a;font-weight:600}}</style>
       <div class="l">{stack}</div><div class="t"><h1>LabelDroid</h1><p class="c">{claim}</p><p class="p">{printers}</p><p class="g">{tag}</p></div>''',
            1024, 500, L / loc / 'graphics/feature-graphic/feature.png')
 
