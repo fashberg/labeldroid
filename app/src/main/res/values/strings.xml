@@ -141,7 +141,7 @@
     <string name="label_empty">The label is empty.</string>
     <string name="battery">Battery %1$d%%</string>
     <string name="loaded_is">Loaded: %1$s</string>
-    <string name="roll_ask">Is this paper loaded: %1$s? The printer cannot report it.</string>
+    <string name="roll_ask">Is this paper loaded: %1$s? The printer does not report the size.</string>
     <string name="roll_mismatch">Paper does not match: %1$s is loaded, this label is for %2$s.</string>
     <string name="roll_yes">Yes, loaded: %1$s</string>
     <string name="roll_adapt">Adapt label: %1$s</string>
@@ -305,4 +305,6 @@
     <string name="too_hot">The printer reports: too hot. Let it cool down.</string>
     <string name="printer_error">The printer reports error %1$d</string>
     <string name="no_endless">NIIMBOT printers only print on labels with gaps here. Please choose a label size.</string>
+    <string name="labels_left">%1$d of %2$d left</string>
+    <string name="no_chip">The printer refuses to print: no valid NIIMBOT chip found on the roll. This lock is in the printer, not in the app.</string>
 </resources>

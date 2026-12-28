@@ -28,6 +28,14 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
 
     data class Details(val model: Model, val task: Task, val headDots: Int, val serial: String?, val battery: Int?)
 
+    /**
+     * Eingelegte Rolle. [barcode], [total] und [used] stehen auf dem RFID-Chip von Originalrollen, [size] (Länge, Breite
+     * in mm) misst nur ein Teil der Modelle.
+     */
+    data class Roll(val barcode: String? = null, val total: Int = 0, val used: Int = 0, val size: Pair<Int, Int>? = null) {
+        val left get() = if (total > 0) (total - used).coerceAtLeast(0) else null
+    }
+
     var details: Details? = null
         private set
 
@@ -97,6 +105,16 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     } catch (e: Failure) {
         if (e.code == Failure.TIMEOUT) throw e else null
     }
+
+    /** null, wenn der Drucker nichts über die Rolle weiß. */
+    suspend fun roll(): Roll? {
+        val tag = tag()
+        val size = optional { ask(0x59, bytes(1), setOf(0x69)) }?.let(::paperSize)
+        return if (tag == null && size == null) null else (tag ?: Roll()).copy(size = size)
+    }
+
+    /** Nur der Chip; manche Modelle brauchen dafür mehrere Sekunden. */
+    suspend fun tag(): Roll? = optional { ask(0x1a, bytes(1), setOf(0x1b), 5500) }?.let(::parseTag)
 
     private suspend fun optional(f: suspend () -> ByteArray): ByteArray? = try { f() } catch (_: Failure) { null }
 
@@ -216,6 +234,25 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
             if (status.size < 13) return 0
             val n = u8(status, 11) * 100 + u8(status, 12)
             return when { n >= 302 -> 5; n >= 300 -> 4; n >= 204 -> 3; else -> 0 }
+        }
+
+        /** Kennung (8 Bytes), Barcode und Seriennummer mit Längenbyte, Etiketten gesamt und verbraucht. */
+        fun parseTag(d: ByteArray): Roll? {
+            if (d.size < 9) return null
+            val code = 9 + u8(d, 8)
+            if (d.size <= code) return null
+            val counts = code + 1 + u8(d, code)
+            if (d.size < counts + 4) return null
+            val barcode = String(d, 9, code - 9, Charsets.US_ASCII).filter { it in '!'..'~' }.ifEmpty { null }
+            return Roll(barcode, u16(d, counts), u16(d, counts + 2))
+        }
+
+        /** Vollständig ist nur die Antwort mit 18 Bytes; Angaben in Zehntelmillimetern. */
+        fun paperSize(d: ByteArray): Pair<Int, Int>? {
+            if (d.size != 18) return null
+            val length = (u16(d, 7) + 5) / 10
+            val width = (u16(d, 11) + 5) / 10
+            return if (length in Layout.LENGTHS && width in Layout.TAPES) length to width else null
         }
 
         fun packet(cmd: Int, data: ByteArray): ByteArray {

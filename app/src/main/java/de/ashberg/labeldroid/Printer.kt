@@ -75,7 +75,9 @@ class Printer(private val ctx: Context) {
     /** Was der Drucker über sich meldet; null = (noch) unbekannt. */
     data class Info(val battery: Int? = null, val paper: Boolean? = null, val firmware: String? = null, val serial: String? = null,
         /** Ob der Drucker Statusmeldungen schickt; der D30 tut das nur, wenn er gekoppelt ist. */
-        val status: Boolean = false)
+        val status: Boolean = false,
+        /** Eingelegte Rolle, nur bei NIIMBOT. */
+        val roll: Niimbot.Roll? = null)
 
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
@@ -206,6 +208,8 @@ class Printer(private val ctx: Context) {
         live = s
         info.value = Info(battery = i.battery, serial = i.serial, status = true)
         state.value = State.CONNECTED
+        val roll = s.niimbot.roll()
+        info.update { it.copy(roll = roll) }
         s
     } catch (e: Niimbot.Failure) {
         throw translate(e)
@@ -236,6 +240,16 @@ class Printer(private val ctx: Context) {
         }
     }
 
+    /** Liest die Rolle neu ein, falls sie seit dem Verbinden gewechselt wurde. */
+    suspend fun refreshRoll() = mutex.withLock {
+        val s = live ?: return@withLock
+        val n = s.niimbot ?: return@withLock
+        try {
+            val roll = n.roll()
+            if (live === s) info.update { it.copy(roll = roll) }
+        } catch (_: IOException) { /* Der nächste Druck verbindet neu. */ }
+    }
+
     private fun translate(e: Niimbot.Failure): IOException = when (e.code) {
         Niimbot.Failure.TIMEOUT -> IOException(ctx.getString(R.string.timed_out, e.detail))
         Niimbot.Failure.MODEL -> IOException(ctx.getString(R.string.unknown_model, e.detail))
@@ -244,6 +258,8 @@ class Printer(private val ctx: Context) {
         0x02, 0x08 -> Reported(ctx.getString(R.string.no_paper))
         0x03 -> Reported(ctx.getString(R.string.battery_low))
         0x07 -> Reported(ctx.getString(R.string.too_hot))
+        // Neuere Firmware druckt nur mit gültigem RFID-Chip und lehnt schon den Druckstart ab.
+        0x14 -> Reported(ctx.getString(R.string.no_chip))
         else -> Reported(ctx.getString(R.string.printer_error, e.code))
     }
 
@@ -292,6 +308,11 @@ class Printer(private val ctx: Context) {
                 val battery = try { s.niimbot.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
                 info.update { it.copy(battery = battery) }
                 try { s.niimbot!!.print(raster, copies, onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
+                // Der Druck ist fertig; scheitert nur noch das Nachlesen des Zählers, ist das kein Fehler.
+                if (info.value.roll?.barcode != null) runCatching { s.niimbot.tag() }.getOrNull()?.let { t ->
+                    info.update { it.copy(roll = t.copy(size = it.roll?.size)) }
+                }
+                currentCoroutineContext().ensureActive()
             } else {
                 s = checkPaper(s, d)
                 if (endless != null) query(s, if (endless) 0x0b else 0x0a)

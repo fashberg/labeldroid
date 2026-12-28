@@ -108,6 +108,24 @@ class NiimbotTest {
         assertEquals("D110", f.printer.connect().model.name)
     }
 
+    private val tagD110 = "55551b27881dab43d38c00000830323238323238 3010505a3147333131333330303030333835 00fc004d01c7aaaa".replace(" ", "")
+
+    // Chip: Mitschnitt eines D110; Papiermaße: Mitschnitt eines B21 Pro mit 66 × 40 mm, zu breit für die D-Serie.
+    @Test fun readsRoll() = runBlocking {
+        val paper = "00460 30b01003c029401d80190 0000000000".replace(" ", "")
+        assertNull(Niimbot.paperSize(bytes(paper)))
+        val narrow = bytes(paper).also { it[7] = 1; it[8] = 0x90.toByte(); it[11] = 0; it[12] = 0x78 }
+        assertEquals(40 to 12, Niimbot.paperSize(narrow))
+        assertNull(Niimbot.paperSize(bytes("00230023")))
+        suspend fun roll(vararg s: Pair<Int, ByteArray?>) = Fake(model(2304), 2, special = mapOf(*s)).printer.roll()
+        val refused = Niimbot.packet(0, byteArrayOf(1))
+        val r = roll(0x1a to bytes(tagD110), 0x59 to refused)!!
+        assertEquals(Niimbot.Roll("02282280", 252, 77), r); assertEquals(175, r.left)
+        assertEquals(40 to 12, roll(0x1a to refused, 0x59 to Niimbot.packet(0x69, narrow))!!.size)
+        // Rolle ohne Chip: Die Antwort ist ein einzelnes Byte.
+        assertNull(roll(0x1a to Niimbot.packet(0x1b, byteArrayOf(0)), 0x59 to null))
+    }
+
     @Test fun recognisesNames() {
         for (n in listOf("D11-G123456", "D110-G326030306", "D110_M-H322063", "D11_H-F1234", "D11S", "D101-A1")) {
             assertTrue(n, Found.isCompatible(n)); assertTrue(n, Found.isNiimbot(n))

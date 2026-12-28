@@ -419,7 +419,33 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun confirmRoll() = chooseRoll(doc.paper)
 
+    /** Zuletzt gemeldete Rolle (Barcode, gemessene Größe), damit eine Handauswahl bis zum Rollenwechsel gilt. */
+    private var reported: Pair<String?, Pair<Int, Int>?>? = null
+
+    /**
+     * NIIMBOT meldet je nach Modell die Maße oder nur den Barcode der Rolle. Zum Barcode merkt sich die App die
+     * bestätigte Größe; ist er neu, gilt die Rolle als unbekannt und der Druckdialog fragt nach.
+     */
+    private fun onRollReported(r: Niimbot.Roll) {
+        val key = r.barcode to r.size
+        if (key == reported) return
+        reported = key
+        val known = r.barcode?.let { prefs.getString("label@$it", null) }?.split("x")?.mapNotNull { it.toIntOrNull() }
+            ?.takeIf { it.size == 2 }?.let { (l, t) -> l to t }
+        val size = known ?: r.size
+        if (size != null) applyRoll(Paper(size.first, size.second))
+        else if (r.barcode != null) { roll = null; prefs.edit { remove("rollL") } }
+    }
+
+    fun refreshRoll() { if (!printing) viewModelScope.launch { printer.refreshRoll() } }
+
     fun chooseRoll(p: Paper) {
+        applyRoll(p)
+        val barcode = printer.info.value.roll?.barcode
+        if (barcode != null && !p.endless) prefs.edit { putString("label@$barcode", "${p.lengthMm}x${p.tapeMm}") }
+    }
+
+    private fun applyRoll(p: Paper) {
         roll = p.lengthMm to p.tapeMm; rollEndless = p.endless; rollAuto = p.endless && p.autoLength
         prefs.edit { putInt("rollL", p.lengthMm); putInt("rollT", p.tapeMm); putBoolean("rollE", rollEndless); putBoolean("rollA", rollAuto) }
     }
@@ -489,6 +515,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var offsetY by mutableStateOf(prefs.getInt(tuning("offY"), 0))
         private set
     private var scanJob: Job? = null
+
+    init { viewModelScope.launch { printer.info.collect { i -> i.roll?.let(::onRollReported) } } }
+
     private var printJob: Job? = null
 
     var skew by mutableStateOf(prefs.getInt(tuning("skew"), 0))

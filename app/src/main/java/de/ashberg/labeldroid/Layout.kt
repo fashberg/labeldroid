@@ -113,6 +113,7 @@ object Layout {
     }
 
     val LENGTHS = 10..200
+    val TAPES = 6..16
 
     /** Kürzt oder verlängert Endlosband auf den Inhalt. Rahmen, Flächen und Linien über die ganze Länge wachsen mit. */
     fun fitLength(d: Doc): Doc {

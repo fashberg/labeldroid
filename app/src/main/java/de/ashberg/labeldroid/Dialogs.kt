@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-private val TAPES = 6..16
 val PRESETS = listOf(
     22 to 12, 24 to 12, 30 to 12, 40 to 12, 50 to 12, 74 to 12, 35 to 13,
     22 to 14, 25 to 14, 28 to 14, 30 to 14, 40 to 14, 50 to 14, 75 to 14, 30 to 15, 40 to 15, 50 to 15, 109 to 11,
@@ -89,6 +88,7 @@ fun printerStatus(vm: EditorViewModel): String {
         }),
         info.battery?.let { stringResource(R.string.battery, it) },
         info.paper?.let { stringResource(if (it) R.string.paper_ok else R.string.paper_out) },
+        info.roll?.let { r -> r.left?.let { stringResource(R.string.labels_left, it, r.total) } },
     ).joinToString(" · ")
 }
 
@@ -165,7 +165,7 @@ fun SizeDialog(title: String, paper: Paper, marginDots: Int?, close: () -> Unit,
     var auto by remember { mutableStateOf(paper.autoLength || !paper.endless) }
     var margin by remember { mutableStateOf(marginDots) }
     val l = if (endless && auto) paper.lengthMm else length.toIntOrNull()?.takeIf { it in Layout.LENGTHS }
-    val t = tape.toIntOrNull()?.takeIf { it in TAPES }
+    val t = tape.toIntOrNull()?.takeIf { it in Layout.TAPES }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(title) },
@@ -356,6 +356,7 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
 /** Hinweise, die den Druck sperren: falsche Etikettmaße und unausgefüllte Vorlagenfelder. */
 @Composable
 private fun PrintChecks(vm: EditorViewModel) {
+    LaunchedEffect(Unit) { vm.refreshRoll() }
     if (vm.doc.elements.isEmpty()) Text(stringResource(R.string.label_empty), color = MaterialTheme.colorScheme.error)
     val open = vm.openPlaceholders
     if (open.isNotEmpty()) Text(

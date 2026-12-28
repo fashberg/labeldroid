@@ -140,7 +140,7 @@
     <string name="label_empty">Das Etikett ist leer.</string>
     <string name="battery">Akku %1$d %%</string>
     <string name="loaded_is">Eingelegt: %1$s</string>
-    <string name="roll_ask">Ist dieses Papier eingelegt: %1$s? Der Drucker kann das nicht selbst melden.</string>
+    <string name="roll_ask">Ist dieses Papier eingelegt: %1$s? Der Drucker meldet die Größe nicht.</string>
     <string name="roll_mismatch">Papier passt nicht: Eingelegt ist %1$s, dieses Etikett ist für %2$s.</string>
     <string name="roll_yes">Ja, eingelegt: %1$s</string>
     <string name="roll_adapt">Etikett anpassen: %1$s</string>
@@ -304,4 +304,6 @@
     <string name="too_hot">Der Drucker meldet: zu heiß. Bitte abkühlen lassen.</string>
     <string name="printer_error">Der Drucker meldet Fehler %1$d</string>
     <string name="no_endless">Mit NIIMBOT geht hier nur Papier mit Lücken. Bitte eine Etikettgröße wählen.</string>
+    <string name="labels_left">noch %1$d von %2$d</string>
+    <string name="no_chip">Der Drucker verweigert den Druck: kein gültiger NIIMBOT-Chip an der Rolle erkannt. Die Sperre sitzt im Drucker, nicht in der App.</string>
 </resources>
