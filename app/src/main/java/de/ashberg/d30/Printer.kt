@@ -1,0 +1,337 @@
+package de.ashberg.d30
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.content.Context
+import android.os.Build
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
+import java.util.UUID
+
+data class Found(val address: String, val name: String, val rssi: Int) {
+    companion object {
+        /** Modelle mit gleichem Protokoll: D30, D30S, D35, Q30, Q30S. */
+        private val MODELS = Regex("^(Phomemo[ _-]?)?(D30|D35|Q30)S?([ _-].*)?$", RegexOption.IGNORE_CASE)
+        fun isCompatible(name: String) = MODELS.matches(name.trim())
+    }
+}
+
+/** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
+@SuppressLint("MissingPermission")
+class Printer(private val ctx: Context) {
+    private val adapter get() = ctx.getSystemService(BluetoothManager::class.java)?.adapter
+
+    val available get() = adapter != null
+    val enabled get() = adapter?.isEnabled == true
+
+    fun scan() = callbackFlow {
+        val scanner = adapter?.bluetoothLeScanner
+        if (scanner == null) {
+            close(IOException(ctx.getString(R.string.bt_off))); return@callbackFlow
+        }
+        val cb = object : ScanCallback() {
+            override fun onScanResult(type: Int, r: ScanResult) {
+                val name = r.scanRecord?.deviceName ?: r.device.name ?: return
+                // Der D30 wirbt mit dem Dienst af30, daran ist er auch unter anderem Namen erkennbar.
+                val service = r.scanRecord?.serviceUuids.orEmpty().any { it.uuid == ADVERTISED }
+                if (service || Found.isCompatible(name)) trySend(Found(r.device.address, name, r.rssi))
+            }
+            override fun onScanFailed(code: Int) { close(IOException(ctx.getString(R.string.scan_failed, code))) }
+        }
+        scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb)
+        awaitClose { runCatching { scanner.stopScan(cb) } }
+    }
+
+    enum class State { DISCONNECTED, CONNECTING, CONNECTED }
+
+    /** Was der Drucker über sich meldet; null = (noch) unbekannt. */
+    data class Info(val battery: Int? = null, val paper: Boolean? = null, val firmware: String? = null, val serial: String? = null,
+        /** Ob der Drucker Statusmeldungen schickt; das tut er nur, wenn er gekoppelt ist. */
+        val status: Boolean = false)
+
+    val state = MutableStateFlow(State.DISCONNECTED)
+    val info = MutableStateFlow(Info())
+
+    private class Session(
+        val address: String, val gatt: BluetoothGatt, val link: Link,
+        val ch: BluetoothGattCharacteristic, val chunk: Int, val status: Boolean,
+    )
+
+    @Volatile private var live: Session? = null
+    private val mutex = Mutex()
+
+    private sealed interface Event {
+        data class State(val status: Int, val state: Int) : Event
+        data class Services(val status: Int) : Event
+        data class Mtu(val mtu: Int, val status: Int) : Event
+        data class Written(val status: Int) : Event
+        data class Descriptor(val status: Int) : Event
+    }
+
+    /** Meldungen des Druckers auf ff03: 1a 04 Akku, 1a 06 Papier, 1a 0f 0c fertig, 1a 0b b8 abgebrochen. */
+    private inner class Link : BluetoothGattCallback() {
+        val events = Channel<Event>(Channel.UNLIMITED)
+        val done = Channel<Boolean>(Channel.UNLIMITED)
+
+        override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
+            events.trySend(Event.State(status, state))
+            if (state == BluetoothProfile.STATE_DISCONNECTED && live?.link === this) drop()
+        }
+        override fun onServicesDiscovered(g: BluetoothGatt, status: Int) { events.trySend(Event.Services(status)) }
+        override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) { events.trySend(Event.Mtu(mtu, status)) }
+        override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
+            events.trySend(Event.Written(status))
+        }
+        override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
+            events.trySend(Event.Descriptor(status))
+        }
+        @Deprecated("Bis Android 12")
+        @Suppress("DEPRECATION")
+        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) { status(c.value ?: return) }
+        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(value)
+
+        private fun status(v: ByteArray) {
+            if (v.size < 3 || v[0].toInt() != 0x1a) return
+            val b = v[2].toInt() and 0xFF
+            when (v[1].toInt()) {
+                0x04 -> {
+                    val percent = when (b) { 0xa4 -> 0; 0xa3 -> 3; 0xa2 -> 5; 0xa1 -> 10; else -> b.takeIf { it <= 100 } }
+                    info.update { it.copy(battery = percent) }
+                }
+                0x06 -> info.update { it.copy(paper = b != 0x88) }
+                0x07 -> info.update { it.copy(firmware = v.drop(2).joinToString(".") { x -> (x.toInt() and 0xFF).toString() }) }
+                0x08 -> info.update { it.copy(serial = String(v, 2, v.size - 2, Charsets.US_ASCII).filter { c -> c in '!'..'~' }) }
+                0x0b -> if (b == 0xb8) done.trySend(false)
+                0x0f -> if (b == 0x0c) done.trySend(true)
+            }
+        }
+
+        /** Wartet auf das nächste Ereignis vom Typ T; ein Verbindungsabbruch wird zum Fehler. */
+        suspend inline fun <reified T : Event> await(ms: Long, step: Int): T = try {
+            withTimeout(ms) {
+                while (true) {
+                    val e = events.receive()
+                    if (e is T) return@withTimeout e
+                    if (e is Event.State && e.state == BluetoothProfile.STATE_DISCONNECTED)
+                        throw IOException(ctx.getString(R.string.conn_lost, e.status))
+                }
+                @Suppress("UNREACHABLE_CODE") error("")
+            }
+        } catch (_: TimeoutCancellationException) {
+            throw IOException(ctx.getString(R.string.timed_out, ctx.getString(step)))
+        }
+    }
+
+    private class NoStatus : IOException()
+
+    /** Verbindet und bleibt verbunden, bis [disconnect] gerufen wird oder der Drucker ausgeht. */
+    suspend fun connect(address: String, attempts: Int = 3, pair: Boolean = false) = mutex.withLock {
+        if (pair || live?.address != address) open(address, attempts, pair)
+        Unit
+    }
+
+    fun disconnect() { live?.gatt?.disconnect(); drop() }
+
+    private fun drop() {
+        val s = live
+        live = null
+        s?.gatt?.close()
+        state.value = State.DISCONNECTED
+        info.value = Info()
+    }
+
+    /**
+     * Das Abonnieren der Statusmeldungen löst bei ungekoppeltem Drucker die Kopplungsanfrage von Android aus.
+     * Drucken geht auch ohne, deshalb nur bei bestehender Kopplung oder auf Wunsch ([pair]).
+     */
+    private suspend fun open(address: String, attempts: Int, pair: Boolean = false): Session {
+        disconnect()
+        state.value = State.CONNECTING
+        try {
+            val device = (adapter ?: throw IOException(ctx.getString(R.string.no_bt))).getRemoteDevice(address)
+            val s = try {
+                session(device, pair || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000)
+            } catch (_: NoStatus) {
+                // Nach einer hängenden Anmeldung ist die Verbindung blockiert, daher neu und ohne Status.
+                delay(500)
+                session(device, false, attempts, 0)
+            }
+            live = s
+            info.value = Info(status = s.status)
+            state.value = State.CONNECTED
+            if (s.status) for (q in listOf(0x08, 0x11, 0x07, 0x09)) query(s, q)
+            return s
+        } catch (e: Throwable) {
+            disconnect()
+            throw e
+        }
+    }
+
+    private suspend fun query(s: Session, code: Int) = write(s.gatt, s.link, s.ch, byteArrayOf(0x1f, 0x11, code.toByte()))
+
+    private suspend fun session(device: BluetoothDevice, useStatus: Boolean, attempts: Int, statusTimeout: Long): Session {
+        val link = Link()
+        val gatt = connect(device, link, attempts)
+        try {
+            gatt.requestMtu(247)
+            // Ohne Antwort geht es mit der Mindestgröße weiter; ein Abbruch fällt bei der Dienstsuche auf.
+            val mtu = runCatching { link.await<Event.Mtu>(3000, R.string.step_connect) }.getOrNull()
+                ?.takeIf { it.status == BluetoothGatt.GATT_SUCCESS }?.mtu ?: 23
+            currentCoroutineContext().ensureActive()
+            if (!gatt.discoverServices()) throw IOException(ctx.getString(R.string.conn_failed, -1))
+            val services = link.await<Event.Services>(15000, R.string.step_connect)
+            if (services.status != BluetoothGatt.GATT_SUCCESS)
+                throw IOException(ctx.getString(R.string.conn_failed, services.status))
+            val service = gatt.getService(SERVICE)
+            val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_d30))
+            val status = useStatus && service.getCharacteristic(NOTIFY)?.let { subscribe(gatt, link, it, statusTimeout) } == true
+            return Session(device.address, gatt, link, ch, minOf(128, mtu - 3), status)
+        } catch (e: Throwable) {
+            gatt.disconnect()
+            gatt.close()
+            throw e
+        }
+    }
+
+    /**
+     * [endless] stellt die Papierart um; null lässt sie, wie sie ist. Die Kommandos sind vom M110 bekannt (0a = Lücken,
+     * 0b = endlos), die Original-App schickt 0a auch an den D30.
+     */
+    suspend fun print(address: String, data: ByteArray, copies: Int, endless: Boolean?, onProgress: (Float) -> Unit) = mutex.withLock {
+        var s = live?.takeIf { it.address == address } ?: open(address, 3)
+        try {
+            s = checkPaper(s, address)
+            if (endless != null) query(s, if (endless) 0x0b else 0x0a)
+            send(s, data, copies, onProgress)
+        } catch (e: Throwable) {
+            // Nach einem Abbruch mitten im Bild ist der Zustand des Druckers unklar: neu verbinden.
+            if (e !is NoPaper) disconnect()
+            throw e
+        }
+    }
+
+    private class NoPaper(message: String) : IOException(message)
+
+    /** Prüft das Papier; war eine alte Verbindung unbemerkt tot, wird einmal neu verbunden. */
+    private suspend fun checkPaper(old: Session, address: String): Session {
+        var s = old
+        if (!s.status) return s
+        info.update { it.copy(paper = null) }
+        try { query(s, 0x11) } catch (_: IOException) { s = open(address, 3) }
+        val paper = withTimeoutOrNull(1000) { info.first { it.paper != null }.paper }
+        if (paper == false) throw NoPaper(ctx.getString(R.string.no_paper))
+        return s
+    }
+
+    private suspend fun send(s: Session, data: ByteArray, copies: Int, onProgress: (Float) -> Unit) {
+        val total = data.size.toLong() * copies
+        val lengthMm = (data.size - PrintEncoder.HEADER_SIZE - 3) / (HEAD_DOTS / 8) / DOTS_PER_MM
+        var sent = 0L
+        repeat(copies) {
+            while (s.link.done.tryReceive().isSuccess) { /* alte Meldungen verwerfen */ }
+            write(s.gatt, s.link, s.ch, data.copyOf(PrintEncoder.HEADER_SIZE))
+            var i = PrintEncoder.HEADER_SIZE
+            while (i < data.size) {
+                // Das 3-Byte-Endkommando geht als eigenes Paket raus.
+                val limit = if (i < data.size - 3) data.size - 3 else data.size
+                val end = minOf(i + s.chunk, limit)
+                write(s.gatt, s.link, s.ch, data.copyOfRange(i, end))
+                i = end
+                onProgress((sent + i).toFloat() / total)
+            }
+            sent += data.size
+            if (s.status) {
+                // Fehlt die Fertigmeldung, gilt der Druck nach großzügiger Wartezeit trotzdem als erledigt.
+                if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false)
+                    throw IOException(ctx.getString(R.string.print_aborted))
+                if (info.value.paper == false) throw NoPaper(ctx.getString(R.string.no_paper))
+            } else delay(1500)
+        }
+        if (s.status) query(s, 0x08)
+    }
+
+    @Suppress("DEPRECATION")
+    private suspend fun subscribe(g: BluetoothGatt, link: Link, ch: BluetoothGattCharacteristic, timeout: Long): Boolean {
+        val d = ch.getDescriptor(CCCD) ?: return false
+        if (!g.setCharacteristicNotification(ch, true)) return false
+        val on = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+        val started = if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, on) == BluetoothStatusCodes.SUCCESS
+            else { d.value = on; g.writeDescriptor(d) }
+        if (!started) return false
+        val r = try { link.await<Event.Descriptor>(timeout, R.string.step_connect) } catch (_: IOException) { throw NoStatus() }
+        return r.status == BluetoothGatt.GATT_SUCCESS
+    }
+
+    /** Der erste GATT-Verbindungsversuch scheitert unter Android gern mit Status 133. */
+    private suspend fun connect(device: BluetoothDevice, link: Link, attempts: Int): BluetoothGatt {
+        var last: IOException? = null
+        repeat(attempts) {
+            while (link.events.tryReceive().isSuccess) { /* alte Ereignisse verwerfen */ }
+            val gatt = device.connectGatt(ctx, false, link, BluetoothDevice.TRANSPORT_LE)
+                ?: throw IOException(ctx.getString(R.string.conn_failed, -1))
+            var ok = false
+            try {
+                val s = link.await<Event.State>(12000, R.string.step_connect)
+                if (s.state == BluetoothProfile.STATE_CONNECTED && s.status == BluetoothGatt.GATT_SUCCESS) {
+                    ok = true
+                    return gatt
+                }
+                last = IOException(ctx.getString(R.string.conn_failed, s.status))
+            } catch (e: IOException) {
+                last = e
+            } finally {
+                if (!ok) { gatt.disconnect(); gatt.close() }
+            }
+            delay(500)
+        }
+        throw last!!
+    }
+
+    @Suppress("DEPRECATION")
+    private suspend fun write(g: BluetoothGatt, link: Link, ch: BluetoothGattCharacteristic, bytes: ByteArray) {
+        val type = if (ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        val started = if (Build.VERSION.SDK_INT >= 33) {
+            g.writeCharacteristic(ch, bytes, type) == BluetoothStatusCodes.SUCCESS
+        } else {
+            ch.writeType = type
+            ch.value = bytes
+            g.writeCharacteristic(ch)
+        }
+        if (!started) throw IOException(ctx.getString(R.string.send_failed, -1))
+        val r = link.await<Event.Written>(10000, R.string.step_send)
+        if (r.status != BluetoothGatt.GATT_SUCCESS) throw IOException(ctx.getString(R.string.send_failed, r.status))
+    }
+
+    private companion object {
+        val ADVERTISED: UUID = UUID.fromString("0000af30-0000-1000-8000-00805f9b34fb")
+        val SERVICE: UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")
+        val WRITE: UUID = UUID.fromString("0000ff02-0000-1000-8000-00805f9b34fb")
+        val NOTIFY: UUID = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb")
+        val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+    }
+}

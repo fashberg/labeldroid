@@ -1,0 +1,43 @@
+# D30droid (`de.ashberg.d30`)
+
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 über Bluetooth LE.
+
+## Bauen
+JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
+
+## Aufbau
+- `Model.kt` Dokument und Elemente (Druckpunkte, 8 pro mm), JSON
+- `Layout.kt` Einrasten, Ausrichten, Verteilen (reines Kotlin, getestet)
+- `Renderer.kt` Schwarzweißbild für Vorschau und Druck
+- `PrintEncoder.kt` / `Printer.kt` Druckdaten und BLE (Dienst `ff00`, Characteristic `ff02`)
+- `EditorViewModel.kt`, `EditorScreen.kt`, `LabelCanvas.kt`, `Dialogs.kt` Bedienung
+
+Protokoll nach phomemo-d30-web-bluetooth und phomemo_d30.
+Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://github.com/source-foundry/Hack.
+
+## Bibliothek (ab 1.1)
+- `Library.kt`, `LibraryDialog.kt` Letzte (max. 50), Gespeichert, Vorlagen
+- `Templates.kt` 100 Vorlagen; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
+- `Decor.kt` Zierrahmen und Zierlinien
+- Der D30 meldet Papier, Akku und Druckende, aber keine Etikettmaße. Die App merkt sich daher die eingelegte Rolle.
+- Gerätetests: `./gradlew connectedDebugAndroidTest`
+
+## Sprachen (ab 1.2)
+Englisch in `res/values`, Deutsch in `res/values-de`, Vorlagentexte in `Templates.kt` (de) und `TemplatesEn.kt` (en).
+
+## Größen und Verbindung (ab 1.3)
+- `Templates.build(…, lengthMm, tapeMm)` setzt jede Vorlage für die jeweilige Etikettgröße; Unlesbares (unter `MIN_SIZE`) entfällt dort.
+- `Renderer.adapt` passt bestehende Etiketten an andere Maße an, Ornamente werden neu gezeichnet statt gestreckt.
+- `Printer` hält die Verbindung offen (`state`, `info`); im Hintergrund wird nach zwei Minuten getrennt.
+- Statusmeldungen (Akku, Papier) gibt es nur bei gekoppeltem Drucker; ohne Kopplung druckt die App ohne Rückmeldung.
+
+## Rahmen und Rand (ab 1.4)
+- Rahmen stehen gruppiert in `Decor.FRAME_GROUPS` und werden in `Decor.frame` gezeichnet; `Decor.around` legt einen um das ganze Etikett.
+- `Doc.marginX`: links und rechts 1 mm mehr Rand als oben und unten.
+- `PrintEncoder.encode(skew = …)` gleicht einen schief stehenden Druckkopf aus (ab 1.4.1).
+
+## Justieren (ab 1.5)
+`Calibration.kt` erzeugt ein Testetikett mit nummerierten Varianten für Seite, Höhe, Schräge und bedruckbaren Rand und rechnet die Antworten in Punkte um, `CalibrationDialog.kt` fragt sie ab.
+
+## Endlosband (ab 1.5)
+`Doc.endless` und `Doc.autoLength`; `Layout.fitLength` passt die Länge an den Inhalt an. Vor dem Druck geht `1f 11 0b` raus, vor dem nächsten Druck mit Lücken `1f 11 0a`. Die Kommandos sind vom M110 dokumentiert, beim D30 ist `0b` nicht bestätigt.

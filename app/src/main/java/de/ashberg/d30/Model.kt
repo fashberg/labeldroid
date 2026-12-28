@@ -1,0 +1,126 @@
+package de.ashberg.d30
+
+import androidx.annotation.StringRes
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** 203 dpi, also 8 Druckpunkte pro Millimeter. Alle Koordinaten im Dokument sind Druckpunkte. */
+const val DOTS_PER_MM = 8
+
+/** Der Druckkopf des D30 ist 96 Punkte (12 mm) breit. */
+const val HEAD_DOTS = 96
+
+enum class Kind(@param:StringRes val label: Int) {
+    TEXT(R.string.kind_text), QR(R.string.kind_qr), BARCODE(R.string.kind_barcode), IMAGE(R.string.kind_image), LINE(R.string.kind_line), RECT(R.string.kind_rect)
+}
+
+const val SYMBOL_FONT = "notoemoji"
+
+enum class HAlign { LEFT, CENTER, RIGHT }
+
+data class Box(val x: Float, val y: Float, val w: Float, val h: Float) {
+    val r get() = x + w
+    val b get() = y + h
+    val cx get() = x + w / 2
+    val cy get() = y + h / 2
+}
+
+/** x/y/w/h beschreiben die sichtbare Box nach der Drehung. rot zählt Vierteldrehungen im Uhrzeigersinn. */
+data class Element(
+    val id: Long,
+    val kind: Kind,
+    val x: Float = 0f,
+    val y: Float = 0f,
+    val w: Float = 0f,
+    val h: Float = 0f,
+    val rot: Int = 0,
+    val text: String = "",
+    val font: String = "sans",
+    val size: Float = 40f,
+    val bold: Boolean = false,
+    val italic: Boolean = false,
+    val align: HAlign = HAlign.CENTER,
+    val white: Boolean = false,
+    val filled: Boolean = false,
+    val stroke: Float = 3f,
+    val ean: Boolean = false,
+    val caption: Boolean = true,
+    val image: String = "",
+    val dither: Boolean = true,
+    val threshold: Int = 128,
+    /** Zierstil für Rahmen und Linien, siehe [Decor]. */
+    val style: String = "",
+    /** Unveränderter Vorlagentext: wird hervorgehoben und sperrt den Druck. */
+    val placeholder: Boolean = false,
+    /** Platz für den Inhalt. Texte mit maxH > 0 werden bei Änderungen automatisch eingepasst. */
+    val maxW: Float = 0f,
+    val maxH: Float = 0f,
+    val maxSize: Float = 0f,
+) {
+    val isSymbol get() = kind == Kind.TEXT && font == SYMBOL_FONT
+    val box get() = Box(x, y, w, h)
+}
+
+/** Papier im Drucker: einzelne Etiketten mit Lücken oder Endlosband, dessen Länge sich nach dem Inhalt richten kann. */
+data class Paper(val lengthMm: Int, val tapeMm: Int, val endless: Boolean = false, val autoLength: Boolean = false)
+
+data class Doc(
+    val lengthMm: Int = 40,
+    val tapeMm: Int = 12,
+    val marginDots: Int = 8,
+    val elements: List<Element> = emptyList(),
+    val endless: Boolean = false,
+    /** Nur bei Endlosband: Die Länge folgt dem Inhalt, siehe [Layout.fitLength]. */
+    val autoLength: Boolean = false,
+) {
+    val paper get() = Paper(lengthMm, tapeMm, endless, autoLength)
+
+    val w get() = lengthMm * DOTS_PER_MM
+    /** Bedruckbare Höhe: höchstens so breit wie der Druckkopf. */
+    val h get() = minOf(tapeMm * DOTS_PER_MM, HEAD_DOTS)
+    val tapeDots get() = tapeMm * DOTS_PER_MM
+    /** Links und rechts 1 mm mehr Rand als oben und unten, weil der Vorschub ungenauer ist als der Druckkopf. */
+    val marginX get() = if (marginDots == 0) 0 else marginDots + DOTS_PER_MM
+}
+
+fun Doc.toJson(): String = JSONObject()
+    .put("version", 1).put("lengthMm", lengthMm).put("tapeMm", tapeMm).put("marginDots", marginDots)
+    .put("endless", endless).put("autoLength", autoLength)
+    .put("elements", JSONArray(elements.map { e ->
+        JSONObject()
+            .put("id", e.id).put("kind", e.kind.name)
+            .put("x", e.x.toDouble()).put("y", e.y.toDouble()).put("w", e.w.toDouble()).put("h", e.h.toDouble())
+            .put("rot", e.rot).put("text", e.text).put("font", e.font).put("size", e.size.toDouble())
+            .put("bold", e.bold).put("italic", e.italic).put("align", e.align.name)
+            .put("white", e.white).put("filled", e.filled).put("stroke", e.stroke.toDouble())
+            .put("ean", e.ean).put("caption", e.caption)
+            .put("image", e.image).put("dither", e.dither).put("threshold", e.threshold)
+            .put("style", e.style).put("placeholder", e.placeholder)
+            .put("maxW", e.maxW.toDouble()).put("maxH", e.maxH.toDouble()).put("maxSize", e.maxSize.toDouble())
+    })).toString()
+
+fun docFromJson(json: String): Doc {
+    val o = JSONObject(json)
+    val list = o.getJSONArray("elements")
+    return Doc(
+        lengthMm = o.getInt("lengthMm"), tapeMm = o.getInt("tapeMm"), marginDots = o.getInt("marginDots"),
+        endless = o.optBoolean("endless"), autoLength = o.optBoolean("autoLength"),
+        elements = (0 until list.length()).map { i ->
+            val e = list.getJSONObject(i)
+            fun f(key: String) = e.getDouble(key).toFloat()
+            Element(
+                id = e.getLong("id"), kind = Kind.valueOf(e.getString("kind")),
+                x = f("x"), y = f("y"), w = f("w"), h = f("h"),
+                rot = e.getInt("rot"), text = e.getString("text"), font = e.getString("font"), size = f("size"),
+                bold = e.getBoolean("bold"), italic = e.getBoolean("italic"),
+                align = HAlign.valueOf(e.getString("align")),
+                white = e.getBoolean("white"), filled = e.getBoolean("filled"), stroke = f("stroke"),
+                ean = e.getBoolean("ean"), caption = e.getBoolean("caption"),
+                image = e.getString("image"), dither = e.getBoolean("dither"), threshold = e.getInt("threshold"),
+                style = e.optString("style"), placeholder = e.optBoolean("placeholder"),
+                maxW = e.optDouble("maxW", 0.0).toFloat(), maxH = e.optDouble("maxH", 0.0).toFloat(),
+                maxSize = e.optDouble("maxSize", 0.0).toFloat(),
+            )
+        },
+    )
+}

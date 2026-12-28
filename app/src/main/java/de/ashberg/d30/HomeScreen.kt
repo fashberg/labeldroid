@@ -1,0 +1,199 @@
+package de.ashberg.d30
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Date
+
+private enum class Page { NONE, LIBRARY, SETTINGS, ABOUT }
+
+/** Hauptmenü: neues Etikett, Bibliothek, letzte Etiketten, Einstellungen. */
+@Composable
+fun HomeScreen(vm: EditorViewModel) {
+    var page by rememberSaveable { mutableStateOf(Page.NONE) }
+    LaunchedEffect(Unit) { vm.loadLibrary() }
+    Scaffold { inner ->
+        Box(Modifier.padding(inner).fillMaxSize(), Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(16.dp),
+                Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (page != Page.SETTINGS) PrinterCard(vm)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BigButton(Icons.Default.Add, R.string.new_label, true, Modifier.weight(1f)) { vm.newDoc() }
+                    BigButton(Icons.Default.CollectionsBookmark, R.string.library, false, Modifier.weight(1f)) { page = Page.LIBRARY }
+                }
+                if (vm.doc.elements.isNotEmpty()) {
+                    Heading(R.string.continue_label)
+                    Tile(vm, vm.doc, vm.name ?: stringResource(R.string.untitled), size(vm.doc), null) {
+                        vm.screen = EditorViewModel.Screen.EDITOR
+                    }
+                }
+                Heading(R.string.last_labels)
+                val recent = vm.library.recent.filter { it.doc != vm.doc }.take(3)
+                val date = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
+                if (recent.isEmpty()) Text(stringResource(R.string.no_recent), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (e in recent) Box(Modifier.weight(1f)) {
+                        Tile(vm, e.doc, size(e.doc), date.format(Date(e.time)), null) { vm.openRecent(e.doc) }
+                    }
+                    repeat(3 - recent.size) { Spacer(Modifier.weight(1f)) }
+                }
+                HorizontalDivider()
+                MenuRow(Icons.Default.Settings, R.string.settings) { page = Page.SETTINGS }
+                MenuRow(Icons.Default.Info, R.string.about) { page = Page.ABOUT }
+            }
+        }
+    }
+    when (page) {
+        Page.LIBRARY -> LibraryDialog(vm) { page = Page.NONE }
+        Page.SETTINGS -> SettingsDialog(vm) { page = Page.NONE }
+        Page.ABOUT -> AboutDialog { page = Page.NONE }
+        Page.NONE -> Unit
+    }
+}
+
+private fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
+
+@Composable
+private fun Heading(id: Int) =
+    Text(stringResource(id), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun BigButton(icon: ImageVector, label: Int, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Card(onClick, modifier, colors = CardDefaults.cardColors(if (primary) c.primary else c.secondaryContainer,
+        if (primary) c.onPrimary else c.onSecondaryContainer)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+            Icon(icon, null, Modifier.size(32.dp))
+            Text(stringResource(label), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(icon: ImageVector, label: Int, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 4.dp),
+    Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+) {
+    Icon(icon, null)
+    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
+private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
+    val ctx = LocalContext.current
+    val withBluetooth = rememberBluetooth(vm)
+    var sizeDialog by remember { mutableStateOf(false) }
+    val dismiss = { if (!vm.printing) { vm.stopScan(); vm.printError = null; close() } }
+    FullScreen(stringResource(R.string.settings), dismiss) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Heading(R.string.printer)
+            PrinterPicker(vm, withBluetooth)
+            if (vm.device != null && !vm.printing) TextButton({ vm.forgetPrinter() }) { Text(stringResource(R.string.forget)) }
+            HorizontalDivider()
+
+            Heading(R.string.loaded_labels)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(vm.rollPaper?.let { paperName(it) } ?: stringResource(R.string.not_set), Modifier.weight(1f))
+                TextButton({ sizeDialog = true }) { Text(stringResource(R.string.change)) }
+            }
+            HorizontalDivider()
+
+            Heading(R.string.fine_tuning)
+            val ready = vm.device != null && vm.roll != null
+            var calibrate by rememberSaveable { mutableStateOf(false) }
+            Button({ calibrate = true }, Modifier.fillMaxWidth(), enabled = ready && !vm.printing && vm.roll!!.first >= Calibration.MIN_LENGTH) {
+                Text(stringResource(R.string.calibrate))
+            }
+            if (calibrate) CalibrationDialog(vm) { calibrate = false }
+            PrintTuning(vm)
+            OutlinedButton({ withBluetooth { vm.printTest() } }, enabled = ready && !vm.printing) { Text(stringResource(R.string.test_print)) }
+            Text(stringResource(if (ready) R.string.test_hint else R.string.test_needs), style = MaterialTheme.typography.bodySmall)
+            PrintStatus(vm)
+            HorizontalDivider()
+
+            Heading(R.string.editor)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.snap_long), Modifier.weight(1f))
+                Switch(vm.snapping, { vm.toggleSnapping() })
+            }
+            HorizontalDivider()
+
+            Heading(R.string.language)
+            Text(stringResource(R.string.language_sys))
+            if (Build.VERSION.SDK_INT >= 33) TextButton({
+                runCatching { ctx.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", ctx.packageName, null))) }
+            }) { Text(stringResource(R.string.change)) }
+        }
+    }
+    if (sizeDialog) SizeDialog(
+        stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
+    ) { p, _ -> vm.chooseRoll(p) }
+}
+
+private const val AUTHOR = "Folke Ashberg"
+
+@Composable
+private fun AboutDialog(close: () -> Unit) {
+    val uri = LocalUriHandler.current
+    var licenses by remember { mutableStateOf(false) }
+    FullScreen(stringResource(R.string.about), close) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.tagline))
+            Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+            Text(stringResource(R.string.by, AUTHOR), style = MaterialTheme.typography.titleMedium)
+            Button({ runCatching { uri.openUri("https://www.ashberg.de") } }) { Text("www.ashberg.de") }
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.about_free), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.not_affiliated), style = MaterialTheme.typography.bodySmall)
+            TextButton({ licenses = true }) { Text(stringResource(R.string.licenses)) }
+        }
+    }
+    if (licenses) LicensesDialog { licenses = false }
+}
+
+@Composable
+private fun LicensesDialog(close: () -> Unit) {
+    val assets = LocalContext.current.assets
+    val files = remember { assets.list("licenses").orEmpty().sorted() }
+    var open by remember { mutableStateOf<String?>(null) }
+    FullScreen(stringResource(R.string.licenses), close) {
+        LazyColumn(contentPadding = PaddingValues(16.dp)) {
+            items(files, key = { it }) { f ->
+                Column(Modifier.fillMaxWidth().clickable { open = if (open == f) null else f }.padding(vertical = 10.dp)) {
+                    Text(f.removeSuffix(".txt"))
+                    if (open == f) Text(remember(f) { assets.open("licenses/$f").bufferedReader().readText() },
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}

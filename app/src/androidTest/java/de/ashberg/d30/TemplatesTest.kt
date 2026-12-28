@@ -1,0 +1,124 @@
+package de.ashberg.d30
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class TemplatesTest {
+    private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+    private val fonts = Fonts(ctx)
+    private val renderer = Renderer(ctx, fonts)
+    private fun build(lang: String, l: Int, t: Int = 12) = Templates.build(renderer, lang, l, t)
+
+    private fun check(all: List<Template>, min: Float): List<String> {
+        val problems = mutableListOf<String>()
+        val known = fonts.all.map { it.id } + SYMBOL_FONT
+        for (t in all) {
+            val id = "${t.doc.lengthMm}×${t.doc.tapeMm} ${t.name}"
+            val content = t.doc.elements.filter { it.kind != Kind.RECT }
+            if (content.none { it.placeholder }) problems += "$id: kein Platzhalter"
+            for (e in content) {
+                if (e.font !in known) problems += "$id: Schrift ${e.font}"
+                if (e.x < 4 || e.y < 4 || e.box.r > t.doc.w - 4 || e.box.b > t.doc.h - 4) problems += "$id: „${e.text}“ am Rand"
+                if (e.kind == Kind.TEXT && e.size < min) problems += "$id: „${e.text}“ zu klein (${e.size})"
+            }
+            problems += overlaps(t.doc).map { "$id: $it" }
+        }
+        return problems
+    }
+
+    private fun overlaps(d: Doc): List<String> {
+        val c = d.elements.filter { it.kind != Kind.RECT }
+        return c.flatMapIndexed { i, a -> c.drop(i + 1).filter { b ->
+            minOf(a.box.r, b.box.r) - maxOf(a.x, b.x) > 1 && minOf(a.box.b, b.box.b) - maxOf(a.y, b.y) > 1
+        }.map { b -> "„${a.text}“/„${b.text}“ überlappen" } }
+    }
+
+    @Test fun templatesAreCompleteAndTidy() {
+        val all = build("de", 40) + build("en", 40)
+        assertEquals(200, all.size)
+        assertEquals(emptySet<String>(), Templates.untranslated(renderer))
+        assertEquals("", check(all, 14f).joinToString("\n"))
+    }
+
+    @Test fun templatesFitEverySize() {
+        val problems = mutableListOf<String>()
+        for (lang in listOf("de", "en")) for ((l, t) in listOf(22 to 12, 30 to 14, 50 to 14, 75 to 14, 30 to 8, 25 to 14, 35 to 13, 109 to 11)) {
+            val list = build(lang, l, t)
+            android.util.Log.i("D30Test", "$lang $l×$t: ${list.size} Vorlagen")
+            if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen"
+            if (list.size < (if (l == 22 || t == 8) 60 else 95)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
+            problems += check(list, Templates.MIN_SIZE)
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test fun adaptKeepsContentOnLabel() {
+        val problems = mutableListOf<String>()
+        for (from in listOf(22, 40, 75)) for (t in build("de", from)) for (to in listOf(22, 30, 50, 75)) {
+            val d = renderer.adapt(t.doc, to, 14)
+            for (e in d.elements) if (e.x < -1 || e.y < -1 || e.box.r > d.w + 1 || e.box.b > d.h + 1)
+                problems += "${t.name} $from→$to ${e.kind} „${e.text}“ ${e.box}"
+            problems += overlaps(d).map { "${t.name} $from→$to $it" }
+        }
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
+    @Test fun adaptScalesFreeText() {
+        fun doc(l: Int, x: (Doc, Element) -> Float) = Doc(l).let { d ->
+            val e = renderer.fitSize(Element(1, Kind.TEXT, text = "D30", size = 64f))
+            d.copy(elements = listOf(e.copy(x = x(d, e), y = (d.h - e.h) / 2)))
+        }
+        val centered = doc(40) { d, e -> (d.w - e.w) / 2 }
+        val big = renderer.adapt(centered, 50, 12).elements[0]
+        assertEquals(80f, big.size, 0.5f); assertEquals(200f, big.box.cx, 1f); assertEquals(48f, big.box.cy, 1f)
+        assertEquals(8f, renderer.adapt(doc(40) { _, _ -> 8f }, 50, 12).elements[0].x, 0.5f)
+        val right = renderer.adapt(doc(40) { d, e -> d.w - 8 - e.w }, 30, 12)
+        assertEquals(right.w - 8f, right.elements[0].box.r, 0.5f)
+    }
+
+    @Test fun recentKeepsFiftyWithoutDuplicates() {
+        val lib = Library(object : android.content.ContextWrapper(ctx) {
+            override fun getFilesDir() = File(ctx.cacheDir, "libtest").apply { mkdirs() }
+        })
+        repeat(53) { lib.addRecent(Doc(lengthMm = 10 + it)); Thread.sleep(2) }
+        assertEquals(50, lib.recent.size)
+        assertEquals(62, lib.recent.first().doc.lengthMm)
+        lib.addRecent(Doc(lengthMm = 40))
+        assertEquals(50, lib.recent.size)
+        assertEquals(40, lib.recent.first().doc.lengthMm)
+        File(ctx.cacheDir, "libtest").deleteRecursively()
+    }
+
+    @Test fun contactSheets() {
+        val p = Paint().apply { textSize = 13f }
+        fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8) {
+            val cw = docs.maxOf { it.second.w } + 10
+            val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * 122, Bitmap.Config.ARGB_8888)
+            val c = Canvas(b).apply { drawColor(Color.LTGRAY) }
+            docs.forEachIndexed { i, (n, d) ->
+                val x = i % cols * cw + 5f; val y = i / cols * 122f
+                c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), x, y + 20, null)
+            }
+            File(ctx.filesDir, name).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val cal = listOf(20 to 12, 22 to 12, 30 to 15, 40 to 12, 30 to 8, 75 to 12)
+            .map { (l, t) -> "$l×$t" to Calibration.label(renderer, l, t) }
+        for ((n, d) in cal) for (e in d.elements)
+            assertTrue("$n $e", e.x >= 0 && e.y >= 0 && e.box.r <= d.w && e.box.b <= d.h && (e.kind != Kind.TEXT || e.size >= 9))
+        sheet("cal.png", cal, 2)
+        for (l in listOf(22, 30, 75)) sheet("size$l.png", build("de", l).map { it.name to it.doc }, if (l == 75) 4 else 10)
+        sheet("adapted.png", build("de", 40).filterIndexed { i, _ -> i % 5 == 0 }
+            .flatMap { t -> listOf(22, 40, 75).map { "${t.name} $it" to renderer.adapt(t.doc, it, 12) } }, 6)
+        sheet("decor.png", listOf(22, 30, 75).flatMap { l -> Decor.FRAMES.map { (s, n) -> ctx.getString(n) to Doc(l).let { it.copy(elements = listOf(Decor.around(it, s))) } } } +
+            Decor.LINES.map { (s, n) -> ctx.getString(n) to Doc(elements = listOf(renderer.fitSize(Element(1, Kind.LINE, 30f, 40f, 260f, style = s)))) })
+    }
+}

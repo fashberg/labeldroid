@@ -1,0 +1,629 @@
+package de.ashberg.d30
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.provider.MediaStore
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.max
+
+class EditorViewModel(app: Application) : AndroidViewModel(app) {
+    enum class Screen { HOME, EDITOR }
+
+    var screen by mutableStateOf(Screen.HOME)
+
+    fun str(id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
+
+    val fonts = Fonts(app)
+    val renderer = Renderer(app, fonts)
+    val printer = Printer(app)
+    private val prefs = app.getSharedPreferences("d30", 0)
+    private val autosave = File(app.filesDir, "current.json")
+
+    var doc by mutableStateOf(runCatching { docFromJson(autosave.readText()) }.getOrElse { sample() })
+        private set
+    val bitmap by derivedStateOf { renderer.render(doc) }
+
+    /** Reihenfolge der Auswahl; das erste Element ist die Referenz beim Ausrichten. */
+    var selection by mutableStateOf(emptyList<Long>())
+        private set
+    val selected get() = selection.mapNotNull { id -> doc.elements.find { it.id == id } }
+    var guides by mutableStateOf(emptyList<Guide>())
+        private set
+    var snapping by mutableStateOf(prefs.getBoolean("snap", true))
+        private set
+    var message by mutableStateOf<String?>(null)
+
+    private fun sample(): Doc {
+        val d = Doc()
+        val e = renderer.fitSize(Element(1, Kind.TEXT, text = "D30", size = 64f, bold = true))
+        return d.copy(elements = listOf(e.copy(x = (d.w - e.w) / 2, y = (d.h - e.h) / 2)))
+    }
+
+    fun save() {
+        runCatching { autosave.writeText(doc.toJson()) }
+        prefs.edit { putString("docName", name); putBoolean("dirty", dirty) }
+    }
+
+    fun toggleSnapping() { snapping = !snapping; prefs.edit { putBoolean("snap", snapping) } }
+
+    // ---- Rückgängig ---------------------------------------------------------------------------
+
+    private var undo by mutableStateOf(emptyList<Doc>())
+    private var redo by mutableStateOf(emptyList<Doc>())
+    private var lastKey: String? = null
+    private var lastTime = 0L
+    val canUndo get() = undo.isNotEmpty()
+    val canRedo get() = redo.isNotEmpty()
+
+    /** Änderungen mit gleichem [key] kurz hintereinander (Tippen, Regler) ergeben einen Schritt. */
+    private fun change(key: String? = null, wanted: Doc) {
+        val new = Layout.fitLength(wanted)
+        if (new == doc) return
+        val now = SystemClock.uptimeMillis()
+        if (key == null || key != lastKey || now - lastTime > 1000) undo = (undo + doc).takeLast(100)
+        lastKey = key; lastTime = now
+        redo = emptyList()
+        doc = new
+    }
+
+    fun undo() {
+        val d = undo.lastOrNull() ?: return
+        redo = redo + doc; undo = undo.dropLast(1); restore(d)
+    }
+
+    fun redo() {
+        val d = redo.lastOrNull() ?: return
+        undo = undo + doc; redo = redo.dropLast(1); restore(d)
+    }
+
+    private fun restore(d: Doc) {
+        lastKey = null
+        doc = d
+        selection = selection.filter { id -> d.elements.any { it.id == id } }
+    }
+
+    // ---- Auswahl ------------------------------------------------------------------------------
+
+    fun select(id: Long?) { selection = listOfNotNull(id) }
+    fun toggle(id: Long) { selection = if (id in selection) selection - id else selection + id }
+    fun selectAll() { selection = selection + doc.elements.map { it.id }.filter { it !in selection } }
+
+    /** Das kleinste getroffene Element gewinnt, damit Inhalte in Rahmen erreichbar bleiben. */
+    fun hit(x: Float, y: Float, slop: Float): Long? = doc.elements.asReversed()
+        .filter { x >= it.x - slop && x <= it.box.r + slop && y >= it.y - slop && y <= it.box.b + slop }
+        .minByOrNull { it.w * it.h }?.id
+
+    // ---- Bearbeiten ---------------------------------------------------------------------------
+
+    /** Übernimmt eine neue Größe, ohne dass zentrierte oder bündige Elemente ihre Lage verlieren. */
+    private fun refit(old: Element, changed: Element, d: Doc = doc): Element {
+        val n = renderer.fitSize(changed)
+        val m = d.marginDots.toFloat()
+        val fallback = if (n.kind == Kind.TEXT && n.rot == 0) n.align.ordinal / 2f else 0f
+        val fallbackY = if (n.kind == Kind.TEXT && n.maxH > 0) 0.5f else 0f
+        return n.copy(
+            x = Layout.reanchor(old.x, old.w, n.w, d.w.toFloat(), d.w.toFloat(), d.marginX.toFloat(), fallback),
+            y = Layout.reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), m, fallbackY),
+        )
+    }
+
+    private fun mapSelected(f: (Element) -> Element) =
+        doc.copy(elements = doc.elements.map { if (it.id in selection) f(it) else it })
+
+    fun edit(key: String? = null, f: (Element) -> Element) =
+        change(key?.let { "$it$selection" }, mapSelected { old ->
+            var n = f(old)
+            if (n.text != old.text) n = n.copy(placeholder = false)
+            // Eine von Hand gewählte Größe beendet das automatische Einpassen.
+            if (n.size != old.size) n = n.copy(maxW = 0f, maxH = 0f)
+            if (n.kind == Kind.TEXT && n.maxH > 0) n = renderer.fitInto(n, n.maxW, n.maxH, n.maxSize)
+            refit(old, n)
+        })
+
+    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null) {
+        val margin = doc.marginDots
+        val availH = (doc.h - 2 * margin).toFloat()
+        val availW = (doc.w - 2 * doc.marginX).toFloat()
+        val base = Element((doc.elements.maxOfOrNull { it.id } ?: 0) + 1, kind)
+        val e = renderer.fitSize(when (kind) {
+            Kind.TEXT -> if (symbol != null) base.copy(text = symbol, font = SYMBOL_FONT, size = 64f, bold = true)
+                else base.copy(text = "Text", size = 40f)
+            Kind.QR -> base.copy(text = "https://", w = availH, h = availH, maxW = availH)
+            Kind.BARCODE -> base.copy(text = "12345678", w = availW, h = availH, maxW = availW)
+            Kind.IMAGE -> {
+                val h = minOf(availH, availW / aspect)
+                base.copy(image = image, w = h * aspect, h = h)
+            }
+            Kind.LINE -> base.copy(w = availW, h = 3f)
+            Kind.RECT -> base.copy(w = availW, h = availH)
+        })
+        // Mitwachsendes Band hat keinen freien Platz, dort kommt Neues ans Ende.
+        val x = if (doc.endless && doc.autoLength && doc.elements.isNotEmpty() && kind != Kind.LINE)
+            Layout.bounds(doc.elements.filter { it.kind != Kind.RECT }.ifEmpty { doc.elements }.map { it.box }).r + 8
+        else Layout.freeStart(e.w, doc.elements.map { it.x to it.box.r }, doc.w.toFloat(), doc.marginX.toFloat())
+        change(null, doc.copy(elements = doc.elements + e.copy(x = x, y = (doc.h - e.h) / 2)))
+        select(e.id)
+    }
+
+    /** Der Rahmen, den die Rahmengalerie ersetzt: der ausgewählte, sonst einer, der das ganze Etikett umfasst. */
+    val currentFrame get() = selected.singleOrNull()?.takeIf { it.kind == Kind.RECT }
+        ?: doc.elements.find { it.kind == Kind.RECT && !it.filled && it.w >= 0.8f * doc.w && it.h >= 0.8f * doc.h }
+
+    /** Tauscht den vorhandenen Rahmen oder legt einen neuen um das ganze Etikett, hinter alle anderen Elemente. */
+    fun setFrame(style: String) {
+        val old = currentFrame
+        val e = old?.copy(style = style, filled = false) ?: Decor.around(doc, style)
+            .copy(id = (doc.elements.maxOfOrNull { it.id } ?: 0) + 1)
+        change(null, doc.copy(elements = if (old == null) listOf(e) + doc.elements else doc.elements.map { if (it.id == e.id) e else it }))
+        select(e.id)
+    }
+
+    fun delete() {
+        change(null, doc.copy(elements = doc.elements.filter { it.id !in selection }))
+        selection = emptyList()
+    }
+
+    fun duplicate() {
+        var id = doc.elements.maxOfOrNull { it.id } ?: 0
+        val copies = doc.elements.filter { it.id in selection }.map { it.copy(id = ++id, x = it.x + 8, y = it.y + 8) }
+        change(null, doc.copy(elements = doc.elements + copies))
+        selection = copies.map { it.id }
+    }
+
+    fun rotate() = change(null, mapSelected {
+        it.copy(rot = (it.rot + 1) % 4, x = it.box.cx - it.h / 2, y = it.box.cy - it.w / 2, w = it.h, h = it.w)
+    })
+
+    fun reorder(front: Boolean) {
+        val (sel, rest) = doc.elements.partition { it.id in selection }
+        change(null, doc.copy(elements = if (front) rest + sel else sel + rest))
+    }
+
+    /** Größte Schrift, die in den Rand passt, danach zentriert. */
+    fun fitText() = change(null, mapSelected { e ->
+        if (e.kind != Kind.TEXT) return@mapSelected e
+        val maxW = doc.w - 2f * doc.marginX
+        val maxH = doc.h - 2f * doc.marginDots
+        renderer.fitInto(e, maxW, maxH, 400f).copy(maxW = 0f, maxH = 0f)
+            .let { it.copy(x = (doc.w - it.w) / 2, y = (doc.h - it.h) / 2) }
+    })
+
+    /** Am Etikett (mit Rand) oder am zuerst gewählten Element ausrichten. */
+    fun align(to: AlignTo, toLabel: Boolean) {
+        val m = doc.marginDots.toFloat()
+        val label = Box(doc.marginX.toFloat(), m, doc.w - 2f * doc.marginX, doc.h - 2 * m)
+        val ref = selected.firstOrNull() ?: return
+        change(null, mapSelected {
+            if (!toLabel && it.id == ref.id) it
+            else Layout.align(it.box, to, if (toLabel) label else ref.box).let { b -> it.copy(x = b.x, y = b.y) }
+        })
+    }
+
+    fun distribute(horizontal: Boolean) {
+        val sel = selected
+        val pos = Layout.distribute(sel.map { if (horizontal) it.x to it.w else it.y to it.h })
+        val byId = sel.map { it.id }.zip(pos).toMap()
+        change(null, mapSelected { if (horizontal) it.copy(x = byId[it.id]!!) else it.copy(y = byId[it.id]!!) })
+    }
+
+    /** Ob ein Größenwechsel Inhalte betrifft; 12, 14 und 15 mm Breite haben dieselbe Druckfläche. */
+    fun sizeAffectsContent(lengthMm: Int, tapeMm: Int) =
+        doc.elements.isNotEmpty() && Doc(lengthMm, tapeMm).let { it.w != doc.w || it.h != doc.h }
+
+    fun setLabel(p: Paper, marginDots: Int, adapt: Boolean) {
+        val o = doc.copy(endless = p.endless, autoLength = p.endless && p.autoLength)
+        val (lengthMm, tapeMm) = p
+        if (adapt) return change(null, renderer.adapt(o, lengthMm, tapeMm).copy(marginDots = marginDots))
+        val n = o.copy(lengthMm = lengthMm, tapeMm = tapeMm, marginDots = marginDots)
+        val m = o.marginDots.toFloat()
+        change(null, n.copy(elements = o.elements.map {
+            it.copy(
+                x = Layout.reanchor(it.x, it.w, it.w, o.w.toFloat(), n.w.toFloat(), o.marginX.toFloat(), 0f),
+                y = Layout.reanchor(it.y, it.h, it.h, o.h.toFloat(), n.h.toFloat(), m, 0f),
+            )
+        }))
+    }
+
+    // ---- Ziehen -------------------------------------------------------------------------------
+
+    private var dragStart: Doc? = null
+
+    /** Gesperrte Richtungen beim Verschieben mit dem Finger. */
+    var lockX by mutableStateOf(false)
+    var lockY by mutableStateOf(false)
+
+    fun beginDrag() { dragStart = doc }
+
+    /** dx/dy zählen ab Beginn der Geste, so löst sich ein eingerastetes Element beim Weiterziehen. */
+    fun dragMove(dx: Float, dy: Float, threshold: Float) {
+        val s = dragStart ?: return
+        val (moving, others) = s.elements.partition { it.id in selection }
+        if (moving.isEmpty()) return
+        val b = Layout.bounds(moving.map { it.box })
+        // Mindestens 1 mm bleibt sichtbar, damit nichts verloren geht.
+        val nx = (b.x + dx).coerceIn(8 - b.w, s.w - 8f)
+        val ny = (b.y + dy).coerceIn(8 - b.h, s.h - 8f)
+        val snap = if (snapping) Layout.snapMove(
+            b.copy(x = nx, y = ny), others.map { it.box }, s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+        ) else Snap(0f, 0f, emptyList())
+        guides = snap.guides.filter { if (it.vertical) !lockX else !lockY }
+        val mx = if (lockX) 0f else nx - b.x + snap.dx
+        val my = if (lockY) 0f else ny - b.y + snap.dy
+        doc = s.copy(elements = s.elements.map { if (it.id in selection) it.copy(x = it.x + mx, y = it.y + my) else it })
+    }
+
+    fun dragResize(dx: Float, dy: Float, threshold: Float) {
+        val s = dragStart ?: return
+        val e = s.elements.find { it.id == selection.singleOrNull() } ?: return
+        var w = max(4f, e.w + dx)
+        var h = max(4f, e.h + dy)
+        val snap = if (snapping) Layout.snapResize(
+            Box(e.x, e.y, w, h), s.elements.filter { it.id != e.id }.map { it.box },
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+        ) else Snap(0f, 0f, emptyList())
+        w += snap.dx; h += snap.dy
+        val factor = max(w / e.w, h / e.h)
+        val odd = e.rot % 2 != 0
+        val n = renderer.fitSize(when (e.kind) {
+            Kind.TEXT -> e.copy(size = (e.size * factor).coerceIn(6f, 400f), maxW = 0f, maxH = 0f)
+            Kind.QR -> e.copy(maxW = e.w * factor)
+            Kind.IMAGE -> e.copy(w = e.w * factor, h = e.h * factor)
+            Kind.BARCODE -> e.copy(w = w, h = h, maxW = if (odd) h else w)
+            Kind.LINE -> if (odd) e.copy(h = h) else e.copy(w = w)
+            else -> e.copy(w = w, h = h)
+        })
+        guides = snap.guides.filter { abs((if (it.vertical) n.box.r else n.box.b) - it.pos) <= 1f }
+        doc = s.copy(elements = s.elements.map { if (it.id == e.id) n else it })
+    }
+
+    fun endDrag() {
+        val s = dragStart ?: return
+        dragStart = null
+        guides = emptyList()
+        val d = doc
+        doc = s
+        change(null, d)
+    }
+
+    // ---- Dateien ------------------------------------------------------------------------------
+
+    val library = Library(app)
+
+    /** Name, unter dem „Speichern“ ablegt; null bei neuen Etiketten. */
+    var name by mutableStateOf(prefs.getString("docName", null))
+        private set
+    private var clean: Doc? = if (prefs.getBoolean("dirty", false)) null else doc
+    val dirty get() = doc != clean
+
+    /** Vorlagen je Etikettgröße (Länge, Breite in mm). */
+    var templates by mutableStateOf(emptyMap<Pair<Int, Int>, List<Template>>())
+        private set
+
+    private var templateLang: String? = null
+    private var templateJob: Job? = null
+
+    fun loadLibrary() {
+        viewModelScope.launch(Dispatchers.IO) { library.refresh() }
+        loadTemplates(listOf(templateSize))
+    }
+
+    /** Größe für den Vorlagenfilter: die eingelegte Rolle, sonst die des aktuellen Etiketts. */
+    val templateSize get() = roll ?: (doc.lengthMm to doc.tapeMm)
+
+    fun loadTemplates(sizes: List<Pair<Int, Int>>) {
+        val lang = str(R.string.lang)
+        if (lang != templateLang) { templateLang = lang; templates = emptyMap() }
+        val before = templateJob
+        templateJob = viewModelScope.launch {
+            before?.join()
+            for (s in sizes) {
+                if (s in templates || lang != templateLang) continue
+                val list = withContext(Dispatchers.Default) { Templates.build(renderer, lang, s.first, s.second) }
+                if (lang == templateLang) templates = templates + (s to list)
+            }
+        }
+    }
+
+    fun saveAs(newName: String) {
+        val clean = Library.cleanName(newName) ?: return
+        runCatching { library.save(clean, doc) }
+            .onSuccess { name = clean; this.clean = doc; message = str(R.string.saved_as, clean) }
+            .onFailure { message = str(R.string.save_failed) }
+        save()
+    }
+
+    /** Ersetzt das aktuelle Etikett; Ungespeichertes landet vorher unter „Letzte“. */
+    private fun load(d: Doc, newName: String?) {
+        if (dirty && doc.elements.isNotEmpty()) library.addRecent(doc)
+        selection = emptyList()
+        undo = emptyList(); redo = emptyList(); lastKey = null
+        doc = d; clean = d; name = newName
+        printError = null
+        screen = Screen.EDITOR
+        save()
+    }
+
+    /** Etikett, dessen Maße nicht zur aktuellen Größe passen; wartet auf die Antwort im Dialog. */
+    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>)
+
+    var opening by mutableStateOf<Opening?>(null)
+        private set
+
+    private fun open(d: Doc, name: String?) {
+        val r = onRoll(d)
+        val length = if (roll != null && rollEndless) d.lengthMm else templateSize.first
+        if (r.lengthMm == length && r.tapeMm == templateSize.second || d.elements.isEmpty()) load(r, name)
+        else opening = Opening(d, name, length to templateSize.second)
+    }
+
+    /** [adapt] = null bricht ab. Angepasstes gilt als geändert, das Original bleibt bis zum Speichern erhalten. */
+    fun finishOpening(adapt: Boolean?) {
+        val o = opening ?: return
+        opening = null
+        if (adapt == null) return
+        load(o.doc, o.name)
+        if (adapt) change(null, onRoll(renderer.adapt(o.doc, o.size.first, o.size.second)))
+    }
+
+    fun openRecent(d: Doc) = open(d, null)
+    fun openSaved(e: Library.Entry) = open(e.doc, e.name)
+    fun openTemplate(t: Template) {
+        load(onRoll(t.doc), null)
+        select(doc.elements.firstOrNull { it.placeholder }?.id)
+    }
+
+    /** Leeres Etikett in der Größe der eingelegten Rolle. */
+    fun newDoc() = load(
+        if (roll == null) Doc(doc.lengthMm, doc.tapeMm, doc.marginDots, endless = doc.endless, autoLength = doc.autoLength)
+        else Doc(roll!!.first, roll!!.second, doc.marginDots, endless = rollEndless, autoLength = rollAuto), null)
+
+    fun goHome() { selection = emptyList(); screen = Screen.HOME; save() }
+
+    // ---- Eingelegte Rolle ---------------------------------------------------------------------
+
+    /** Der D30 kann die Etikettmaße nicht melden, deshalb merkt sich die App die zuletzt bestätigten. */
+    var roll by mutableStateOf(prefs.getInt("rollL", 0).takeIf { it > 0 }?.let { it to prefs.getInt("rollT", 12) })
+        private set
+    var rollEndless by mutableStateOf(prefs.getBoolean("rollE", false))
+        private set
+    private var rollAuto = prefs.getBoolean("rollA", false)
+    val rollPaper get() = roll?.let { (l, t) -> Paper(l, t, rollEndless, rollAuto) }
+
+    private fun fitsRoll(d: Doc) = roll?.let { (l, t) -> d.tapeMm == t && (rollEndless || d.lengthMm == l) } == true
+    val rollMatches get() = doc.endless == rollEndless && fitsRoll(doc)
+
+    /** Übernimmt die Papierart der Rolle, wenn das Etikett von den Maßen her darauf passt. */
+    private fun onRoll(d: Doc) =
+        if (fitsRoll(d)) d.copy(endless = rollEndless, autoLength = rollEndless && d.autoLength) else d
+
+    fun confirmRoll() = chooseRoll(doc.paper)
+
+    fun chooseRoll(p: Paper) {
+        roll = p.lengthMm to p.tapeMm; rollEndless = p.endless; rollAuto = p.endless && p.autoLength
+        prefs.edit { putInt("rollL", p.lengthMm); putInt("rollT", p.tapeMm); putBoolean("rollE", rollEndless); putBoolean("rollA", rollAuto) }
+    }
+
+    fun adaptToRoll() {
+        val (l, t) = roll ?: return
+        change(null, onRoll(renderer.adapt(doc.copy(autoLength = false), if (rollEndless) doc.lengthMm else l, t)))
+    }
+
+    /** Leerer Vorschub nach dem Druck auf Endlosband in mm. */
+    var feed by mutableStateOf(prefs.getInt("feed", 5))
+        private set
+
+    fun chooseFeed(mm: Int) { feed = mm; prefs.edit { putInt("feed", mm) } }
+
+    val openPlaceholders get() = doc.elements.filter { it.placeholder }
+
+    fun importImage(uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val cr = getApplication<Application>().contentResolver
+                    var bmp = if (Build.VERSION.SDK_INT >= 28) {
+                        ImageDecoder.decodeBitmap(ImageDecoder.createSource(cr, uri)) { d, info, _ ->
+                            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                            val f = max(1f, max(info.size.width, info.size.height) / 1000f)
+                            d.setTargetSize(max(1, (info.size.width / f).toInt()), max(1, (info.size.height / f).toInt()))
+                        }
+                    } else @Suppress("DEPRECATION") MediaStore.Images.Media.getBitmap(cr, uri)
+                    val f = max(bmp.width, bmp.height) / 1000f
+                    if (f > 1) bmp = Bitmap.createScaledBitmap(
+                        bmp, max(1, (bmp.width / f).toInt()), max(1, (bmp.height / f).toInt()), true)
+                    val name = "${UUID.randomUUID()}.png"
+                    File(renderer.imageDir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    name to bmp.width.toFloat() / bmp.height
+                }
+            }.onSuccess { (name, aspect) -> add(Kind.IMAGE, name, aspect) }
+                .onFailure { message = str(R.string.image_failed) }
+        }
+    }
+
+    fun importFont(uri: Uri) {
+        viewModelScope.launch {
+            runCatching { withContext(Dispatchers.IO) { fonts.import(uri) } }
+                .onSuccess { f -> edit { if (it.kind == Kind.TEXT) it.copy(font = f.id) else it } }
+                .onFailure { message = str(R.string.font_failed) }
+        }
+    }
+
+    // ---- Drucken ------------------------------------------------------------------------------
+
+    var device by mutableStateOf(prefs.getString("addr", null)?.let { Found(it, prefs.getString("name", null) ?: it, 0) })
+        private set
+    var found by mutableStateOf(emptyList<Found>())
+        private set
+    var scanning by mutableStateOf(false)
+        private set
+    var printing by mutableStateOf(false)
+        private set
+    var progress by mutableFloatStateOf(0f)
+        private set
+    var printError by mutableStateOf<String?>(null)
+    var rotate180 by mutableStateOf(prefs.getBoolean("rot180", false))
+        private set
+    var offsetX by mutableStateOf(prefs.getInt("offX", 0))
+        private set
+    var offsetY by mutableStateOf(prefs.getInt("offY", 0))
+        private set
+    private var scanJob: Job? = null
+    private var printJob: Job? = null
+
+    var skew by mutableStateOf(prefs.getInt("skew", 0))
+        private set
+
+    fun setPrintOptions(rot: Boolean = rotate180, x: Int = offsetX, y: Int = offsetY, lean: Int = skew) {
+        rotate180 = rot; offsetX = x.coerceIn(-40, 40); offsetY = y.coerceIn(-40, 40); skew = lean.coerceIn(-12, 12)
+        prefs.edit { putBoolean("rot180", rot); putInt("offX", offsetX); putInt("offY", offsetY); putInt("skew", skew) }
+    }
+
+    fun choose(d: Found) {
+        stopScan()
+        device = d
+        printError = null
+        prefs.edit { putString("addr", d.address); putString("name", d.name) }
+        connect()
+    }
+
+    private var connectJob: Job? = null
+    private var idleJob: Job? = null
+
+    /** [quiet]: Versuch beim App-Start, der ohne Fehlermeldung scheitern darf. */
+    fun connect(quiet: Boolean = false, pair: Boolean = false) {
+        val d = device ?: return
+        if (printing) return
+        connectJob?.cancel()
+        if (!quiet) printError = null
+        connectJob = viewModelScope.launch {
+            try {
+                printer.connect(d.address, if (quiet) 1 else 3, pair)
+                if (pair && !printer.info.value.status) printError = str(R.string.pair_failed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!quiet) printError = e.message ?: str(R.string.print_failed)
+            }
+        }
+    }
+
+    fun disconnect() { connectJob?.cancel(); printer.disconnect() }
+
+    /** Im Hintergrund nach zwei Minuten trennen, damit andere Geräte den Drucker nutzen können. */
+    fun onBackground() {
+        save()
+        idleJob = viewModelScope.launch { delay(120_000); if (!printing) disconnect() }
+    }
+
+    fun onForeground() { idleJob?.cancel() }
+
+    override fun onCleared() { printer.disconnect() }
+
+    fun forgetPrinter() {
+        disconnect()
+        device = null
+        prefs.edit { remove("addr"); remove("name") }
+    }
+
+    fun startScan() {
+        stopScan()
+        found = emptyList(); printError = null; scanning = true
+        scanJob = viewModelScope.launch {
+            try {
+                withTimeoutOrNull(20_000) {
+                    printer.scan().collect { f ->
+                        found = (found.filter { it.address != f.address } + f)
+                            .sortedBy { it.name }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                printError = e.message
+            }
+            if (found.isEmpty() && printError == null)
+                printError = str(R.string.none_found)
+            scanning = false
+        }
+    }
+
+    fun stopScan() { scanJob?.cancel(); scanJob = null; scanning = false }
+
+    fun print(copies: Int) {
+        if (!rollMatches || openPlaceholders.isNotEmpty() || doc.elements.isEmpty()) return
+        send(doc, copies) { library.addRecent(it) }
+    }
+
+    /** Rahmen mit Richtungspfeil zur Kontrolle von Sitz und Schräge. */
+    fun testLabel(l: Int, t: Int): Doc {
+        val d = Doc(l, t, endless = rollEndless)
+        val w = d.w.toFloat()
+        val h = d.h.toFloat()
+        val label = renderer.fitInto(Element(3, Kind.TEXT, text = "D30droid ↑", bold = true), w * 0.4f, h * 0.3f, 60f)
+        return d.copy(elements = listOf(
+            Element(1, Kind.RECT, 12f, 4f, w - 24, h - 8, stroke = 2f),
+            Element(2, Kind.RECT, w / 2 - 1, 4f, 2f, h * 0.2f, filled = true),
+            label.copy(x = (w - label.w) / 2, y = (h - label.h) / 2),
+            Element(4, Kind.RECT, 12f, h / 2 - 1, w * 0.1f, 2f, filled = true),
+        ))
+    }
+
+    fun printTest() { roll?.let { (l, t) -> send(testLabel(l, t), 1) {} } }
+
+    /** Druckt, ohne das Etikett unter „Letzte“ abzulegen. */
+    fun printLabel(d: Doc) = send(d.copy(endless = rollEndless), 1) {}
+
+    /** Rechnet Korrekturen in Leserichtung auf die bisherige Einstellung am Druckkopf an. */
+    fun correct(r: Calibration.Result) {
+        val f = if (rotate180) -1 else 1
+        setPrintOptions(x = offsetX + r.x * f, y = offsetY + r.y * f, lean = skew + r.skew)
+    }
+
+    private fun send(printed: Doc, copies: Int, onDone: (Doc) -> Unit) {
+        val d = device ?: return
+        if (printing) return
+        stopScan()
+        printing = true; progress = 0f; printError = null
+        printJob = viewModelScope.launch {
+            try {
+                val data = renderer.encode(printed, rotate180, offsetX, offsetY, skew, if (printed.endless) feed * DOTS_PER_MM else 0)
+                // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
+                val mode = if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
+                if (printed.endless) prefs.edit { putBoolean("wasEndless", true) }
+                printer.print(d.address, data, copies, mode) { progress = it }
+                if (!printed.endless) prefs.edit { putBoolean("wasEndless", false) }
+                onDone(printed)
+                message = str(R.string.printed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                printError = e.message ?: str(R.string.print_failed)
+            } finally {
+                printing = false
+            }
+        }
+    }
+
+    fun cancelPrint() { printJob?.cancel() }
+}

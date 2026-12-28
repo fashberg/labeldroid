@@ -1,0 +1,331 @@
+package de.ashberg.d30
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.util.LruCache
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.MultiFormatWriter
+import com.google.zxing.common.BitMatrix
+import java.io.File
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Zeichnet das Dokument 1:1 in Druckpunkten. Vorschau und Druck benutzen dasselbe Schwarzweißbild. */
+class Renderer(ctx: Context, private val fonts: Fonts) {
+    val imageDir = File(ctx.filesDir, "images").apply { mkdirs() }
+    private val dithered = LruCache<String, Bitmap>(16)
+    private val codes = LruCache<String, Result<BitMatrix>>(32)
+
+    // ---- Text -------------------------------------------------------------------------------
+
+    private class Line(val text: String, val ink: Rect, val baseline: Float)
+    private class TextLayout(val lines: List<Line>, val w: Float, val top: Float, val h: Float)
+
+    private fun paint(e: Element) = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+        val (tf, fakeBold) = fonts.typeface(e.font, e.bold)
+        typeface = tf
+        isFakeBoldText = fakeBold
+        textSize = e.size
+        textSkewX = if (e.italic) -0.22f else 0f
+        color = if (e.white) Color.WHITE else Color.BLACK
+        // Haarlinien würden in reinem Schwarzweiß zerreißen, daher etwas kräftiger zeichnen.
+        if (e.font in HAIRLINE) { style = Paint.Style.FILL_AND_STROKE; strokeWidth = 1f; strokeJoin = Paint.Join.ROUND }
+    }
+
+    private companion object {
+        val HAIRLINE = setOf(
+            "greatvibes", "allura", "alexbrush", "parisienne", "tangerine", "petitformalscript", "sacramento", "niconne",
+            "dancingscript", "poiretone", "amaticsc", "mountainsofchristmas", "playfairdisplay", "cinzel", "cinzeldecorative",
+            "raleway", "quicksand", "librebaskerville",
+        )
+    }
+
+    /** Misst die tatsächliche Tinte statt der Schriftmetrik, damit „bündig“ wirklich bündig ist. */
+    private fun layout(e: Element, p: Paint): TextLayout {
+        val spacing = p.fontSpacing
+        val lines = e.text.split("\n").mapIndexed { i, s ->
+            Line(s, Rect().also { p.getTextBounds(s, 0, s.length, it) }, i * spacing)
+        }.filter { !it.ink.isEmpty }
+        if (lines.isEmpty()) return TextLayout(lines, e.size, 0f, e.size)
+        val top = lines.minOf { it.baseline + it.ink.top }
+        val bottom = lines.maxOf { it.baseline + it.ink.bottom }
+        return TextLayout(lines, lines.maxOf { it.ink.width() }.toFloat(), top, ceil(bottom - top))
+    }
+
+    // ---- Codes ------------------------------------------------------------------------------
+
+    private fun code(e: Element): Result<BitMatrix> {
+        val key = "${e.kind}|${e.ean}|${e.text}"
+        return codes[key] ?: runCatching {
+            val format = when {
+                e.kind == Kind.QR -> BarcodeFormat.QR_CODE
+                e.ean -> BarcodeFormat.EAN_13
+                else -> BarcodeFormat.CODE_128
+            }
+            val hints = mutableMapOf<EncodeHintType, Any>(EncodeHintType.MARGIN to 0)
+            if (e.kind == Kind.QR) hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
+            MultiFormatWriter().encode(e.text, format, 0, if (e.kind == Kind.QR) 0 else 1, hints)
+        }.also { codes.put(key, it) }
+    }
+
+    fun problem(e: Element): Int? = when (e.kind) {
+        Kind.QR -> if (code(e).isFailure) R.string.qr_invalid else null
+        Kind.BARCODE -> when {
+            code(e).isSuccess -> null
+            e.ean -> R.string.ean_invalid
+            else -> R.string.code128_invalid
+        }
+        Kind.IMAGE -> if (!File(imageDir, e.image).isFile) R.string.image_missing else null
+        else -> null
+    }
+
+    /** Punkte pro Modul; bei 1 sind Codes am D30 kaum noch lesbar. */
+    fun moduleDots(e: Element): Int? = code(e).getOrNull()?.let { m ->
+        ((if (e.rot % 2 == 0) e.w else e.h) / m.width).roundToInt()
+    }
+
+    // ---- Größe ------------------------------------------------------------------------------
+
+    /** Passt w/h an den Inhalt an: Text an die Schriftgröße, Codes an ganze Module. */
+    fun fitSize(e: Element): Element {
+        val odd = e.rot % 2 != 0
+        val iw = if (odd) e.h else e.w
+        val ih = if (odd) e.w else e.h
+        // Codes merken sich ihren Platz, sonst würden sie bei jeder Eingabe weiter schrumpfen.
+        val room = if (e.maxW > 0) e.maxW else iw
+        val (nw, nh) = when (e.kind) {
+            Kind.TEXT -> layout(e, paint(e)).let { it.w to it.h }
+            Kind.QR -> code(e).getOrNull()?.let { m ->
+                val s = max(1, (room / m.width).toInt()) * m.width.toFloat(); s to s
+            } ?: (max(16f, iw) to max(16f, iw))
+            Kind.BARCODE -> (code(e).getOrNull()?.let { m ->
+                max(1, (room / m.width).toInt()) * m.width.toFloat()
+            } ?: max(16f, iw)) to max(16f, ih)
+            Kind.LINE -> max(4f, iw) to Decor.lineHeight(e.style, e.stroke) // senkrecht über rot
+            Kind.IMAGE, Kind.RECT -> max(8f, iw) to max(8f, ih)
+        }
+        return if (odd) e.copy(w = nh, h = nw) else e.copy(w = nw, h = nh)
+    }
+
+    /** Größte Schrift bis [cap], mit der der Text in w × h passt. */
+    fun fitInto(e: Element, w: Float, h: Float, cap: Float): Element {
+        fun fits(size: Float) = fitSize(e.copy(size = size)).let { it.w <= w && it.h <= h }
+        var lo = 6f
+        var hi = max(6f, cap)
+        if (fits(hi)) return fitSize(e.copy(size = hi))
+        repeat(10) { val mid = (lo + hi) / 2; if (fits(mid)) lo = mid else hi = mid }
+        return fitSize(e.copy(size = lo))
+    }
+
+    /**
+     * Überträgt ein Etikett auf andere Maße. Rahmen und Flächen folgen dem Etikett, ihre Ornamente werden neu gezeichnet.
+     * Texte, Symbole, Codes und Bilder wachsen oder schrumpfen gleichmäßig, bündig bleibt bündig, mittig bleibt mittig.
+     */
+    fun adapt(doc: Doc, lengthMm: Int, tapeMm: Int): Doc {
+        val n = doc.copy(lengthMm = lengthMm, tapeMm = tapeMm)
+        if (n.w == doc.w && n.h == doc.h || doc.elements.isEmpty()) return n
+        val ow = doc.w.toFloat(); val oh = doc.h.toFloat()
+        val nw = n.w.toFloat(); val nh = n.h.toFloat()
+
+        fun shape(e: Element) = e.kind == Kind.RECT || e.kind == Kind.LINE
+        fun fillsX(e: Element) = shape(e) && e.w >= 0.8f * ow
+        fun fillsY(e: Element) = e.kind == Kind.RECT && e.h >= 0.8f * oh
+        /** Eingepasste Texte zählen mit ihrem ganzen Kasten. */
+        fun area(e: Element): Box {
+            if (e.kind != Kind.TEXT || e.maxH <= 0) return e.box
+            val odd = e.rot % 2 != 0
+            val w = max(e.w, if (odd) e.maxH else e.maxW)
+            val h = max(e.h, if (odd) e.maxW else e.maxH)
+            val x = if (odd || e.align == HAlign.CENTER) e.box.cx - w / 2 else if (e.align == HAlign.LEFT) e.x else e.box.r - w
+            return Box(x, e.box.cy - h / 2, w, h)
+        }
+
+        val content = doc.elements.filter { !fillsX(it) && !fillsY(it) }.ifEmpty { doc.elements }
+        val b = Layout.bounds(content.map(::area))
+        val gap = minOf(b.x, ow - b.r, minOf(b.y, oh - b.b)).coerceIn(0f, 16f)
+        val k = minOf((nw - 2 * gap) / b.w, (nh - 2 * gap) / b.h, max(nw / ow, nh / oh))
+
+        /** Lage und Ausdehnung des gesamten Inhalts auf dem neuen Etikett. */
+        fun span(start: Float, size: Float, old: Float, new: Float): Pair<Float, Float> {
+            val end = old - start - size
+            if (start in 0f..34f && end in 0f..34f) { // füllt die Länge: Abstände beibehalten
+                val f = minOf(1f, new / old)
+                return start * f to new - (start + end) * f
+            }
+            val len = max(size * k, minOf(size * new / old, new - 2 * gap))
+            val pos = when {
+                kotlin.math.abs(start - end) <= 2 -> (new - len) / 2
+                start in 0f..16f -> start
+                end in 0f..16f -> new - end - len
+                old - size > 1 -> start / (old - size) * (new - len)
+                else -> (new - len) / 2
+            }
+            return pos to len
+        }
+        val (bx, bw) = span(b.x, b.w, ow, nw)
+        val (by, bh) = span(b.y, b.h, oh, nh)
+
+        /** Verhältnis im Inhalt: 0 = vorne bündig, 0,5 = mittig, 1 = hinten bündig. */
+        fun place(pos: Float, size: Float, s: Float, len: Float, ns: Float, nl: Float, newSize: Float): Float {
+            val t = if (len - size > 1) (pos - s) / (len - size) else 0.5f
+            return ns + t * (nl - newSize)
+        }
+
+        return n.copy(elements = doc.elements.map { e ->
+            val odd = e.rot % 2 != 0
+            val fx = bw / b.w; val fy = bh / b.h
+            if (e.kind == Kind.TEXT && e.maxH > 0) {
+                val a = area(e)
+                val w = a.w * fx; val h = a.h * fy
+                val m = e.copy(maxW = if (odd) h else w, maxH = if (odd) w else h, maxSize = e.maxSize * max(1f, k))
+                val f = fitInto(m, m.maxW, m.maxH, m.maxSize)
+                val x = bx + (a.x - b.x) * fx
+                return@map f.copy(
+                    x = if (odd || e.align == HAlign.CENTER) x + (w - f.w) / 2 else if (e.align == HAlign.LEFT) x else x + w - f.w,
+                    y = by + (a.y - b.y) * fy + (h - f.h) / 2)
+            }
+            if (shape(e)) {
+                // Volle Länge/Höhe behält ihren Abstand zum Etikettrand.
+                val x = if (fillsX(e)) e.x else bx + (e.x - b.x) * fx
+                val y = if (fillsY(e)) e.y else if (fillsX(e) && e.kind == Kind.RECT) e.y * nh / oh else by + (e.y - b.y) * fy
+                val w = if (fillsX(e)) nw - (ow - e.w) else e.w * fx
+                val h = if (fillsY(e)) nh - (oh - e.h) else if (fillsX(e)) e.h * nh / oh else e.h * fy
+                val edge = if (fillsY(e) && e.x <= 1f) e.x to e.box.r * nw / ow - e.x else x to w
+                val f = fitSize(e.copy(w = max(1f, edge.second), h = max(1f, h)))
+                val cy = if (e.kind == Kind.LINE && !odd) by + (e.box.cy - b.y) * fy - f.h / 2 else y
+                val cx = if (e.kind == Kind.LINE && odd) bx + (e.box.cx - b.x) * fx - f.w / 2 else edge.first
+                return@map f.copy(x = cx, y = cy)
+            }
+            val f = when (e.kind) {
+                Kind.TEXT -> fitSize(e.copy(size = (e.size * k).coerceIn(6f, 400f)))
+                else -> fitSize(e.copy(w = e.w * k, h = e.h * k, maxW = e.maxW * k))
+            }
+            f.copy(x = place(e.x, e.w, b.x, b.w, bx, bw, f.w), y = place(e.y, e.h, b.y, b.h, by, bh, f.h))
+        })
+    }
+
+    // ---- Zeichnen ---------------------------------------------------------------------------
+
+    fun render(doc: Doc): Bitmap {
+        val bmp = Bitmap.createBitmap(doc.w, doc.h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.WHITE)
+        doc.elements.forEach { draw(c, it) }
+        val px = IntArray(doc.w * doc.h)
+        bmp.getPixels(px, 0, doc.w, 0, 0, doc.w, doc.h)
+        for (i in px.indices) px[i] = if (Color.green(px[i]) < 128) Color.BLACK else Color.WHITE
+        bmp.setPixels(px, 0, doc.w, 0, 0, doc.w, doc.h)
+        return bmp
+    }
+
+    fun encode(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int = 0): ByteArray {
+        val bmp = render(doc)
+        val px = IntArray(doc.w * doc.h)
+        bmp.getPixels(px, 0, doc.w, 0, 0, doc.w, doc.h)
+        return PrintEncoder.encode(doc.w, doc.h, rotate180, offsetX, offsetY, skew, tail) { x, y ->
+            px[y * doc.w + x] == Color.BLACK
+        }
+    }
+
+    private fun draw(c: Canvas, e: Element) {
+        val x = e.x.roundToInt().toFloat()
+        val y = e.y.roundToInt().toFloat()
+        val iw = if (e.rot % 2 == 0) e.w else e.h
+        val ih = if (e.rot % 2 == 0) e.h else e.w
+        c.save()
+        when (e.rot) {
+            0 -> c.translate(x, y)
+            1 -> c.translate(x + e.w, y)
+            2 -> c.translate(x + e.w, y + e.h)
+            else -> c.translate(x, y + e.h)
+        }
+        c.rotate(90f * e.rot)
+        val solid = Paint().apply { color = if (e.white) Color.WHITE else Color.BLACK }
+        when (e.kind) {
+            Kind.TEXT -> {
+                val p = paint(e)
+                val l = layout(e, p)
+                for (line in l.lines) {
+                    val free = l.w - line.ink.width()
+                    val lx = when (e.align) { HAlign.LEFT -> 0f; HAlign.CENTER -> free / 2; HAlign.RIGHT -> free }
+                    c.drawText(line.text, lx - line.ink.left, line.baseline - l.top, p)
+                }
+            }
+            Kind.LINE -> Decor.line(c, iw, ih, e.style, e.stroke, solid)
+            Kind.RECT -> if (e.filled) c.drawRect(0f, 0f, iw, ih, solid) else {
+                Decor.frame(c, iw, ih, e.style, minOf(e.stroke, iw / 2, ih / 2), solid)
+            }
+            Kind.QR, Kind.BARCODE -> drawCode(c, e, iw, ih, solid)
+            Kind.IMAGE -> image(e, iw.roundToInt(), ih.roundToInt())?.let { c.drawBitmap(it, 0f, 0f, null) }
+                ?: placeholder(c, iw, ih)
+        }
+        c.restore()
+    }
+
+    private fun drawCode(c: Canvas, e: Element, w: Float, h: Float, p: Paint) {
+        val m = code(e).getOrNull() ?: return placeholder(c, w, h)
+        val s = w / m.width
+        if (e.kind == Kind.QR) {
+            for (my in 0 until m.height) for (mx in 0 until m.width)
+                if (m[mx, my]) c.drawRect(mx * s, my * s, (mx + 1) * s, (my + 1) * s, p)
+            return
+        }
+        val textH = if (e.caption) minOf(18f, h / 2) else 0f
+        for (mx in 0 until m.width) if (m[mx, 0]) c.drawRect(mx * s, 0f, (mx + 1) * s, h - textH, p)
+        if (e.caption) {
+            val t = paint(e.copy(font = "sans", bold = false, italic = false, size = textH)).apply {
+                textAlign = Paint.Align.CENTER
+                val tw = measureText(e.text)
+                if (tw > w) textSize *= w / tw
+            }
+            c.drawText(e.text, w / 2, h - 2f, t)
+        }
+    }
+
+    private fun placeholder(c: Canvas, w: Float, h: Float) {
+        val p = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 2f }
+        c.drawRect(1f, 1f, w - 1, h - 1, p)
+        c.drawLine(0f, 0f, w, h, p); c.drawLine(0f, h, w, 0f, p)
+    }
+
+    /** Skaliert auf Zielgröße und wandelt in Schwarzweiß (Floyd-Steinberg oder Schwellwert). */
+    private fun image(e: Element, w: Int, h: Int): Bitmap? {
+        val key = "${e.image}|$w|$h|${e.dither}|${e.threshold}"
+        dithered[key]?.let { return it }
+        val src = BitmapFactory.decodeFile(File(imageDir, e.image).path) ?: return null
+        // Stufenweise halbieren, damit beim starken Verkleinern keine Details ausfallen.
+        var cur = src
+        while (cur.width / 2 >= w && cur.height / 2 >= h)
+            cur = Bitmap.createScaledBitmap(cur, cur.width / 2, cur.height / 2, true)
+        val small = Bitmap.createScaledBitmap(cur, w, h, true)
+        val px = IntArray(w * h)
+        small.getPixels(px, 0, w, 0, 0, w, h)
+        val lum = FloatArray(w * h) {
+            val c = px[it]
+            val a = Color.alpha(c) / 255f
+            (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) * a + 255f * (1 - a)
+        }
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            val black = lum[i] < e.threshold
+            px[i] = if (black) Color.BLACK else Color.TRANSPARENT
+            if (e.dither) {
+                val err = lum[i] - if (black) 0f else 255f
+                if (x + 1 < w) lum[i + 1] += err * 7 / 16
+                if (y + 1 < h) {
+                    if (x > 0) lum[i + w - 1] += err * 3 / 16
+                    lum[i + w] += err * 5 / 16
+                    if (x + 1 < w) lum[i + w + 1] += err / 16
+                }
+            }
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).also { dithered.put(key, it) }
+    }
+}
