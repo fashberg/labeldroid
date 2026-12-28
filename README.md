@@ -26,7 +26,7 @@
 | Printer | Status |
 |---|---|
 | Phomemo D30 | Tested on real hardware. Continuous tape is experimental. |
-| NIIMBOT D110 | Tested on real hardware, including firmware flashing |
+| NIIMBOT D110 | Tested on real hardware, including firmware flashing (tested) |
 | NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | Implemented, but not tested on real hardware. Reports are welcome! |
 
 On NIIMBOT printers, Labeldroid reads the RFID chip of the roll and remembers its label size. Printing is limited to a height of 12 mm, and continuous tape is not supported there.
