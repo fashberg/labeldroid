@@ -1,0 +1,29 @@
+Vaš pisač naljepnica zaslužuje bolju aplikaciju.
+LabelDroid izrađuje naljepnice i ispisuje ih putem Bluetootha. Odaberite predložak, upišite tekst i ispišite. Ili krenite od prazne naljepnice i sve rasporedite po želji.
+
+Više od 100 predložaka
+Ured, mrežni kabeli, rođendan, Božić, staklenke pekmeza. Svaki se predložak slaže posebno za veličinu vaše naljepnice, pa ukrasi ostaju oštri i ništa se ne rasteže.
+
+Pravi uređivač
+• Elementi prianjaju uz rubove, sredinu i jedni uz druge ili se pomiču točku po točku
+• Više od 60 fontova, a možete učitati i svoje
+• Okviri, ukrasne linije, simboli, fotografije, QR kodovi i crtični kodovi
+• Pregled prikazuje točno ono što će se ispisati
+
+Pametna polja
+• Datum, vrijeme i brojač: ispišite deset primjeraka i dobijte 001 do 010
+• Povezana polja: broj kabela upišite jednom i pojavit će se i u QR kodu
+
+Sve ostaje kod vas
+Bez oglasa, bez praćenja, bez prijave. Aplikacija nema čak ni dopuštenje za pristup internetu. Izvezite naljepnice kao datoteke ili ih prepustite Androidovoj sigurnosnoj kopiji.
+
+I još
+• Probna naljepnica koja ispravlja pomak i nagib
+• Uvoz i izvoz za NiimBlue (JSON)
+• 12 jezika, svijetla i tamna tema
+
+Pisači
+• Isprobano: Phomemo D30 i NIIMBOT D110
+• Ugrađeno, ali još nije isprobano na stvarnim uređajima: NIIMBOT D11 i D101, Nelko P21
+
+LabelDroid je otvorenog koda. Nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko; nazivi pripadaju svojim vlasnicima.

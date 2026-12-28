@@ -1,0 +1,29 @@
+Tarratulostimesi ansaitsee paremman sovelluksen.
+LabelDroidilla suunnittelet tarroja ja tulostat ne Bluetoothin kautta. Valitse pohja, kirjoita teksti ja tulosta. Tai aloita tyhjästä tarrasta ja asettele kaikki mielesi mukaan.
+
+Yli 100 pohjaa
+Toimisto, verkkokaapelit, syntymäpäivät, joulu, hillopurkit. Jokainen pohja ladotaan erikseen tarrasi koolle, joten koristeet pysyvät terävinä eikä mikään veny.
+
+Kunnon editori
+• Elementit tarttuvat reunoihin, keskelle ja toisiinsa tai siirtyvät piste kerrallaan
+• Yli 60 fonttia, ja voit ladata omiasi
+• Kehykset, koristeviivat, symbolit, kuvat, QR-koodit ja viivakoodit
+• Esikatselu näyttää täsmälleen tulostuvat pisteet
+
+Näppärät kentät
+• Päivämäärä, aika ja laskuri: tulosta kymmenen kappaletta ja saat numerot 001–010
+• Linkitetyt kentät: kirjoita kaapelin numero kerran, niin se tulee myös QR-koodiin
+
+Kaikki pysyy sinulla
+Ei mainoksia, ei seurantaa, ei rekisteröitymistä. Sovelluksella ei ole edes lupaa käyttää internetiä. Vie tarrat tiedostoina tai anna Androidin varmuuskopioida ne.
+
+Lisäksi
+• Testitarra, joka korjaa siirtymän ja vinouden
+• Tuonti ja vienti NiimBlueta varten (JSON)
+• 12 kieltä, vaalea ja tumma teema
+
+Tulostimet
+• Testattu: Phomemo D30 ja NIIMBOT D110
+• Mukana, mutta ei vielä testattu oikeilla laitteilla: NIIMBOT D11 ja D101, Nelko P21
+
+LabelDroid on avointa lähdekoodia. Se ei ole Phomemon, NIIMBOTin tai Nelkon virallinen tuote; nimet kuuluvat omistajilleen.

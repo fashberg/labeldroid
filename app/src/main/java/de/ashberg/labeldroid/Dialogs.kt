@@ -118,7 +118,7 @@ fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
                 Icon(Icons.Default.Print, null, tint = if (state == Printer.State.CONNECTED) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
-                    Text(d.name, style = MaterialTheme.typography.titleMedium)
+                    PrinterName(vm, withBluetooth, openSettings)
                     Text(printerStatus(vm), style = MaterialTheme.typography.bodyMedium)
                 }
                 when (state) {
@@ -193,7 +193,7 @@ fun SizeDialog(title: String, paper: Paper, marginDots: Int?, close: () -> Unit,
                 }
                 if (endless) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.auto_length), Modifier.weight(1f))
-                    Switch(auto, { auto = it })
+                    Switch(auto, { auto = it }, Modifier.named(R.string.auto_length))
                 } else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for ((pl, pt) in PRESETS) FilterChip(
                         l == pl && t == pt, { length = "$pl"; tape = "$pt" }, { Text("$pl × $pt") })
@@ -290,9 +290,9 @@ fun rememberExchange(vm: EditorViewModel): ExchangeActions {
         { l -> vm.exporting = l; vm.exchangeNote = null; create.launch("${Library.cleanName(l.name) ?: "Label"}.${Exchange.EXTENSION}") },
         { l ->
             vm.exportingJson = l; vm.exchangeNote = null
-            createJson.launch((l.singleOrNull()?.let { Library.cleanName(it.name) ?: "Label" } ?: "Labeldroid ${java.time.LocalDate.now()}") + ".json")
+            createJson.launch((l.singleOrNull()?.let { Library.cleanName(it.name) ?: "Label" } ?: "LabelDroid ${java.time.LocalDate.now()}") + ".json")
         },
-        { vm.exchangeNote = null; createAll.launch("Labeldroid ${java.time.LocalDate.now()}.zip") },
+        { vm.exchangeNote = null; createAll.launch("LabelDroid ${java.time.LocalDate.now()}.zip") },
         { done -> picked = done; vm.exchangeNote = null; pick.launch(arrayOf("*/*")) },
     )
 }
@@ -329,13 +329,45 @@ fun rememberBluetooth(vm: EditorViewModel): (() -> Unit) -> Unit {
     }
 }
 
+/** Name des gewählten Druckers; antippen wechselt zu einem anderen eigenen. [add] führt zur Suche nach weiteren. */
+@Composable
+private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, add: (() -> Unit)? = null) {
+    val d = vm.device
+    val style = MaterialTheme.typography.titleMedium
+    val menu = add != null || vm.printers.size > 1 || d == null && vm.printers.isNotEmpty()
+    val name = d?.let { vm.printerName(it) } ?: stringResource(R.string.no_printer)
+    if (!menu) return Text(name, style = style)
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(Modifier.heightIn(min = 48.dp).clickable(enabled = !vm.printing, onClickLabel = stringResource(R.string.switch_printer)) { open = true },
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(name, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Default.ArrowDropDown, stringResource(R.string.switch_printer))
+        }
+        DropdownMenu(open, { open = false }) {
+            for (p in vm.printers) DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(vm.printerName(p))
+                        Text(vm.paperOf(p)?.let { paperName(it) } ?: stringResource(R.string.not_set), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                onClick = { open = false; if (p.address != d?.address) withBluetooth { vm.choose(p) } },
+                leadingIcon = { if (p.address == d?.address) Icon(Icons.Default.Check, stringResource(R.string.selected)) else Icon(Icons.Default.Print, null) },
+            )
+            if (add != null) DropdownMenuItem({ Text(stringResource(R.string.add_printer)) }, { open = false; add() },
+                leadingIcon = { Icon(Icons.Default.Add, null) })
+        }
+    }
+}
+
 /** Gewählter Drucker, Suche und Trefferliste. */
 @Composable
 fun PrinterPicker(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit) {
     val info by vm.printer.info.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(vm.device?.name ?: stringResource(R.string.no_printer), style = MaterialTheme.typography.titleMedium)
+            PrinterName(vm, withBluetooth)
             vm.device?.let {
                 Text(listOfNotNull(it.address, info.firmware?.let { v -> "FW $v" }, info.serial?.takeIf { n -> n.isNotEmpty() }).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall)
@@ -364,7 +396,7 @@ fun PrinterPicker(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit) {
 fun PrintTuning(vm: EditorViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.rotate_180), Modifier.weight(1f))
-        Switch(vm.rotate180, { vm.setPrintOptions(rot = it) })
+        Switch(vm.rotate180, { vm.setPrintOptions(rot = it) }, Modifier.named(R.string.rotate_180))
     }
     Text(stringResource(R.string.offset_hint), style = MaterialTheme.typography.bodySmall)
     // Die Pfeile gelten in Leserichtung; gespeichert wird der Versatz am Druckkopf.

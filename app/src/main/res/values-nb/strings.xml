@@ -360,8 +360,8 @@
     <string name="exported">«%1$s» er eksportert</string>
     <string name="export_failed">Eksporten mislyktes</string>
     <string name="imported">«%1$s» er importert</string>
-    <string name="import_failed">Dette er ikke en gyldig fil fra Labeldroid eller NiimBlue</string>
-    <string name="import_newer">Filen kommer fra en nyere versjon. Oppdater Labeldroid.</string>
+    <string name="import_failed">Dette er ikke en gyldig fil fra LabelDroid eller NiimBlue</string>
+    <string name="import_newer">Filen kommer fra en nyere versjon. Oppdater LabelDroid.</string>
     <string name="field_add">Dato, klokkeslett, teller</string>
     <string name="field_text">Tekst med plassholder</string>
     <string name="library_menu">Bibliotekmeny</string>
@@ -410,4 +410,6 @@
     <string name="beep">Lydsignal</string>
     <string name="shutdown_never">Aldri</string>
     <string name="shutdown_60">60 minutter</string>
+    <string name="add_printer">Legg til skriver…</string>
+    <string name="switch_printer">Bytt skriver</string>
 </resources>

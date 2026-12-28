@@ -559,15 +559,51 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun goHome() { selection = emptyList(); screen = Screen.HOME; save() }
 
+    // ---- Eigene Drucker -----------------------------------------------------------------------
+
+    /** Der gewählte Drucker; nur mit ihm besteht eine Verbindung. */
+    var device by mutableStateOf(prefs.getString("addr", null)?.let { Found(it, prefs.getString("name", null) ?: it, 0) })
+        private set
+    /** Alle Drucker, die schon einmal gewählt wurden. */
+    var printers by mutableStateOf(prefs.getString("printers", null).orEmpty().lines().mapNotNull { l ->
+        l.split('\t').takeIf { it.size == 2 }?.let { (address, name) -> Found(address, name, 0) }
+    })
+        private set
+
+    /** Rolle, Vorschub und Feinabstimmung gehören zum einzelnen Drucker. */
+    private fun own(key: String, d: Found? = device) = d?.let { "$key@${it.address}" } ?: key
+
+    private fun storePrinters(list: List<Found>) {
+        printers = list
+        prefs.edit { putString("printers", list.joinToString("\n") { "${it.address}\t${it.name}" }) }
+    }
+
+    /** Bis 1.11 gab es nur einen Drucker, und die Rolle wurde ohne ihn gespeichert. */
+    init { device?.let { d -> if (printers.none { it.address == d.address }) { storePrinters(printers + d); inheritRoll(d) } } }
+
+    /** Übernimmt, was ohne Drucker eingestellt wurde. */
+    private fun inheritRoll(d: Found) = prefs.edit {
+        for (k in listOf("rollL", "rollT", "feed")) if (prefs.contains(k)) putInt(own(k, d), prefs.getInt(k, 0))
+        for (k in listOf("rollE", "rollA", "wasEndless")) if (prefs.contains(k)) putBoolean(own(k, d), prefs.getBoolean(k, false))
+    }
+
+    /** Baugleiche Drucker melden denselben Namen, dann hilft das Ende der Adresse. */
+    fun printerName(d: Found) =
+        if (printers.any { it.name == d.name && it.address != d.address }) "${d.name} (${d.address.takeLast(5)})" else d.name
+
+    /** Zuletzt eingelegtes Papier eines Druckers. */
+    fun paperOf(d: Found?): Paper? = prefs.getInt(own("rollL", d), 0).takeIf { it > 0 }?.let {
+        Paper(it, prefs.getInt(own("rollT", d), 12), prefs.getBoolean(own("rollE", d), false), prefs.getBoolean(own("rollA", d), false))
+    }
+
     // ---- Eingelegte Rolle ---------------------------------------------------------------------
 
     /** Der D30 kann die Etikettmaße nicht melden, deshalb merkt sich die App die zuletzt bestätigten. */
-    var roll by mutableStateOf(prefs.getInt("rollL", 0).takeIf { it > 0 }?.let { it to prefs.getInt("rollT", 12) })
+    var rollPaper by mutableStateOf(paperOf(device))
         private set
-    var rollEndless by mutableStateOf(prefs.getBoolean("rollE", false))
-        private set
-    private var rollAuto = prefs.getBoolean("rollA", false)
-    val rollPaper get() = roll?.let { (l, t) -> Paper(l, t, rollEndless, rollAuto) }
+    val roll get() = rollPaper?.let { it.lengthMm to it.tapeMm }
+    val rollEndless get() = rollPaper?.endless == true
+    private val rollAuto get() = rollPaper?.autoLength == true
 
     private fun fitsRoll(d: Doc) = roll?.let { (l, t) -> d.tapeMm == t && (rollEndless || d.lengthMm == l) } == true
     val rollMatches get() = doc.endless == rollEndless && fitsRoll(doc)
@@ -578,8 +614,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun confirmRoll() = chooseRoll(doc.paper)
 
-    /** Zuletzt gemeldete Rolle (Barcode, gemessene Größe), damit eine Handauswahl bis zum Rollenwechsel gilt. */
-    private var reported: Pair<String?, Pair<Int, Int>?>? = null
+    /** Je Drucker zuletzt gemeldete Rolle (Barcode, gemessene Größe), damit eine Handauswahl bis zum Rollenwechsel gilt. */
+    private val reported = mutableMapOf<String?, Pair<String?, Pair<Int, Int>?>>()
 
     /**
      * NIIMBOT meldet je nach Modell die Maße oder nur den Barcode der Rolle. Zum Barcode merkt sich die App die
@@ -587,13 +623,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun onRollReported(r: Niimbot.Roll) {
         val key = r.barcode to r.size
-        if (key == reported) return
-        reported = key
+        if (reported.put(device?.address, key) == key) return
         val known = r.barcode?.let { prefs.getString("label@$it", null) }?.split("x")?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == 2 }?.let { (l, t) -> l to t }
         val size = known ?: r.size
         if (size != null) applyRoll(Paper(size.first, size.second))
-        else if (r.barcode != null) { roll = null; prefs.edit { remove("rollL") } }
+        else if (r.barcode != null) { rollPaper = null; prefs.edit { remove(own("rollL")) } }
     }
 
     fun refreshRoll() { if (!printing) viewModelScope.launch { printer.refreshRoll() } }
@@ -605,8 +640,11 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun applyRoll(p: Paper) {
-        roll = p.lengthMm to p.tapeMm; rollEndless = p.endless; rollAuto = p.endless && p.autoLength
-        prefs.edit { putInt("rollL", p.lengthMm); putInt("rollT", p.tapeMm); putBoolean("rollE", rollEndless); putBoolean("rollA", rollAuto) }
+        rollPaper = p.copy(autoLength = p.endless && p.autoLength)
+        prefs.edit {
+            putInt(own("rollL"), p.lengthMm); putInt(own("rollT"), p.tapeMm)
+            putBoolean(own("rollE"), p.endless); putBoolean(own("rollA"), p.endless && p.autoLength)
+        }
     }
 
     fun adaptToRoll() {
@@ -615,10 +653,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Leerer Vorschub nach dem Druck auf Endlosband in mm. */
-    var feed by mutableStateOf(prefs.getInt("feed", 5))
+    var feed by mutableStateOf(prefs.getInt(own("feed"), 5))
         private set
 
-    fun chooseFeed(mm: Int) { feed = mm; prefs.edit { putInt("feed", mm) } }
+    fun chooseFeed(mm: Int) { feed = mm; prefs.edit { putInt(own("feed"), mm) } }
 
     val openPlaceholders get() = doc.elements.filter { it.placeholder }
 
@@ -656,8 +694,6 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Drucken ------------------------------------------------------------------------------
 
-    var device by mutableStateOf(prefs.getString("addr", null)?.let { Found(it, prefs.getString("name", null) ?: it, 0) })
-        private set
     var found by mutableStateOf(emptyList<Found>())
         private set
     var scanning by mutableStateOf(false)
@@ -667,43 +703,54 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var progress by mutableFloatStateOf(0f)
         private set
     var printError by mutableStateOf<String?>(null)
-    var rotate180 by mutableStateOf(prefs.getBoolean(tuning("rot180"), false))
+    var rotate180 by mutableStateOf(prefs.getBoolean(own("rot180"), false))
         private set
-    var offsetX by mutableStateOf(prefs.getInt(tuning("offX"), 0))
+    var offsetX by mutableStateOf(prefs.getInt(own("offX"), 0))
         private set
-    var offsetY by mutableStateOf(prefs.getInt(tuning("offY"), 0))
+    var offsetY by mutableStateOf(prefs.getInt(own("offY"), 0))
         private set
     private var scanJob: Job? = null
 
-    init { viewModelScope.launch { printer.info.collect { i -> i.roll?.let(::onRollReported) } } }
+    init { viewModelScope.launch { printer.info.collect { i ->
+        // Nachzügler des vorigen Druckers gelten nicht für den neuen.
+        if (printer.address.let { it == null || it == device?.address }) i.roll?.let(::onRollReported)
+    } } }
 
     private var printJob: Job? = null
 
-    var skew by mutableStateOf(prefs.getInt(tuning("skew"), 0))
+    var skew by mutableStateOf(prefs.getInt(own("skew"), 0))
         private set
 
-    /** Die Feinabstimmung gehört zum einzelnen Drucker. */
-    private fun tuning(key: String) = device?.let { "$key@${it.address}" } ?: key
-
     private fun loadTuning() {
-        rotate180 = prefs.getBoolean(tuning("rot180"), false)
-        offsetX = prefs.getInt(tuning("offX"), 0)
-        offsetY = prefs.getInt(tuning("offY"), 0)
-        skew = prefs.getInt(tuning("skew"), 0)
+        rotate180 = prefs.getBoolean(own("rot180"), false)
+        offsetX = prefs.getInt(own("offX"), 0)
+        offsetY = prefs.getInt(own("offY"), 0)
+        skew = prefs.getInt(own("skew"), 0)
     }
 
     fun setPrintOptions(rot: Boolean = rotate180, x: Int = offsetX, y: Int = offsetY, lean: Int = skew) {
         rotate180 = rot; offsetX = x.coerceIn(-40, 40); offsetY = y.coerceIn(-40, 40); skew = lean.coerceIn(-12, 12)
-        prefs.edit { putBoolean(tuning("rot180"), rot); putInt(tuning("offX"), offsetX); putInt(tuning("offY"), offsetY); putInt(tuning("skew"), skew) }
+        prefs.edit { putBoolean(own("rot180"), rot); putInt(own("offX"), offsetX); putInt(own("offY"), offsetY); putInt(own("skew"), skew) }
     }
 
     fun choose(d: Found) {
+        if (printing) return
         stopScan()
+        if (d.address != device?.address) disconnect()
+        val first = device == null && printers.isEmpty()
+        if (printers.none { it.address == d.address }) storePrinters((printers + d).sortedBy { it.name })
+        if (first) inheritRoll(d)
+        select(d)
+        printError = null
+        connect()
+    }
+
+    private fun select(d: Found?) {
         device = d
         loadTuning()
-        printError = null
-        prefs.edit { putString("addr", d.address); putString("name", d.name) }
-        connect()
+        rollPaper = paperOf(d)
+        feed = prefs.getInt(own("feed"), 5)
+        prefs.edit { if (d == null) { remove("addr"); remove("name") } else { putString("addr", d.address); putString("name", d.name) } }
     }
 
     private var connectJob: Job? = null
@@ -740,10 +787,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() { printer.disconnect() }
 
     fun forgetPrinter() {
+        val d = device ?: return
         disconnect()
-        device = null
-        loadTuning()
-        prefs.edit { remove("addr"); remove("name") }
+        reported.remove(d.address)
+        storePrinters(printers.filter { it.address != d.address })
+        prefs.edit { for (k in listOf("rollL", "rollT", "rollE", "rollA", "feed", "wasEndless")) remove(own(k, d)) }
+        select(printers.firstOrNull())
     }
 
     fun startScan() {
@@ -809,7 +858,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val d = Doc(l, t, endless = rollEndless)
         val w = d.w.toFloat()
         val h = d.h.toFloat()
-        val label = renderer.fitInto(Element(3, Kind.TEXT, text = "Labeldroid ↑", bold = true), w * 0.4f, h * 0.3f, 60f)
+        val label = renderer.fitInto(Element(3, Kind.TEXT, text = "LabelDroid ↑", bold = true), w * 0.4f, h * 0.3f, 60f)
         return d.copy(elements = listOf(
             Element(1, Kind.RECT, 12f, 4f, w - 24, h - 8, stroke = 2f),
             Element(2, Kind.RECT, w / 2 - 1, 4f, 2f, h * 0.2f, filled = true),
@@ -839,12 +888,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val printed = pages.first()
                 // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
-                val mode = if (!d.phomemo) printed.endless else if (printed.endless) true else if (prefs.getBoolean("wasEndless", false)) false else null
-                if (mode == true && d.phomemo) prefs.edit { putBoolean("wasEndless", true) }
+                val mode = if (!d.phomemo) printed.endless else if (printed.endless) true else if (prefs.getBoolean(own("wasEndless"), false)) false else null
+                if (mode == true && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), true) }
                 pages.forEachIndexed { i, page ->
                     val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0)
                     printer.print(d, data, copies, mode, page.tapeMm) { progress = (i + it) / pages.size }
-                    if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean("wasEndless", false) }
+                    if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), false) }
                     onDone()
                 }
                 message = str(R.string.printed)

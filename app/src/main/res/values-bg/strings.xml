@@ -360,8 +360,8 @@
     <string name="exported">Експортирано: „%1$s“</string>
     <string name="export_failed">Експортирането не бе успешно</string>
     <string name="imported">Импортирано: „%1$s“</string>
-    <string name="import_failed">Това не е валиден файл на Labeldroid или NiimBlue</string>
-    <string name="import_newer">Файлът е от по-нова версия. Актуализирайте Labeldroid.</string>
+    <string name="import_failed">Това не е валиден файл на LabelDroid или NiimBlue</string>
+    <string name="import_newer">Файлът е от по-нова версия. Актуализирайте LabelDroid.</string>
     <string name="field_add">Дата, час, брояч</string>
     <string name="field_text">Текст с променливо поле</string>
     <string name="library_menu">Меню на библиотеката</string>
@@ -410,4 +410,6 @@
     <string name="beep">Звуков сигнал</string>
     <string name="shutdown_never">Никога</string>
     <string name="shutdown_60">60 минути</string>
+    <string name="add_printer">Добавяне на принтер…</string>
+    <string name="switch_printer">Смяна на принтера</string>
 </resources>

@@ -1,4 +1,4 @@
 <resources>
-    <style name="Theme.Labeldroid" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.LabelDroid" parent="android:Theme.Material.Light.NoActionBar" />
     <color name="ic_bg">#00696D</color>
 </resources>

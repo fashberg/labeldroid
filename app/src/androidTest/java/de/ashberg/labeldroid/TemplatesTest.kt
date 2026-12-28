@@ -144,6 +144,22 @@ class TemplatesTest {
         assertEquals("", problems.take(40).joinToString("\n"))
     }
 
+    /** Ein QR-Code über die ganze Höhe bleibt so hoch, wenn das Etikett nur kürzer wird; der Text daneben gibt nach. */
+    @Test fun adaptKeepsTallCode() {
+        val base = Doc(40, 12)
+        fun check(text: Element, l: Int) {
+            val qr = renderer.fitSize(Element(1, Kind.QR, text = "LabelDroid", w = base.h.toFloat(), h = base.h.toFloat()))
+            val doc = base.copy(elements = listOf(qr, text.copy(x = qr.w + 8, y = (base.h - text.h) / 2)))
+            val d = renderer.adapt(doc, l, 12)
+            val (q, t) = d.elements
+            assertEquals("$l", qr.h, q.h, 0.5f); assertEquals("$l", qr.x, q.x, 0.5f)
+            assertTrue("$l: Text ${t.box} neben ${q.box}", t.box.x >= q.box.r - 1 && t.box.r <= d.w + 1)
+        }
+        val free = renderer.fitSize(Element(2, Kind.TEXT, text = "Regal 12", size = 48f))
+        val fitted = renderer.fitInto(Element(2, Kind.TEXT, text = "Regal 12"), 200f, 60f, 60f)
+        for (l in listOf(30, 25)) { check(free, l); check(fitted, l) }
+    }
+
     @Test fun adaptScalesFreeText() {
         fun doc(l: Int, x: (Doc, Element) -> Float) = Doc(l).let { d ->
             val e = renderer.fitSize(Element(1, Kind.TEXT, text = "D30", size = 64f))

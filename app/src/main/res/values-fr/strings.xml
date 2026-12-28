@@ -360,8 +360,8 @@
     <string name="exported">« %1$s » exporté</string>
     <string name="export_failed">Échec de l\'exportation</string>
     <string name="imported">« %1$s » importé</string>
-    <string name="import_failed">Ce n\'est pas un fichier Labeldroid ou NiimBlue valide</string>
-    <string name="import_newer">Ce fichier provient d\'une version plus récente. Mettez Labeldroid à jour.</string>
+    <string name="import_failed">Ce n\'est pas un fichier LabelDroid ou NiimBlue valide</string>
+    <string name="import_newer">Ce fichier provient d\'une version plus récente. Mettez LabelDroid à jour.</string>
     <string name="field_add">Date, heure, compteur</string>
     <string name="field_text">Texte avec champ variable</string>
     <string name="library_menu">Menu de la bibliothèque</string>
@@ -410,4 +410,6 @@
     <string name="beep">Bip sonore</string>
     <string name="shutdown_never">Jamais</string>
     <string name="shutdown_60">60 minutes</string>
+    <string name="add_printer">Ajouter une imprimante…</string>
+    <string name="switch_printer">Changer d’imprimante</string>
 </resources>

@@ -1,0 +1,29 @@
+La tua stampante di etichette merita un’app migliore.
+LabelDroid crea etichette e le stampa via Bluetooth. Scegli un modello, scrivi il testo, stampa. Oppure parti da un’etichetta vuota e disponi tutto come preferisci.
+
+Più di 100 modelli
+Ufficio, cavi di rete, compleanno, Natale, vasetti di marmellata. Ogni modello viene composto per il formato della tua etichetta: gli ornamenti restano nitidi e nulla viene deformato.
+
+Un vero editor
+• Gli elementi si agganciano ai bordi, al centro e tra loro, oppure si spostano punto per punto
+• Più di 60 caratteri, e puoi caricare i tuoi
+• Cornici, linee decorative, simboli, foto, codici QR e codici a barre
+• L’anteprima mostra esattamente i punti che verranno stampati
+
+Campi intelligenti
+• Data, ora e contatore: stampa dieci copie e ottieni da 001 a 010
+• Campi collegati: scrivi il numero del cavo una volta e compare anche nel codice QR
+
+Tutto resta con te
+Niente pubblicità, niente tracciamento, nessuna registrazione. L’app non ha nemmeno l’autorizzazione ad accedere a Internet. Esporta le etichette come file o lascia che Android ne faccia il backup.
+
+E inoltre
+• Etichetta di prova che corregge spostamento e inclinazione
+• Importazione ed esportazione per NiimBlue (JSON)
+• 12 lingue, tema chiaro e scuro
+
+Stampanti
+• Provate: Phomemo D30 e NIIMBOT D110
+• Integrate, ma non ancora provate su dispositivi reali: NIIMBOT D11 e D101, Nelko P21
+
+LabelDroid è open source. Non è un prodotto ufficiale di Phomemo, NIIMBOT o Nelko; i nomi appartengono ai rispettivi proprietari.

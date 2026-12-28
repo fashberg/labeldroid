@@ -5,3 +5,5 @@ build/
 local.properties
 *.iml
 *.jks
+play-service-account.json
+app/src/main/play/contact-email.txt

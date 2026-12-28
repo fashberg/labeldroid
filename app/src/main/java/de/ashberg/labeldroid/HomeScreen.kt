@@ -178,7 +178,7 @@ private fun DeviceSettings(vm: EditorViewModel) {
     fun toggle(label: Int, on: Boolean?, set: suspend (Niimbot, Boolean) -> Unit) {
         if (on != null) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(label), Modifier.weight(1f))
-            Switch(on, { v -> vm.printerSettings { set(it, v) } }, enabled = ready)
+            Switch(on, { v -> vm.printerSettings { set(it, v) } }, Modifier.named(label), enabled = ready)
         }
     }
     toggle(R.string.sound_power, s.powerSound) { n, v -> n.setPowerSound(v) }
@@ -208,7 +208,7 @@ private fun NelkoSettings(vm: EditorViewModel) {
     val ready = !vm.printing && !vm.settingsBusy
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.beep), Modifier.weight(1f))
-        Switch(c.beep, { v -> vm.nelkoSettings { it.setBeep(v) } }, enabled = ready)
+        Switch(c.beep, { v -> vm.nelkoSettings { it.setBeep(v) } }, Modifier.named(R.string.beep), enabled = ready)
     }
     Shutdown(listOf(R.string.shutdown_never, R.string.shutdown_1, R.string.shutdown_2, R.string.shutdown_60), c.timer, ready) { i ->
         vm.nelkoSettings { it.setTimer(i) }
@@ -227,7 +227,7 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             Heading(R.string.editor)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.snap_long), Modifier.weight(1f))
-                Switch(vm.snapping, { vm.toggleSnapping() })
+                Switch(vm.snapping, { vm.toggleSnapping() }, Modifier.named(R.string.snap_long))
             }
             HorizontalDivider()
 
@@ -251,7 +251,7 @@ private fun BackupSettings() {
     Heading(R.string.backup)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.backup_switch), Modifier.weight(1f))
-        Switch(on, { on = it; Backup.enable(ctx, it) })
+        Switch(on, { on = it; Backup.enable(ctx, it) }, Modifier.named(R.string.backup_switch))
     }
     Text(stringResource(if (on) R.string.backup_info else R.string.backup_off), style = MaterialTheme.typography.bodySmall)
     if (!on) return

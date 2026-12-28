@@ -1,0 +1,29 @@
+Tu impresora de etiquetas merece una app mejor.
+LabelDroid diseña etiquetas y las imprime por Bluetooth. Elige una plantilla, escribe tu texto e imprime. O empieza con una etiqueta en blanco y colócalo todo a tu gusto.
+
+Más de 100 plantillas
+Oficina, cables de red, cumpleaños, Navidad, tarros de mermelada. Cada plantilla se compone para el tamaño de tu etiqueta: los adornos quedan nítidos y nada se deforma.
+
+Un editor de verdad
+• Los elementos se ajustan a los bordes, al centro y entre sí, o se mueven punto a punto
+• Más de 60 fuentes, y puedes cargar las tuyas
+• Marcos, líneas decorativas, símbolos, fotos, códigos QR y códigos de barras
+• La vista previa muestra exactamente los puntos que se imprimirán
+
+Campos inteligentes
+• Fecha, hora y contador: imprime diez copias y obtén del 001 al 010
+• Campos vinculados: escribe el número de cable una vez y aparecerá también en el código QR
+
+Todo se queda contigo
+Sin anuncios, sin seguimiento, sin registro. La app ni siquiera tiene permiso para acceder a internet. Exporta tus etiquetas como archivos o deja que Android haga la copia de seguridad.
+
+Y además
+• Etiqueta de prueba que corrige el desplazamiento y la inclinación
+• Importación y exportación para NiimBlue (JSON)
+• 12 idiomas, modo claro y oscuro
+
+Impresoras
+• Probadas: Phomemo D30 y NIIMBOT D110
+• Incluidas, pero aún sin probar en dispositivos reales: NIIMBOT D11 y D101, Nelko P21
+
+LabelDroid es de código abierto. No es un producto oficial de Phomemo, NIIMBOT ni Nelko; los nombres pertenecen a sus propietarios.

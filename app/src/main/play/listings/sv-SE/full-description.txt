@@ -1,0 +1,29 @@
+Din etikettskrivare förtjänar en bättre app.
+Med LabelDroid skapar du etiketter och skriver ut dem via Bluetooth. Välj en mall, skriv din text och skriv ut. Eller börja med en tom etikett och placera allt som du vill ha det.
+
+Över 100 mallar
+Kontor, nätverkskablar, födelsedag, jul, syltburkar. Varje mall sätts särskilt för din etikettstorlek, så utsmyckningarna förblir skarpa och inget töjs ut.
+
+En riktig redigerare
+• Element fäster mot kanter, mitten och varandra eller flyttas punkt för punkt
+• Över 60 typsnitt, och du kan läsa in egna
+• Ramar, prydnadslinjer, symboler, foton, QR-koder och streckkoder
+• Förhandsvisningen visar exakt de punkter som skrivs ut
+
+Smarta fält
+• Datum, tid och räknare: skriv ut tio exemplar och få 001 till 010
+• Länkade fält: skriv kabelnumret en gång så finns det även i QR-koden
+
+Allt stannar hos dig
+Ingen reklam, ingen spårning, ingen registrering. Appen har inte ens behörighet att använda internet. Exportera etiketterna som filer eller låt Android säkerhetskopiera dem.
+
+Och dessutom
+• Testetikett som rättar förskjutning och lutning
+• Import och export för NiimBlue (JSON)
+• 12 språk, ljust och mörkt tema
+
+Skrivare
+• Testade: Phomemo D30 och NIIMBOT D110
+• Inbyggda men ännu inte testade på riktiga enheter: NIIMBOT D11 och D101, Nelko P21
+
+LabelDroid har öppen källkod. Det är ingen officiell produkt från Phomemo, NIIMBOT eller Nelko; namnen tillhör sina ägare.

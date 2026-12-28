@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -242,7 +244,7 @@ private fun LockToggle(icon: ImageVector, label: String, on: Boolean, set: (Bool
 @Composable
 private fun AlignTools(vm: EditorViewModel, sel: List<Element>) {
     var toFirst by remember(sel.size > 1) { mutableStateOf(sel.size > 1) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         @Composable
         fun cell(content: @Composable () -> Unit) = Box(Modifier.weight(1f), Alignment.Center) { content() }
         for ((icon, label, to) in listOf(
@@ -327,7 +329,7 @@ private fun Properties(vm: EditorViewModel, e: Element) {
             Hint(stringResource(R.string.hint_dither)) { FilterChip(e.dither, { vm.edit { it.copy(dither = !e.dither) } }, { Text(stringResource(R.string.dither)) }) }
             Labeled(stringResource(R.string.threshold), e.threshold.toString()) {
                 Slider(e.threshold.toFloat(), { v -> vm.edit("thr") { it.copy(threshold = v.roundToInt()) } },
-                    valueRange = 10f..245f)
+                    Modifier.named(R.string.threshold), valueRange = 10f..245f)
             }
         }
         Kind.LINE, Kind.RECT -> {
@@ -335,7 +337,7 @@ private fun Properties(vm: EditorViewModel, e: Element) {
             if (!e.filled) StyleRow(vm, e)
             if (!e.filled) Labeled(stringResource(R.string.stroke), stringResource(R.string.n_dots, e.stroke.roundToInt())) {
                 Slider(e.stroke, { v -> vm.edit("stroke") { it.copy(stroke = v.roundToInt().toFloat()) } },
-                    valueRange = 1f..24f)
+                    Modifier.named(R.string.stroke), valueRange = 1f..24f)
             }
             WhiteChip(vm, e)
         }
@@ -379,6 +381,10 @@ private fun FieldRow(vm: EditorViewModel, e: Element, insert: (String) -> Unit) 
 private fun WhiteChip(vm: EditorViewModel, e: Element) =
     Hint(stringResource(R.string.hint_white)) { FilterChip(e.white, { vm.edit { it.copy(white = !e.white) } }, { Text(stringResource(R.string.white)) }) }
 
+/** Beschriftung für Vorleseprogramme. */
+@Composable
+fun Modifier.named(label: Int): Modifier { val text = stringResource(label); return semantics { contentDescription = text } }
+
 @Composable
 private fun Labeled(name: String, value: String, content: @Composable () -> Unit) = Column {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(name); Text(value) }
@@ -389,7 +395,7 @@ private fun Labeled(name: String, value: String, content: @Composable () -> Unit
 private fun SizeSlider(vm: EditorViewModel, e: Element) =
     Labeled(stringResource(R.string.size), stringResource(R.string.n_dots, e.size.roundToInt())) {
         Slider(e.size.coerceIn(8f, 160f), { v -> vm.edit("size") { it.copy(size = v.roundToInt().toFloat()) } },
-            valueRange = 8f..160f)
+            Modifier.named(R.string.size), valueRange = 8f..160f)
     }
 
 @Composable

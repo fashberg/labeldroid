@@ -1,4 +1,4 @@
-# Labeldroid: Entwicklernotizen
+# LabelDroid: Entwicklernotizen
 
 Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 und auf NIIMBOT-Druckern der D-Serie über Bluetooth LE.
 
@@ -93,3 +93,20 @@ Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, I
 
 ## Pfeilkreuz (ab 1.9)
 `EditorViewModel.nudge` verschiebt um einzelne Druckpunkte ohne Einrasten; `Layout.touching` liefert die roten Linien für alles, was genau bündig oder mittig liegt.
+
+## Mehrere Drucker (ab 1.12)
+Die App merkt sich alle gewählten Drucker (`printers` in den Einstellungen). Verbunden ist immer nur der gewählte, ein Wechsel trennt und verbindet neu. Rolle, Vorschub und Feinabstimmung hängen an der Adresse (`rollL@AA:BB:…`); ohne Drucker gelten die Schlüssel ohne Zusatz, der erste Drucker übernimmt sie.
+
+## Google Play (ab 1.12)
+Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/play` (Gradle Play Publisher). `./lint.sh` prüft wie Google vor jeder Veröffentlichung: Release-Lint, targetSdk, 16-KB-Speicherseiten und Barrierefreiheit mit der Bibliothek des Pre-Launch-Berichts (`AccessibilityTest`, braucht ein Gerät mit englischer Sprache). `./publish-play.sh` ruft es auf und lädt dann hoch: `--app` das Bundle in den internen Test, `--listing` Texte und Bilder.
+
+Nicht im Repo: `play-service-account.json` (Projektordner; dasselbe Dienstkonto wie bei LEDface) und `app/src/main/play/contact-email.txt`. Ohne die erste Datei ist das Plugin abgeschaltet, alles andere baut normal.
+
+`python tools/promo.py` baut Icon und Feature-Grafiken aus den Screenshots neu.
+
+Einmalig von Hand in der Play Console, das kann die Schnittstelle nicht:
+1. App „LabelDroid“ anlegen (Standardsprache Englisch, App, kostenlos).
+2. App-Signatur: **eigenen Schlüssel** aus dem Java-Keystore übernehmen, bevor das erste Bundle hochgeladen wird. Sonst signiert Google mit einem anderen Schlüssel, und die Versionen von GitHub und Play können sich nicht gegenseitig aktualisieren. Später nicht mehr umkehrbar.
+3. Erstes Bundle unter „Interner Test“ hochladen. Erst damit kennt Google den Paketnamen.
+4. Nutzer und Berechtigungen: dem Dienstkonto Zugriff auf LabelDroid geben.
+5. App-Inhalte: Datenschutz-URL `https://github.com/fashberg/labeldroid/blob/main/PRIVACY.md`, keine Werbung, kein Login nötig, Datensicherheit „keine Daten erhoben oder weitergegeben“, Altersfreigabe, Zielgruppe.

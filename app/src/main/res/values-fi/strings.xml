@@ -360,8 +360,8 @@
     <string name="exported">”%1$s” viety</string>
     <string name="export_failed">Vienti epäonnistui</string>
     <string name="imported">”%1$s” tuotu</string>
-    <string name="import_failed">Tämä ei ole kelvollinen Labeldroid- tai NiimBlue-tiedosto</string>
-    <string name="import_newer">Tiedosto on peräisin uudemmasta versiosta. Päivitä Labeldroid.</string>
+    <string name="import_failed">Tämä ei ole kelvollinen LabelDroid- tai NiimBlue-tiedosto</string>
+    <string name="import_newer">Tiedosto on peräisin uudemmasta versiosta. Päivitä LabelDroid.</string>
     <string name="field_add">Päivä, aika, laskuri</string>
     <string name="field_text">Teksti ja paikkamerkki</string>
     <string name="library_menu">Kirjaston valikko</string>
@@ -410,4 +410,6 @@
     <string name="beep">Merkkiääni</string>
     <string name="shutdown_never">Ei koskaan</string>
     <string name="shutdown_60">60 minuuttia</string>
+    <string name="add_printer">Lisää tulostin…</string>
+    <string name="switch_printer">Vaihda tulostinta</string>
 </resources>

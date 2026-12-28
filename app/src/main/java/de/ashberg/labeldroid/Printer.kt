@@ -175,6 +175,9 @@ class Printer(private val ctx: Context) {
         Unit
     }
 
+    /** Adresse des verbundenen Druckers. */
+    val address get() = live?.address
+
     fun disconnect() { live?.gatt?.disconnect(); drop() }
 
     private fun drop() {

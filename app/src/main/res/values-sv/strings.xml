@@ -360,8 +360,8 @@
     <string name="exported">”%1$s” har exporterats</string>
     <string name="export_failed">Exporten misslyckades</string>
     <string name="imported">”%1$s” har importerats</string>
-    <string name="import_failed">Det här är ingen giltig fil från Labeldroid eller NiimBlue</string>
-    <string name="import_newer">Filen kommer från en nyare version. Uppdatera Labeldroid.</string>
+    <string name="import_failed">Det här är ingen giltig fil från LabelDroid eller NiimBlue</string>
+    <string name="import_newer">Filen kommer från en nyare version. Uppdatera LabelDroid.</string>
     <string name="field_add">Datum, tid, räknare</string>
     <string name="field_text">Text med platshållare</string>
     <string name="library_menu">Biblioteksmeny</string>
@@ -410,4 +410,6 @@
     <string name="beep">Ljudsignal</string>
     <string name="shutdown_never">Aldrig</string>
     <string name="shutdown_60">60 minuter</string>
+    <string name="add_printer">Lägg till skrivare…</string>
+    <string name="switch_printer">Byt skrivare</string>
 </resources>

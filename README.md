@@ -1,6 +1,6 @@
-# Labeldroid
+# LabelDroid
 
-**Your label printer deserves a better app.** Labeldroid designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers, straight from your Android phone. No account, no ads, no cloud. It does not even ask for internet permission.
+**Your label printer deserves a better app.** LabelDroid designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers, straight from your Android phone. No account, no ads, no cloud. It does not even ask for internet permission.
 
 <p align="center">
   <img src="docs/editor.png" width="320" alt="Label editor with a birthday label, alignment tools and arrow pad">
@@ -17,7 +17,7 @@
 - **Placeholders** for date, time and counters. Print ten copies and get `001` to `010`. It also counts `a`, `b`, `c`.
 - **Linked fields.** A QR code, barcode or text can take over the content of another field, completely or from a given character. Type a cable number once and it appears on both halves of the cable flag and in the QR code.
 - **Printer settings** for NIIMBOT: sounds and automatic power-off.
-- **Calibration with one test label.** Print it, answer a few questions, and Labeldroid corrects offset and even slanted lines.
+- **Calibration with one test label.** Print it, answer a few questions, and LabelDroid corrects offset and even slanted lines.
 - **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.
 - **Works with [NiimBlue](https://github.com/MultiMote/niimblue).** Import its label files (JSON) and export your own designs for it.
 - **12 languages:** Bulgarian, Croatian, English, Finnish, French, German, Hungarian, Italian, Norwegian, Polish, Spanish and Swedish. Light and dark.
@@ -31,11 +31,11 @@
 | Nelko P21, P22 | Experimental, not tested on real hardware yet |
 | NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | Implemented, but not tested on real hardware. Reports are welcome! |
 
-On NIIMBOT printers, Labeldroid reads the RFID chip of the roll and remembers its label size. Printing is limited to a height of 12 mm, and continuous tape is not supported there.
+On NIIMBOT printers, LabelDroid reads the RFID chip of the roll and remembers its label size. Printing is limited to a height of 12 mm, and continuous tape is not supported there.
 
 ### Firmware flashing (NIIMBOT)
 
-Labeldroid can flash firmware files that you download from [fw.niim.blue](https://fw.niim.blue/stable/). It rejects damaged files, files for the wrong model and other major versions. **You do this at your own risk: a failed flash can brick the printer.**
+LabelDroid can flash firmware files that you download from [fw.niim.blue](https://fw.niim.blue/stable/). It rejects damaged files, files for the wrong model and other major versions. **You do this at your own risk: a failed flash can brick the printer.**
 
 ## Build it
 
@@ -52,7 +52,7 @@ Architecture, file formats and protocol details are in the [developer notes](doc
 
 ## Credits
 
-Labeldroid builds on the work of people who figured out how these printers talk. Thank you!
+LabelDroid builds on the work of people who figured out how these printers talk. Thank you!
 
 **NIIMBOT**
 - [niimbluelib](https://github.com/MultiMote/niimbluelib) by MultiMote: the source of our NIIMBOT protocol. Our tests compare the print data with it byte by byte.
@@ -71,11 +71,11 @@ Labeldroid builds on the work of people who figured out how these printers talk.
 
 ## License
 
-Labeldroid is released under the [MIT License](LICENSE). The bundled fonts and third-party components keep their own licenses, see [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
+LabelDroid is released under the [MIT License](LICENSE). The bundled fonts and third-party components keep their own licenses, see [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
 
 ## Disclaimer
 
-Labeldroid is an independent project. It is not affiliated with or endorsed by Phomemo or NIIMBOT. Product names belong to their owners.
+LabelDroid is an independent project. It is not affiliated with or endorsed by Phomemo or NIIMBOT. Product names belong to their owners.
 
 ---
 

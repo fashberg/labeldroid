@@ -16,6 +16,7 @@ import java.io.File
 import java.time.ZonedDateTime
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Zeichnet das Dokument 1:1 in Druckpunkten. Vorschau und Druck benutzen dasselbe Schwarzweißbild. */
@@ -190,6 +191,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     /**
      * Überträgt ein Etikett auf andere Maße. Rahmen und Flächen folgen dem Etikett, ihre Ornamente werden neu gezeichnet.
      * Texte, Symbole, Codes und Bilder wachsen oder schrumpfen gleichmäßig, bündig bleibt bündig, mittig bleibt mittig.
+     * Wird das Etikett nur kürzer, behalten hohe QR-Codes und Bilder ihre Höhe und der Rest rückt zusammen.
      */
     fun adapt(doc: Doc, lengthMm: Int, tapeMm: Int): Doc {
         val n = doc.copy(lengthMm = lengthMm, tapeMm = tapeMm)
@@ -206,7 +208,21 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val content = doc.elements.filter { !fillsX(it) && !fillsY(it) }.ifEmpty { doc.elements }
         val b = Layout.bounds(content.map(::area))
         val gap = minOf(b.x, ow - b.r, minOf(b.y, oh - b.b)).coerceIn(0f, 16f)
-        val k = minOf((nw - 2 * gap) / b.w, (nh - 2 * gap) / b.h, max(nw / ow, nh / oh))
+        val even = minOf((nw - 2 * gap) / b.w, (nh - 2 * gap) / b.h, max(nw / ow, nh / oh))
+
+        // Hohe Elemente, neben denen nichts anderes in derselben Spalte steht, müssen beim Kürzen nicht mitschrumpfen.
+        val tall = min((nh - 2 * gap) / b.h, max(nw / ow, nh / oh))
+        val free = content.filter { !shape(it) }
+        val rigid = free.filter { e ->
+            e.kind in setOf(Kind.QR, Kind.IMAGE) && e.box.h >= 0.6f * oh &&
+                free.none { it !== e && area(it).x < e.box.r - 1 && area(it).r > e.box.x + 1 }
+        }.sortedBy { it.box.x }
+        val rigidW = rigid.sumOf { it.box.w.toDouble() }.toFloat()
+        val room = nw - (b.x + ow - b.r) * min(1f, nw / ow)
+        val squeeze = min(tall, (room - rigidW * tall) / max(1f, b.w - rigidW))
+        val keep = rigid.isNotEmpty() && b.w - rigidW > 1 && even < tall * 0.99f && squeeze >= 0.35f
+        /** Maßstab für alles, was nicht zu [rigid] gehört. */
+        val k = if (keep) squeeze else even
 
         /** Lage und Ausdehnung des gesamten Inhalts auf dem neuen Etikett. */
         fun span(start: Float, size: Float, old: Float, new: Float): Pair<Float, Float> {
@@ -215,7 +231,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
                 val f = minOf(1f, new / old)
                 return start * f to new - (start + end) * f
             }
-            val len = max(size * k, minOf(size * new / old, new - 2 * gap))
+            val len = max(size * (if (keep) tall else k), minOf(size * new / old, new - 2 * gap))
             val pos = when {
                 kotlin.math.abs(start - end) <= 2 -> (new - len) / 2
                 start in 0f..16f -> start
@@ -225,8 +241,17 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             }
             return pos to len
         }
-        val (bx, bw) = span(b.x, b.w, ow, nw)
+        val (bx, bw) = if (!keep) span(b.x, b.w, ow, nw) else {
+            val len = rigidW * tall + (b.w - rigidW) * squeeze
+            b.x * min(1f, nw / ow) + (room - len) * (if (ow - b.w > 1) b.x / (ow - b.w) else 0.5f) to len
+        }
         val (by, bh) = span(b.y, b.h, oh, nh)
+
+        fun toX(x: Float): Float {
+            if (!keep) return bx + (x - b.x) * bw / b.w
+            val inside = rigid.sumOf { (x - it.box.x).coerceIn(0f, it.box.w).toDouble() }.toFloat()
+            return bx + inside * tall + (x - b.x - inside) * squeeze
+        }
 
         /** Verhältnis im Inhalt: 0 = vorne bündig, 0,5 = mittig, 1 = hinten bündig. */
         fun place(pos: Float, size: Float, s: Float, len: Float, ns: Float, nl: Float, newSize: Float): Float {
@@ -236,31 +261,32 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
         return n.copy(elements = doc.elements.map { e ->
             val odd = e.rot % 2 != 0
-            val fx = bw / b.w; val fy = bh / b.h
+            val fy = bh / b.h
             if (e.kind == Kind.TEXT && e.maxH > 0) {
                 val a = area(e)
-                val w = a.w * fx; val h = a.h * fy
+                val w = toX(a.r) - toX(a.x); val h = a.h * fy
                 val m = e.copy(maxW = if (odd) h else w, maxH = if (odd) w else h, maxSize = e.maxSize * max(1f, k))
                 val f = fitInto(m, m.maxW, m.maxH, m.maxSize)
-                return@map Layout.placeText(f, Box(bx + (a.x - b.x) * fx, by + (a.y - b.y) * fy, w, h))
+                return@map Layout.placeText(f, Box(toX(a.x), by + (a.y - b.y) * fy, w, h))
             }
             if (shape(e)) {
                 // Volle Länge/Höhe behält ihren Abstand zum Etikettrand.
-                val x = if (fillsX(e)) e.x else bx + (e.x - b.x) * fx
+                val x = if (fillsX(e)) e.x else toX(e.x)
                 val y = if (fillsY(e)) e.y else if (fillsX(e) && e.kind == Kind.RECT) e.y * nh / oh else by + (e.y - b.y) * fy
-                val w = if (fillsX(e)) nw - (ow - e.w) else e.w * fx
+                val w = if (fillsX(e)) nw - (ow - e.w) else toX(e.x + e.w) - toX(e.x)
                 val h = if (fillsY(e)) nh - (oh - e.h) else if (fillsX(e)) e.h * nh / oh else e.h * fy
                 val edge = if (fillsY(e) && e.x <= 1f) e.x to e.box.r * nw / ow - e.x else x to w
                 val f = fitSize(e.copy(w = max(1f, edge.second), h = max(1f, h)))
                 val cy = if (e.kind == Kind.LINE && !odd) by + (e.box.cy - b.y) * fy - f.h / 2 else y
-                val cx = if (e.kind == Kind.LINE && odd) bx + (e.box.cx - b.x) * fx - f.w / 2 else edge.first
+                val cx = if (e.kind == Kind.LINE && odd) toX(e.box.cx) - f.w / 2 else edge.first
                 return@map f.copy(x = cx, y = cy)
             }
+            val s = if (keep && e in rigid) tall else k
             val f = when (e.kind) {
-                Kind.TEXT -> fitSize(e.copy(size = (e.size * k).coerceIn(6f, 400f)))
-                else -> fitSize(e.copy(w = e.w * k, h = e.h * k, maxW = e.maxW * k))
+                Kind.TEXT -> fitSize(e.copy(size = (e.size * s).coerceIn(6f, 400f)))
+                else -> fitSize(e.copy(w = e.w * s, h = e.h * s, maxW = e.maxW * s))
             }
-            f.copy(x = place(e.x, e.w, b.x, b.w, bx, bw, f.w), y = place(e.y, e.h, b.y, b.h, by, bh, f.h))
+            f.copy(x = if (keep) f.x + toX(e.box.x) - f.box.x else place(e.x, e.w, b.x, b.w, bx, bw, f.w), y = place(e.y, e.h, b.y, b.h, by, bh, f.h))
         })
     }
 

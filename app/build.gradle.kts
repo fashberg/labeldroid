@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.github.triplet.play")
 }
 
 // Fester Schlüssel: auf GitHub aus den Secrets, sonst aus ~/.android/labeldroid-signing.properties. Ohne beides wird mit dem
@@ -10,6 +11,15 @@ val signing: Map<String, String>? = providers.environmentVariable("SIGNING_KEYST
 } ?: providers.fileContents(layout.projectDirectory.file(System.getProperty("user.home") + "/.android/labeldroid-signing.properties"))
     .asText.orNull?.lines()?.filter { '=' in it }?.associate { it.substringBefore('=') to it.substringAfter('=').trim() }
 
+// Google Play: Texte und Grafiken in src/main/play, Zugang über ein Dienstkonto (nicht im Repo), siehe publish-play.sh.
+play {
+    val account = rootProject.file("play-service-account.json")
+    enabled.set(account.exists())
+    if (account.exists()) serviceAccountCredentials.set(account)
+    track.set("internal")
+    defaultToAppBundles.set(true)
+}
+
 android {
     namespace = "de.ashberg.labeldroid"
     compileSdk = 36
@@ -18,8 +28,8 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.11.0"
+        versionCode = 25
+        versionName = "1.12.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -57,6 +67,8 @@ dependencies {
     implementation("com.google.zxing:core:3.5.4")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1")
+    androidTestImplementation("com.google.guava:guava:33.4.0-android")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

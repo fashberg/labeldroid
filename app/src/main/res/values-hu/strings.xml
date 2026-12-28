@@ -360,8 +360,8 @@
     <string name="exported">„%1$s” exportálva</string>
     <string name="export_failed">Az exportálás nem sikerült</string>
     <string name="imported">„%1$s” importálva</string>
-    <string name="import_failed">Ez nem érvényes Labeldroid- vagy NiimBlue-fájl</string>
-    <string name="import_newer">Ez a fájl újabb verzióból származik. Frissítsd a Labeldroidot.</string>
+    <string name="import_failed">Ez nem érvényes LabelDroid- vagy NiimBlue-fájl</string>
+    <string name="import_newer">Ez a fájl újabb verzióból származik. Frissítsd a LabelDroidot.</string>
     <string name="field_add">Dátum, idő, számláló</string>
     <string name="field_text">Szöveg helyőrzővel</string>
     <string name="library_menu">Könyvtár menüje</string>
@@ -410,4 +410,6 @@
     <string name="beep">Hangjelzés</string>
     <string name="shutdown_never">Soha</string>
     <string name="shutdown_60">60 perc</string>
+    <string name="add_printer">Nyomtató hozzáadása…</string>
+    <string name="switch_printer">Nyomtató váltása</string>
 </resources>

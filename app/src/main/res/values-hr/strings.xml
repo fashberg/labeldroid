@@ -360,8 +360,8 @@
     <string name="exported">Izvezeno: „%1$s”</string>
     <string name="export_failed">Izvoz nije uspio</string>
     <string name="imported">Uvezeno: „%1$s”</string>
-    <string name="import_failed">Ovo nije valjana datoteka aplikacije Labeldroid ili NiimBlue</string>
-    <string name="import_newer">Datoteka je iz novije verzije. Ažurirajte Labeldroid.</string>
+    <string name="import_failed">Ovo nije valjana datoteka aplikacije LabelDroid ili NiimBlue</string>
+    <string name="import_newer">Datoteka je iz novije verzije. Ažurirajte LabelDroid.</string>
     <string name="field_add">Datum, vrijeme, brojač</string>
     <string name="field_text">Tekst s promjenjivim poljem</string>
     <string name="library_menu">Izbornik biblioteke</string>
@@ -410,4 +410,6 @@
     <string name="beep">Zvučni signal</string>
     <string name="shutdown_never">Nikad</string>
     <string name="shutdown_60">60 minuta</string>
+    <string name="add_printer">Dodaj pisač…</string>
+    <string name="switch_printer">Promijeni pisač</string>
 </resources>

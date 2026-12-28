@@ -70,6 +70,7 @@ class FirmwareDialogTest {
     @Test fun checksFileBeforeFlashing() {
         val prefs = ctx.getSharedPreferences("labeldroid", 0)
         val before = prefs.getString("addr", null) to prefs.getString("name", null)
+        val printers = prefs.getString("printers", null)
         prefs.edit(commit = true) { putString("addr", "00:11:22:33:44:66"); putString("name", "D110_M-TEST") }
         val file = File(ctx.cacheDir, "fw.bin")
         val a = ins.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
@@ -114,7 +115,7 @@ class FirmwareDialogTest {
         } finally {
             file.delete()
             ins.runOnMainSync { a.finish() }
-            prefs.edit(commit = true) { putString("addr", before.first); putString("name", before.second) }
+            prefs.edit(commit = true) { putString("addr", before.first); putString("name", before.second); putString("printers", printers) }
         }
     }
 
