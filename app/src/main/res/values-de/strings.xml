@@ -306,8 +306,7 @@
     <string name="no_endless">Mit NIIMBOT geht hier nur Papier mit Lücken. Bitte eine Etikettgröße wählen.</string>
     <string name="labels_left">noch %1$d von %2$d</string>
     <string name="no_chip">Der Drucker verweigert den Druck: kein gültiger NIIMBOT-Chip an der Rolle erkannt. Die Sperre sitzt im Drucker, nicht in der App.</string>
-    <string name="size_unknown">Etikettgröße unbekannt</string>
-    <string name="choose_size">Wählen</string>
+    <string name="choose_size">Größe wählen</string>
     <string name="firmware">Firmware</string>
     <string name="fw_short">Nur nötig, wenn du genau weißt, warum.</string>
     <string name="fw_open">Firmware flashen …</string>
@@ -332,4 +331,6 @@
     <string name="fw_wrong_model">Falsches Modell: Die Datei ist für %1$s, dein Drucker ist ein %2$s.</string>
     <string name="fw_wrong_major">Gesperrt: Version %1$s hat eine andere Hauptversion als deine %2$s und würde den Drucker unbrauchbar machen.</string>
     <string name="fw_no_version">Der Drucker meldet seine Version nicht. Ohne sie ist Flashen zu riskant.</string>
+    <string name="no_chip_fix">Mit Firmware %1$s verlangt der D110 den Chip, mit %2$s druckte er auch ohne. Siehe Einstellungen → Firmware.</string>
+    <string name="fw_chip">Ausnahme für Etiketten ohne Chip: Mit %1$s verlangt der D110 den Chip, mit %2$s nicht. An einem Gerät erprobt.</string>
 </resources>

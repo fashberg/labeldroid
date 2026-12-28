@@ -275,7 +275,9 @@ class Printer(private val ctx: Context) {
         0x03 -> Reported(ctx.getString(R.string.battery_low))
         0x07 -> Reported(ctx.getString(R.string.too_hot))
         // Neuere Firmware druckt nur mit gültigem RFID-Chip und lehnt schon den Druckstart ab.
-        0x14 -> Reported(ctx.getString(R.string.no_chip))
+        0x14 -> Reported(listOfNotNull(ctx.getString(R.string.no_chip),
+            info.value.niimbot?.let(Firmware::withoutChip)?.let { ctx.getString(R.string.no_chip_fix, info.value.firmware, it.toString()) },
+        ).joinToString(" "))
         else -> Reported(ctx.getString(R.string.printer_error, e.code))
     }
 

@@ -20,6 +20,13 @@ object Firmware {
     /** Ordner mit den Originaldateien; nur für diese Modelle gibt es einen eigenen. */
     fun url(model: String) = "https://fw.niim.blue/stable/" + if (model in setOf("D11", "D110", "D110_M", "D11_H", "D101")) "$model/" else ""
 
+    /**
+     * Version, mit der dieser Drucker auch ohne RFID-Chip druckt, falls bekannt. Bisher nur an einem D110 mit
+     * Hardware 13.01 erprobt: 13.15 verlangt den Chip, 13.14 nicht.
+     */
+    fun withoutChip(printer: Niimbot.Details): Version? =
+        Version(13, 14).takeIf { printer.model.name == "D110" && printer.firmware == Version(13, 15) }
+
     /** Prüft Unversehrtheit, Modell und Hauptversion gegen den verbundenen Drucker. */
     fun check(data: ByteArray, printer: Niimbot.Details): Image {
         val current = printer.firmware ?: throw Rejected(Problem.NO_VERSION)

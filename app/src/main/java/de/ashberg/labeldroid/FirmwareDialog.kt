@@ -46,6 +46,8 @@ fun FirmwareDialog(vm: EditorViewModel, close: () -> Unit) {
                 Text(stringResource(R.string.fw_current, p.model.name, p.firmware?.toString() ?: "?", p.hardware?.toString() ?: "?"),
                     style = MaterialTheme.typography.titleMedium)
                 p.firmware?.let { Text(stringResource(R.string.fw_same, it.toString(), it.major)) }
+                val open = Firmware.withoutChip(p)
+                if (open != null) Text(stringResource(R.string.fw_chip, p.firmware.toString(), open.toString()))
                 OutlinedButton({ runCatching { uri.openUri(Firmware.url(p.model.name)) } }, Modifier.fillMaxWidth(), enabled = !vm.flashing) {
                     Text(stringResource(R.string.fw_download, p.model.name))
                 }
@@ -54,7 +56,7 @@ fun FirmwareDialog(vm: EditorViewModel, close: () -> Unit) {
                 }
                 vm.firmware?.onSuccess { image ->
                     Text(stringResource(R.string.fw_ok, p.model.name, image.version.toString()))
-                    if (image.version != p.firmware) Text(stringResource(R.string.fw_differs, p.firmware.toString()), color = MaterialTheme.colorScheme.error)
+                    if (image.version != p.firmware && image.version != open) Text(stringResource(R.string.fw_differs, p.firmware.toString()), color = MaterialTheme.colorScheme.error)
                     val low = (info.battery ?: 100) < MIN_BATTERY
                     if (low) Text(stringResource(R.string.fw_battery, MIN_BATTERY), color = MaterialTheme.colorScheme.error)
                     Button({ confirm = true }, Modifier.fillMaxWidth(), enabled = !vm.printing && !low,

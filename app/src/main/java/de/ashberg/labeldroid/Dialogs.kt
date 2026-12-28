@@ -93,6 +93,7 @@ fun printerStatus(vm: EditorViewModel): String {
 }
 
 /** Drucker-Karte für die Startseite: Name, Zustand, Verbinden und Trennen. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrinterCard(vm: EditorViewModel) {
     val withBluetooth = rememberBluetooth(vm)
@@ -106,7 +107,7 @@ fun PrinterCard(vm: EditorViewModel) {
         if (vm.device != null && allowed && vm.printer.enabled && state == Printer.State.DISCONNECTED) vm.connect(quiet = true)
     }
     OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp)) {
             val d = vm.device
             if (d == null) PrinterPicker(vm, withBluetooth) else Row(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -116,8 +117,6 @@ fun PrinterCard(vm: EditorViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text(d.name, style = MaterialTheme.typography.titleMedium)
                     Text(printerStatus(vm), style = MaterialTheme.typography.bodyMedium)
-                    Text(listOfNotNull(d.address, info.firmware?.let { "FW $it" }, info.serial?.takeIf { it.isNotEmpty() }).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 when (state) {
                     Printer.State.CONNECTED -> TextButton({ vm.disconnect() }, enabled = !vm.printing) { Text(stringResource(R.string.disconnect)) }
@@ -133,23 +132,21 @@ fun PrinterCard(vm: EditorViewModel) {
             var calibrate by rememberSaveable { mutableStateOf(false) }
             var askSize by remember { mutableStateOf(false) }
             var changeSize by rememberSaveable { mutableStateOf(false) }
-            if (d != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(vm.rollPaper?.let { stringResource(R.string.loaded_is, paperName(it)) } ?: stringResource(R.string.size_unknown),
-                    Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                TextButton({ changeSize = true }, enabled = !vm.printing) {
-                    Text(stringResource(if (vm.roll == null) R.string.choose_size else R.string.change))
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                val pad = PaddingValues(horizontal = 8.dp)
+                if (d != null) TextButton({ changeSize = true }, enabled = !vm.printing, contentPadding = pad) {
+                    Text(vm.rollPaper?.let { paperName(it) } ?: stringResource(R.string.choose_size))
+                    Icon(Icons.Default.Edit, stringResource(R.string.loaded_labels), Modifier.padding(start = 6.dp).size(16.dp))
                 }
+                // Die Schritte gelten für den D30.
+                if (d?.niimbot != true) TextButton({ help = true }, contentPadding = pad) { Text(stringResource(R.string.align_help)) }
+                if (d != null) TextButton(
+                    { if (vm.roll == null) askSize = true else calibrate = true },
+                    enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH, contentPadding = pad,
+                ) { Text(stringResource(R.string.calibrate_short)) }
             }
             if (changeSize) SizeDialog(stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { changeSize = false }) { p, _ ->
                 vm.chooseRoll(p)
-            }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                // Die Schritte gelten für den D30.
-                if (d?.niimbot != true) TextButton({ help = true }) { Text(stringResource(R.string.align_help)) } else Spacer(Modifier)
-                if (d != null) TextButton(
-                    { if (vm.roll == null) askSize = true else calibrate = true },
-                    enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH,
-                ) { Text(stringResource(R.string.calibrate_short)) }
             }
             // Ohne bekannte Etikettgröße lässt sich kein Testetikett zeichnen.
             if (askSize) SizeDialog(stringResource(R.string.loaded_labels), vm.doc.paper, null, { askSize = false }) { p, _ ->
@@ -267,11 +264,13 @@ fun rememberBluetooth(vm: EditorViewModel): (() -> Unit) -> Unit {
 /** Gewählter Drucker, Suche und Trefferliste. */
 @Composable
 fun PrinterPicker(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit) {
+    val info by vm.printer.info.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(vm.device?.name ?: stringResource(R.string.no_printer), style = MaterialTheme.typography.titleMedium)
             vm.device?.let {
-                Text(it.address, style = MaterialTheme.typography.bodySmall)
+                Text(listOfNotNull(it.address, info.firmware?.let { v -> "FW $v" }, info.serial?.takeIf { n -> n.isNotEmpty() }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall)
                 Text(printerStatus(vm), style = MaterialTheme.typography.bodySmall)
             }
         }

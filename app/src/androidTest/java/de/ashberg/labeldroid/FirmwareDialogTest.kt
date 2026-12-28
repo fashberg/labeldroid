@@ -85,6 +85,14 @@ class FirmwareDialogTest {
             assertNull(find(ins.uiAutomation.rootInActiveWindow, ctx.getString(R.string.fw_differs, "4.23")))
             shot("fw_ok")
             click(ctx.getString(R.string.fw_flash, "4.23")); await(ctx.getString(R.string.fw_confirm, "D110_M", "4.23", "4.23")); shot("fw_confirm")
+            click(ctx.getString(R.string.cancel))
+            vm.printer.info.value = Printer.Info(battery = 100, status = true, niimbot = Niimbot.Details(2304,
+                Niimbot.Model("D110", 203, 2), Niimbot.Task.D110, 0, null, 100, Firmware.Version(13, 15), Firmware.Version(13, 1)))
+            await(ctx.getString(R.string.fw_chip, "13.15", "13.14")); shot("fw_chip")
+            vm.printer.info.value = Printer.Info(battery = 100, status = true, niimbot = Niimbot.Details(2320,
+                Niimbot.Model("D110_M", 203, 3), Niimbot.Task.D110M_V4, 96, null, 100, Firmware.Version(4, 23), Firmware.Version(4, 1)))
+            await(ctx.getString(R.string.fw_same, "4.23", 4))
+            pick(headed(423)); click(ctx.getString(R.string.fw_flash, "4.23"))
             // Ohne echte Verbindung muss es eine Meldung geben.
             click(ctx.getString(R.string.fw_go))
             await(ctx.getString(R.string.fw_connect))

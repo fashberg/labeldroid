@@ -307,8 +307,7 @@
     <string name="no_endless">NIIMBOT printers only print on labels with gaps here. Please choose a label size.</string>
     <string name="labels_left">%1$d of %2$d left</string>
     <string name="no_chip">The printer refuses to print: no valid NIIMBOT chip found on the roll. This lock is in the printer, not in the app.</string>
-    <string name="size_unknown">Label size unknown</string>
-    <string name="choose_size">Choose</string>
+    <string name="choose_size">Choose size</string>
     <string name="firmware">Firmware</string>
     <string name="fw_short">Only needed if you know exactly why.</string>
     <string name="fw_open">Flash firmware …</string>
@@ -333,4 +332,6 @@
     <string name="fw_wrong_model">Wrong model: the file is for %1$s, your printer is a %2$s.</string>
     <string name="fw_wrong_major">Blocked: version %1$s has a different major version than your %2$s and would make the printer unusable.</string>
     <string name="fw_no_version">The printer does not report its version. Flashing is too risky without it.</string>
+    <string name="no_chip_fix">With firmware %1$s the D110 needs the chip, with %2$s it also printed without. See Settings → Firmware.</string>
+    <string name="fw_chip">Exception for labels without a chip: the D110 needs the chip with %1$s, but not with %2$s. Tested on one device.</string>
 </resources>

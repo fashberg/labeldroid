@@ -192,6 +192,12 @@ class NiimbotTest {
         assertEquals(Firmware.Problem.NO_VERSION, problem(headed(423, 2320), m.copy(firmware = null)))
     }
 
+    @Test fun knowsFirmwareWithoutChipLock() {
+        assertEquals(Firmware.Version(13, 14), Firmware.withoutChip(details(2304, "D110", 13, 15)))
+        for (d in listOf(details(2304, "D110", 13, 14), details(2304, "D110", 7, 15), details(2320, "D110_M", 13, 15), details(2304, "D110", 13, 15).copy(firmware = null)))
+            assertNull(Firmware.withoutChip(d))
+    }
+
     /** Nur mit den Originaldateien: FIRMWARE_DIR=… ./gradlew testDebugUnitTest */
     @Test fun recognisesOriginalFiles() {
         val dir = System.getenv("FIRMWARE_DIR")?.let(::File)
