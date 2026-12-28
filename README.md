@@ -44,9 +44,9 @@ You need JDK 17 or newer and Android SDK 36. The app runs on Android 8.0 and up.
 
 Architecture, file formats and protocol details are in the [developer notes](docs/DEVELOPMENT.md) (in German).
 
-## Standing on the shoulders of giants
+## Credits
 
-Labeldroid exists because other people took these printers apart first. Thank you!
+Labeldroid builds on the work of people who figured out how these printers talk. Thank you!
 
 **NIIMBOT**
 - [niimbluelib](https://github.com/MultiMote/niimbluelib) by MultiMote: the source of our NIIMBOT protocol. Our tests compare the print data with it byte by byte.
