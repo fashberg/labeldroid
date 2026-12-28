@@ -19,6 +19,7 @@ Nincs reklám, nincs követés, nincs regisztráció. Az alkalmazásnak még int
 
 És még
 • Tesztcímke, amely javítja az eltolódást és a ferdeséget
+• Több nyomtató, mindegyik saját címkemérettel
 • Importálás és exportálás a NiimBlue-hoz (JSON)
 • 12 nyelv, világos és sötét téma
 

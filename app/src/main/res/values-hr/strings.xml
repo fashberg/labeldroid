@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minuta</string>
     <string name="add_printer">Dodaj pisač…</string>
     <string name="switch_printer">Promijeni pisač</string>
+    <string name="text_box">Prijelom u tekstnom okviru</string>
+    <string name="text_top">Tekst gore</string>
+    <string name="text_middle">Tekst u sredini</string>
+    <string name="text_bottom">Tekst dolje</string>
 </resources>

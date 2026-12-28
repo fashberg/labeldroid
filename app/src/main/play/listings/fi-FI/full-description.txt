@@ -19,6 +19,7 @@ Ei mainoksia, ei seurantaa, ei rekisteröitymistä. Sovelluksella ei ole edes lu
 
 Lisäksi
 • Testitarra, joka korjaa siirtymän ja vinouden
+• Useita tulostimia, jokaisella oma tarrakoko
 • Tuonti ja vienti NiimBlueta varten (JSON)
 • 12 kieltä, vaalea ja tumma teema
 

@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minutter</string>
     <string name="add_printer">Legg til skriver…</string>
     <string name="switch_printer">Bytt skriver</string>
+    <string name="text_box">Linjebryting i tekstboks</string>
+    <string name="text_top">Tekst øverst</string>
+    <string name="text_middle">Tekst i midten</string>
+    <string name="text_bottom">Tekst nederst</string>
 </resources>

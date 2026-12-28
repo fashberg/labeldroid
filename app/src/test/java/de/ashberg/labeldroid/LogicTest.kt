@@ -205,7 +205,7 @@ class LogicTest {
 
     @Test fun jsonRoundTrip() {
         val doc = Doc(50, 14, 4, listOf(
-            Element(1, Kind.TEXT, 1.5f, 2f, 30f, 20f, 1, "Hällo\n\"x\"", "lato", 33f, bold = true, align = HAlign.RIGHT),
+            Element(1, Kind.TEXT, 1.5f, 2f, 30f, 20f, 1, text = "Hällo\n\"x\"", font = "lato", size = 33f, bold = true, align = HAlign.RIGHT),
             Element(2, Kind.IMAGE, image = "a.png", dither = false, threshold = 99)))
         assertEquals(doc, docFromJson(doc.toJson()))
     }

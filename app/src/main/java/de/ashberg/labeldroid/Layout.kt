@@ -111,8 +111,39 @@ object Layout {
         return e.copy(x = b.x + (b.w - e.w) * (if (odd) 0.5f else lead(e)), y = b.y + (b.h - e.h) * (if (odd) lead(e) else 0.5f))
     }
 
+    /** Dreht einen Abstand um [deg] Grad im Uhrzeigersinn. */
+    fun turn(x: Float, y: Float, deg: Float): Pair<Float, Float> {
+        val a = Math.toRadians(deg.toDouble())
+        val c = kotlin.math.cos(a).toFloat()
+        val s = kotlin.math.sin(a).toFloat()
+        return x * c - y * s to x * s + y * c
+    }
+
+    /** Verschiebt [n] so, dass der Punkt ([u], [v]) des ungedrehten Inhalts (0 = links/oben, 1 = rechts/unten) dort liegt wie bei [old]. */
+    fun pin(old: Element, n: Element, u: Float, v: Float): Element {
+        val (fx, fy) = when (old.rot) { 0 -> u to v; 1 -> 1 - v to u; 2 -> 1 - u to 1 - v; else -> v to 1 - u }
+        return pinFrame(old, n, fx, fy)
+    }
+
+    /** Wie [pin], der Punkt zählt aber in der Box nach der Vierteldrehung. */
+    fun pinFrame(old: Element, n: Element, fx: Float, fy: Float): Element {
+        val a = turn((fx - 0.5f) * old.w, (fy - 0.5f) * old.h, old.tilt)
+        val b = turn((fx - 0.5f) * n.w, (fy - 0.5f) * n.h, n.tilt)
+        return n.copy(x = old.frame.cx + a.first - b.first - n.w / 2, y = old.frame.cy + a.second - b.second - n.h / 2)
+    }
+
+    /** Dreht ein Element um seine Mitte auf [deg] Grad. */
+    fun rotated(e: Element, deg: Float): Element {
+        val quarter = kotlin.math.floor(deg / 90 + 0.5f).toInt()
+        val rot = Math.floorMod(quarter, 4)
+        val n = if ((rot - e.rot) % 2 == 0) e else e.copy(x = e.frame.cx - e.h / 2, y = e.frame.cy - e.w / 2, w = e.h, h = e.w)
+        return n.copy(rot = rot, tilt = deg - quarter * 90)
+    }
+
     /** Lage von [n], das durch eine Änderung aus [old] entstanden ist und eine andere Größe haben kann. */
     fun refit(old: Element, n: Element, d: Doc): Element {
+        if (n.boxed && old.boxed) return n
+        if (n.tilt != 0f) return if (n.kind == Kind.TEXT) pin(old, n, n.align.ordinal / 2f, 0.5f) else pinFrame(old, n, 0.5f, 0.5f)
         if (n.kind == Kind.TEXT && old.maxH > 0) return placeText(n, textBox(old))
         // Ausdrücklich links- oder rechtsbündige Texte behalten ihre Kante, auch wenn sie zufällig mittig liegen.
         if (n.kind == Kind.TEXT && n.align != HAlign.CENTER) return placeText(n, old.box)
@@ -161,7 +192,7 @@ object Layout {
     fun fitLength(d: Doc): Doc {
         if (!d.endless || !d.autoLength) return d
         val (spans, content) = d.elements.partition {
-            (it.kind == Kind.RECT || it.kind == Kind.LINE) && it.x <= 24 && d.w - it.box.r <= 24 && it.w >= 0.5f * d.w
+            (it.kind == Kind.RECT || it.kind == Kind.LINE) && it.tilt == 0f && it.x <= 24 && d.w - it.box.r <= 24 && it.w >= 0.5f * d.w
         }
         if (content.isEmpty()) return d
         val b = bounds(content.map { it.box })

@@ -413,4 +413,8 @@
     <string name="shutdown_60">60 minutes</string>
     <string name="add_printer">Add printer…</string>
     <string name="switch_printer">Switch printer</string>
+    <string name="text_box">Word wrap in a text box</string>
+    <string name="text_top">Text at the top</string>
+    <string name="text_middle">Text in the middle</string>
+    <string name="text_bottom">Text at the bottom</string>
 </resources>

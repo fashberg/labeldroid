@@ -43,6 +43,8 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     }
 
     private companion object {
+        const val MAX_TEXT = 400f
+        val WORDS = Regex("""(?:\{[^{}]*\}|\S)+""")
         val HAIRLINE = setOf(
             "greatvibes", "allura", "alexbrush", "parisienne", "tangerine", "petitformalscript", "sacramento", "niconne",
             "dancingscript", "poiretone", "amaticsc", "mountainsofchristmas", "playfairdisplay", "cinzel", "cinzeldecorative",
@@ -50,10 +52,59 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         )
     }
 
+    /** Bricht an Leerzeichen um. Ein Wort, das allein zu breit ist, bleibt ganz; dann passt erst eine kleinere Schrift. */
+    private fun wrap(text: String, p: Paint, width: Float): List<String> = text.split("\n").flatMap { line ->
+        val r = Rect()
+        val out = mutableListOf<String>()
+        for (word in line.split(' ').filter { it.isNotEmpty() }) {
+            val longer = out.lastOrNull()?.let { "$it $word" }
+            if (longer != null) p.getTextBounds(longer, 0, longer.length, r)
+            if (longer != null && r.width() <= width) out[out.lastIndex] = longer else out += word
+        }
+        out.ifEmpty { listOf("") }
+    }
+
+    /** Größte Schrift, mit der der umbrochene Text in seinen Kasten passt. */
+    private fun fitBox(e: Element): Element {
+        val iw = if (e.rot % 2 == 0) e.w else e.h
+        val ih = if (e.rot % 2 == 0) e.h else e.w
+        fun fits(size: Float) = e.copy(size = size).let { layout(it, paint(it)) }.let { it.w <= iw && it.h <= ih }
+        var lo = 6f
+        var hi = if (e.maxSize > 0) max(lo, e.maxSize) else MAX_TEXT
+        if (fits(hi)) return e.copy(size = hi)
+        repeat(10) { val mid = (lo + hi) / 2; if (fits(mid)) lo = mid else hi = mid }
+        return e.copy(size = lo)
+    }
+
+    /** Macht aus einem Text einen Textkasten gleicher Lage. Was über das Etikett hinausragt, wird schmaler. */
+    fun toBox(e: Element, d: Doc): Element {
+        if (e.boxed || e.kind != Kind.TEXT) return e
+        val b = Layout.textBox(e)
+        var n = if (e.rot % 2 == 0) e.copy(x = b.x, w = b.w) else e.copy(y = b.y, h = b.h)
+        if (e.rot == 0 && e.tilt == 0f && (n.x < 0 || n.x + n.w > d.w)) {
+            val x = n.x.coerceIn(d.marginX.toFloat(), d.w / 2f)
+            n = n.copy(x = x, w = min(n.w, d.w - d.marginX - x))
+        }
+        return n.copy(boxed = true, valign = VAlign.CENTER, maxW = 0f, maxH = 0f, maxSize = MAX_TEXT)
+    }
+
+    /** Gegenstück zu [toBox]: freier Text mit festen Zeilenumbrüchen, der genauso aussieht. */
+    fun unbox(e: Element): Element {
+        if (!e.boxed) return e
+        val lines = wrap(e.expanded(), paint(e), if (e.rot % 2 == 0) e.w else e.h)
+        // Felder sollen Felder bleiben, wenn sich der Umbruch auf den ursprünglichen Text übertragen lässt.
+        val words = WORDS.findAll(e.text).map { it.value }.toList()
+        val text = if (Fields.find(e.text).isEmpty()) lines.joinToString("\n")
+            else if (words.size == lines.sumOf { l -> l.split(' ').count { it.isNotEmpty() } }) words.iterator().let { w ->
+                lines.joinToString("\n") { l -> l.split(' ').filter { it.isNotEmpty() }.joinToString(" ") { _ -> w.next() } }
+            } else if (lines.size == 1) e.text else lines.joinToString("\n")
+        return Layout.pin(e, fitSize(e.copy(text = text, boxed = false, maxSize = 0f)), e.align.ordinal / 2f, e.valign.ordinal / 2f)
+    }
+
     /** Misst die tatsächliche Tinte statt der Schriftmetrik, damit „bündig“ wirklich bündig ist. */
     private fun layout(e: Element, p: Paint): TextLayout {
         val spacing = if (e.lineGap > 0) e.size * e.lineGap else p.fontSpacing
-        val lines = e.expanded().split("\n").mapIndexed { i, s ->
+        val lines = (if (e.boxed) wrap(e.expanded(), p, if (e.rot % 2 == 0) e.w else e.h) else e.expanded().split("\n")).mapIndexed { i, s ->
             Line(s, Rect().also { p.getTextBounds(s, 0, s.length, it) }, i * spacing)
         }.filter { !it.ink.isEmpty }
         if (lines.isEmpty()) return TextLayout(lines, e.size, 0f, e.size)
@@ -80,7 +131,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Ein einzelnes Element, wie es gedruckt wird, auf durchsichtigem Grund. */
     fun picture(raw: Element): Bitmap {
-        val e = raw.copy(x = 0f, y = 0f, text = raw.expanded(), refs = emptyMap())
+        val e = raw.copy(x = 0f, y = 0f, tilt = 0f, text = raw.expanded(), refs = emptyMap())
         val b = Bitmap.createBitmap(max(1, ceil(e.w).toInt()), max(1, ceil(e.h).toInt()), Bitmap.Config.ARGB_8888)
         draw(Canvas(b), e)
         val px = IntArray(b.width * b.height)
@@ -127,6 +178,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Passt w/h an den Inhalt an: Text an die Schriftgröße, Codes an ganze Module. */
     fun fitSize(e: Element): Element {
+        if (e.boxed) return fitBox(e)
         val odd = e.rot % 2 != 0
         val iw = if (odd) e.h else e.w
         val ih = if (odd) e.w else e.h
@@ -199,11 +251,11 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val ow = doc.w.toFloat(); val oh = doc.h.toFloat()
         val nw = n.w.toFloat(); val nh = n.h.toFloat()
 
-        fun shape(e: Element) = e.kind == Kind.RECT || e.kind == Kind.LINE
+        fun shape(e: Element) = (e.kind == Kind.RECT || e.kind == Kind.LINE) && e.tilt == 0f
         fun fillsX(e: Element) = shape(e) && e.w >= 0.8f * ow
-        fun fillsY(e: Element) = e.kind == Kind.RECT && e.h >= 0.8f * oh
+        fun fillsY(e: Element) = e.kind == Kind.RECT && e.tilt == 0f && e.h >= 0.8f * oh
         /** Eingepasste Texte zählen mit ihrem ganzen Kasten. */
-        fun area(e: Element) = if (e.kind == Kind.TEXT && e.maxH > 0) Layout.textBox(e) else e.box
+        fun area(e: Element) = if (e.kind == Kind.TEXT && e.maxH > 0 && e.tilt == 0f) Layout.textBox(e) else e.box
 
         val content = doc.elements.filter { !fillsX(it) && !fillsY(it) }.ifEmpty { doc.elements }
         val b = Layout.bounds(content.map(::area))
@@ -262,6 +314,17 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         return n.copy(elements = doc.elements.map { e ->
             val odd = e.rot % 2 != 0
             val fy = bh / b.h
+            if (e.tilt != 0f) { // schräg: gleichmäßig um die Mitte
+                val s = if (keep && e in rigid) tall else k
+                val size = (e.size * s).coerceIn(6f, 400f)
+                val f = fitSize(if (e.kind == Kind.TEXT && !e.boxed) e.copy(size = size, maxW = 0f, maxH = 0f)
+                    else e.copy(w = e.w * s, h = e.h * s, maxW = e.maxW * s, maxSize = min(400f, e.maxSize * s)))
+                return@map f.copy(x = toX(e.box.cx) - f.w / 2, y = by + (e.box.cy - b.y) * fy - f.h / 2)
+            }
+            if (e.boxed) {
+                val x = toX(e.x)
+                return@map fitSize(e.copy(x = x, y = by + (e.y - b.y) * fy, w = toX(e.x + e.w) - x, h = e.h * fy, maxSize = min(400f, e.maxSize * max(1f, k))))
+            }
             if (e.kind == Kind.TEXT && e.maxH > 0) {
                 val a = area(e)
                 val w = toX(a.r) - toX(a.x); val h = a.h * fy
@@ -320,6 +383,7 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         val iw = if (e.rot % 2 == 0) e.w else e.h
         val ih = if (e.rot % 2 == 0) e.h else e.w
         c.save()
+        if (e.tilt != 0f) c.rotate(e.tilt, x + e.w / 2, y + e.h / 2)
         when (e.rot) {
             0 -> c.translate(x, y)
             1 -> c.translate(x + e.w, y)
@@ -332,10 +396,12 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             Kind.TEXT -> {
                 val p = paint(e)
                 val l = layout(e, p)
+                val room = if (e.boxed) iw else l.w
+                val down = if (e.boxed) (ih - l.h) * e.valign.ordinal / 2 else 0f
                 for (line in l.lines) {
-                    val free = l.w - line.ink.width()
+                    val free = room - line.ink.width()
                     val lx = when (e.align) { HAlign.LEFT -> 0f; HAlign.CENTER -> free / 2; HAlign.RIGHT -> free }
-                    c.drawText(line.text, lx - line.ink.left, line.baseline - l.top, p)
+                    c.drawText(line.text, lx - line.ink.left, line.baseline - l.top + down, p)
                 }
             }
             Kind.LINE -> Decor.line(c, iw, ih, e.style, e.stroke, solid)

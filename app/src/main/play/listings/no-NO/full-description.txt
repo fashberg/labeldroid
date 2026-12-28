@@ -19,6 +19,7 @@ Ingen reklame, ingen sporing, ingen registrering. Appen har ikke engang tillatel
 
 Og dessuten
 • Testetikett som retter forskyvning og skråstilling
+• Flere skrivere, hver med sin egen etikettstørrelse
 • Import og eksport for NiimBlue (JSON)
 • 12 språk, lyst og mørkt tema
 

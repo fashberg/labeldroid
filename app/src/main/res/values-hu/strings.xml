@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 perc</string>
     <string name="add_printer">Nyomtató hozzáadása…</string>
     <string name="switch_printer">Nyomtató váltása</string>
+    <string name="text_box">Sortörés szövegdobozban</string>
+    <string name="text_top">Szöveg felül</string>
+    <string name="text_middle">Szöveg középen</string>
+    <string name="text_bottom">Szöveg alul</string>
 </resources>

@@ -19,6 +19,7 @@ No ads, no tracking, no sign-up. The app doesn’t even have permission to acces
 
 And also
 • Test label that corrects offset and slant
+• Several printers, each with its own label size
 • Import and export for NiimBlue (JSON)
 • 12 languages, light and dark
 

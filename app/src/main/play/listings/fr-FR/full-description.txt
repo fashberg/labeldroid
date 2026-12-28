@@ -19,6 +19,7 @@ Pas de publicité, pas de suivi, pas d’inscription. L’application n’a mêm
 
 Et aussi
 • Étiquette de test qui corrige le décalage et l’inclinaison
+• Plusieurs imprimantes, chacune avec son format d’étiquette
 • Import et export pour NiimBlue (JSON)
 • 12 langues, thèmes clair et sombre
 

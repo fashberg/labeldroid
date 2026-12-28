@@ -19,6 +19,7 @@ Bez reklam, bez śledzenia, bez rejestracji. Aplikacja nie ma nawet uprawnienia 
 
 A poza tym
 • Etykieta testowa, która koryguje przesunięcie i pochylenie
+• Kilka drukarek, każda z własnym rozmiarem etykiety
 • Import i eksport dla NiimBlue (JSON)
 • 12 języków, jasny i ciemny motyw
 

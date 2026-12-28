@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minuuttia</string>
     <string name="add_printer">Lisää tulostin…</string>
     <string name="switch_printer">Vaihda tulostinta</string>
+    <string name="text_box">Rivitys tekstikehyksessä</string>
+    <string name="text_top">Teksti ylhäällä</string>
+    <string name="text_middle">Teksti keskellä</string>
+    <string name="text_bottom">Teksti alhaalla</string>
 </resources>

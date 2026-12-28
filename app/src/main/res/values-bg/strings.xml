@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 минути</string>
     <string name="add_printer">Добавяне на принтер…</string>
     <string name="switch_printer">Смяна на принтера</string>
+    <string name="text_box">Пренасяне в текстово поле</string>
+    <string name="text_top">Текст горе</string>
+    <string name="text_middle">Текст в средата</string>
+    <string name="text_bottom">Текст долу</string>
 </resources>

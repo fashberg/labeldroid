@@ -68,7 +68,16 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
     private fun plain(e: Element) = if (e.refs.isEmpty()) e else e.copy(text = Fields.unlink(e.text, e.refs), refs = emptyMap())
 
     private fun export(raw: Element): JSONObject {
-        val e = plain(raw)
+        val o = exportStraight(raw.copy(tilt = 0f))
+        if (raw.tilt == 0f) return o
+        // Fabric dreht um den Bezugspunkt des Objekts, der deshalb mit um die Mitte wandert.
+        val f = raw.frame
+        val (x, y) = Layout.turn(o.getDouble("left").toFloat() - f.cx, o.getDouble("top").toFloat() - f.cy, raw.tilt)
+        return o.put("left", (f.cx + x).toDouble()).put("top", (f.cy + y).toDouble()).put("angle", o.getDouble("angle") + raw.tilt)
+    }
+
+    private fun exportStraight(raw: Element): JSONObject {
+        val e = plain(raw).let { if (asPicture(it)) it else renderer.unbox(it) }
         val color = if (e.white) "white" else "black"
         return when {
             e.kind == Kind.TEXT && !e.isSymbol && e.text.isNotBlank() && !asPicture(e) -> exportText(substitute(e), color)
@@ -180,6 +189,8 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         private val base = Matrix()
         private var scale = 1f
         private var turned = false
+        /** Drehung des gerade gelesenen Objekts über die Vierteldrehung hinaus. */
+        private var tilt = 0f
         private lateinit var doc: Doc
 
         fun label(name: String): Pair<Exchange.Label, Boolean> {
@@ -218,7 +229,8 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             val g = Geometry(o)
             val angle = g.angle - if (turned) 90 else 0
             val rot = Math.floorMod((angle / 90).roundToInt(), 4)
-            val straight = abs(angle - (angle / 90).roundToInt() * 90) < 1f && g.skew == 0f
+            tilt = (angle - (angle / 90).roundToInt() * 90).let { if (abs(it) < 1f) 0f else it.coerceIn(-45f, 45f) }
+            val straight = g.skew == 0f
             when (g.type) {
                 "textbox", "itext", "text", "fabrictext" -> text(o, g, rot, straight)
                 "qrcode" -> code(o, g, rot, straight, Kind.QR)
@@ -235,10 +247,10 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         /** Element mit der Größe [w] × [h] vor der Drehung, dessen Mitte um [dx]/[dy] neben der des Objekts liegt. */
         private fun placed(e: Element, g: Geometry, rot: Int, w: Float, h: Float, dx: Float = 0f, dy: Float = 0f): Element {
             val c = center(g)
-            val (tx, ty) = turn(dx, dy, rot)
+            val (tx, ty) = turn(dx, dy, rot).let { Layout.turn(it.first, it.second, tilt) }
             val vw = if (rot % 2 == 0) w else h
             val vh = if (rot % 2 == 0) h else w
-            return e.copy(x = c[0] + tx - vw / 2, y = c[1] + ty - vh / 2, w = vw, h = vh, rot = rot)
+            return e.copy(x = c[0] + tx - vw / 2, y = c[1] + ty - vh / 2, w = vw, h = vh, rot = rot, tilt = tilt)
         }
 
         private fun text(o: JSONObject, g: Geometry, rot: Int, straight: Boolean) {
@@ -292,7 +304,9 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             return true
         }
 
-        /** Waagerechte und senkrechte Striche. */
+        private fun strokeOf(g: Geometry) = (g.stroke * scale).coerceIn(1f, 200f)
+
+        /** Einzelne Striche in jeder Richtung. */
         private fun line(o: JSONObject, g: Geometry): Boolean {
             val color = ink(o.opt("stroke")) ?: return true
             if (dashed(o)) return false
@@ -301,8 +315,14 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             Matrix(g.matrix).apply { postConcat(base) }.mapPoints(p)
             val dx = abs(p[2] - p[0])
             val dy = abs(p[3] - p[1])
-            if (minOf(dx, dy) > 0.6f || max(dx, dy) < 4) return false
-            val s = (g.stroke * scale).coerceIn(1f, 200f)
+            if (minOf(dx, dy) > 0.6f && max(dx, dy) >= 4) { // schräg
+                val len = kotlin.math.hypot(dx, dy)
+                val line = Element(0, Kind.LINE, (p[0] + p[2] - len) / 2, (p[1] + p[3] - strokeOf(g)) / 2, len, strokeOf(g), stroke = strokeOf(g), white = color == Color.WHITE)
+                out += Layout.rotated(line, Math.toDegrees(kotlin.math.atan2(p[3] - p[1], p[2] - p[0]).toDouble()).toFloat())
+                return true
+            }
+            if (max(dx, dy) < 4) return false
+            val s = strokeOf(g)
             val cx = (p[0] + p[2]) / 2
             val cy = (p[1] + p[3]) / 2
             val e = Element(0, Kind.LINE, stroke = s, white = color == Color.WHITE)

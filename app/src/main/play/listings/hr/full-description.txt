@@ -19,6 +19,7 @@ Bez oglasa, bez praćenja, bez prijave. Aplikacija nema čak ni dopuštenje za p
 
 I još
 • Probna naljepnica koja ispravlja pomak i nagib
+• Više pisača, svaki sa svojom veličinom naljepnice
 • Uvoz i izvoz za NiimBlue (JSON)
 • 12 jezika, svijetla i tamna tema
 

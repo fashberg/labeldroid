@@ -18,9 +18,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
@@ -36,6 +40,23 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+
+/** Anfasser am ausgewählten Element. */
+private enum class Handle { SIZE, HEIGHT, ANGLE }
+
+/** Bildschirmposition der Anfasser: Größe an der Ecke unten rechts, Winkel oben rechts, Texthöhe unter der Unterkante des Textes. */
+private fun handles(e: Element, origin: Offset, scale: Float, dp: Float, area: Size): Map<Handle, Offset> {
+    val center = origin + Offset(e.frame.cx, e.frame.cy) * scale
+    fun at(x: Float, y: Float, deg: Float) = (center + Layout.turn(x, y, deg).let { Offset(it.first, it.second) })
+        .let { Offset(it.x.coerceIn(10 * dp, maxOf(10 * dp, area.width - 10 * dp)), it.y.coerceIn(10 * dp, maxOf(10 * dp, area.height - 10 * dp))) }
+    val w = e.w * scale / 2
+    val h = e.h * scale / 2
+    return buildMap {
+        put(Handle.SIZE, at(w, h, e.tilt))
+        put(Handle.ANGLE, at(w + 6 * dp, -h - 6 * dp, e.tilt))
+        if (e.kind == Kind.TEXT && !e.isSymbol) put(Handle.HEIGHT, at(0f, (if (e.rot % 2 == 0) h else w) + 9 * dp, e.rot * 90 + e.tilt))
+    }
+}
 
 @Composable
 fun LabelCanvas(vm: EditorViewModel, multi: Boolean, maxHeight: Dp, modifier: Modifier = Modifier) {
@@ -60,6 +81,7 @@ fun LabelCanvas(vm: EditorViewModel, multi: Boolean, maxHeight: Dp, modifier: Mo
             if (vm.guides.isNotEmpty()) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
         val accent = MaterialTheme.colorScheme.primary
+        val onAccent = MaterialTheme.colorScheme.onPrimary
         val bitmap = vm.bitmap
         val description = stringResource(R.string.label_desc, doc.lengthMm, doc.tapeMm)
 
@@ -74,11 +96,15 @@ fun LabelCanvas(vm: EditorViewModel, multi: Boolean, maxHeight: Dp, modifier: Mo
                         val slop = 10.dp.toPx() / curScale
                         val hit = vm.hit(q.x, q.y, slop)
                         val single = vm.selected.singleOrNull()
-                        val resize = single != null &&
-                            (curOrigin + Offset(single.box.r, single.box.b) * curScale - p).getDistance() < 22.dp.toPx()
+                        val center = single?.let { curOrigin + Offset(it.frame.cx, it.frame.cy) * curScale } ?: Offset.Zero
+                        // Bei kleinen Elementen bleibt die Mitte zum Verschieben frei.
+                        val handle = single?.let { handles(it, curOrigin, curScale, density.density, Size(size.width.toFloat(), size.height.toFloat())) }
+                            ?.mapValues { (it.value - p).getDistance() }?.minByOrNull { it.value }
+                            ?.takeIf { it.value < 22.dp.toPx() && it.value < (center - p).getDistance() }?.key
+                        val resize = handle != null
                         // Ein bereits gewähltes Element behält beim Ziehen Vorrang.
                         val onSelected = vm.selected.any {
-                            q.x in it.x - slop..it.box.r + slop && q.y in it.y - slop..it.box.b + slop
+                            vm.covers(it, q.x, q.y, slop)
                         }
 
                         var held = false
@@ -120,7 +146,15 @@ fun LabelCanvas(vm: EditorViewModel, multi: Boolean, maxHeight: Dp, modifier: Mo
                         try {
                             while (start != null && start.pressed) {
                                 val d = (start.position - from) / curScale
-                                if (resize) vm.dragResize(d.x, d.y, threshold) else vm.dragMove(d.x, d.y, threshold)
+                                when (handle) {
+                                    Handle.SIZE -> vm.dragResize(d.x, d.y, threshold)
+                                    Handle.HEIGHT -> vm.dragHeight(d.x, d.y, threshold)
+                                    Handle.ANGLE -> {
+                                        fun angle(o: Offset) = Math.toDegrees(kotlin.math.atan2((o - center).y, (o - center).x).toDouble()).toFloat()
+                                        vm.dragRotate(angle(start.position) - angle(from))
+                                    }
+                                    null -> vm.dragMove(d.x, d.y, threshold)
+                                }
                                 start.consume()
                                 start = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
                             }
@@ -158,20 +192,40 @@ fun LabelCanvas(vm: EditorViewModel, multi: Boolean, maxHeight: Dp, modifier: Mo
             // Noch nicht ausgefüllte Vorlagenfelder
             for (e in vm.openPlaceholders) {
                 val g = 2 * scale
-                drawRoundRect(Color(0x40FF9800), origin + Offset(e.x, e.y) * scale - Offset(g, g),
-                    Size(e.w * scale + 2 * g, e.h * scale + 2 * g), CornerRadius(3 * scale))
+                rotate(e.tilt, origin + Offset(e.frame.cx, e.frame.cy) * scale) {
+                    drawRoundRect(Color(0x40FF9800), origin + Offset(e.x, e.y) * scale - Offset(g, g),
+                        Size(e.w * scale + 2 * g, e.h * scale + 2 * g), CornerRadius(3 * scale))
+                }
             }
             vm.selected.forEachIndexed { i, e ->
                 val tl = origin + Offset(e.x, e.y) * scale
                 val g = 2.dp.toPx()
                 // Das Referenzelement ist durchgezogen, weitere gestrichelt.
-                drawRect(accent, tl - Offset(g, g), Size(e.w * scale + 2 * g, e.h * scale + 2 * g),
-                    style = Stroke(2.dp.toPx(), pathEffect = if (i == 0) null else dash))
+                rotate(e.tilt, origin + Offset(e.frame.cx, e.frame.cy) * scale) {
+                    drawRect(accent, tl - Offset(g, g), Size(e.w * scale + 2 * g, e.h * scale + 2 * g),
+                        style = Stroke(2.dp.toPx(), pathEffect = if (i == 0) null else dash))
+                }
             }
-            vm.selected.singleOrNull()?.let {
-                val p = origin + Offset(it.box.r, it.box.b) * scale
-                drawCircle(Color.White, 9.dp.toPx(), p)
-                drawCircle(accent, 7.dp.toPx(), p)
+            vm.selected.singleOrNull()?.let { e ->
+                val u = 1.dp.toPx()
+                for ((kind, p) in handles(e, origin, scale, u, size)) {
+                    val r = if (kind == Handle.SIZE) 7 * u else 9 * u
+                    drawCircle(Color.White, r + 1.5f * u, p)
+                    drawCircle(accent, r, p)
+                    val line = Stroke(1.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    if (kind == Handle.HEIGHT) rotate(e.rot * 90 + e.tilt, p) { // Pfeil rauf und runter
+                        drawPath(Path().apply {
+                            moveTo(p.x, p.y - 5 * u); lineTo(p.x, p.y + 5 * u)
+                            for (s in listOf(-1, 1)) { moveTo(p.x - 2.6f * u, p.y + s * 2.4f * u); lineTo(p.x, p.y + s * 5 * u); lineTo(p.x + 2.6f * u, p.y + s * 2.4f * u) }
+                        }, onAccent, style = line)
+                    }
+                    if (kind == Handle.ANGLE) { // Kreispfeil
+                        val a = 4.2f * u
+                        drawArc(onAccent, -50f, 280f, false, p - Offset(a, a), Size(2 * a, 2 * a), style = line)
+                        val tip = p + Layout.turn(a, 0f, -50f).let { Offset(it.first, it.second) }
+                        drawPath(Path().apply { moveTo(tip.x - 3 * u, tip.y - 0.4f * u); lineTo(tip.x + 0.4f * u, tip.y + 0.4f * u); lineTo(tip.x + 0.6f * u, tip.y - 3 * u) }, onAccent, style = line)
+                    }
+                }
             }
             for (gl in vm.guides) {
                 val c = Color(0xFFE91E63)

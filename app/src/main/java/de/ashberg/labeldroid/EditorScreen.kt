@@ -451,6 +451,19 @@ private fun TextStyle(vm: EditorViewModel, e: Element) {
         toggle(e.bold, Icons.Default.FormatBold, stringResource(R.string.bold)) { it.copy(bold = !e.bold) }
         toggle(e.italic, Icons.Default.FormatItalic, stringResource(R.string.italic)) { it.copy(italic = !e.italic) }
     }
+    Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+        Hint(stringResource(R.string.text_box)) {
+            FilledTonalIconToggleButton(e.boxed, { vm.toggleBox() }) { Icon(Icons.AutoMirrored.Filled.WrapText, stringResource(R.string.text_box)) }
+        }
+        Spacer(Modifier.width(12.dp))
+        for ((v, icon, label) in listOf(
+            Triple(VAlign.TOP, Icons.Default.VerticalAlignTop, R.string.text_top),
+            Triple(VAlign.CENTER, Icons.Default.VerticalAlignCenter, R.string.text_middle),
+            Triple(VAlign.BOTTOM, Icons.Default.VerticalAlignBottom, R.string.text_bottom),
+        )) Hint(stringResource(label)) {
+            FilledTonalIconToggleButton(e.boxed && e.valign == v, { vm.edit { it.copy(valign = v) } }, enabled = e.boxed) { Icon(icon, stringResource(label)) }
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Hint(stringResource(R.string.hint_fill)) { AssistChip({ vm.fitText() }, { Text(stringResource(R.string.fill_label)) },
             leadingIcon = { Icon(Icons.Default.FitScreen, null, Modifier.size(18.dp)) }) }

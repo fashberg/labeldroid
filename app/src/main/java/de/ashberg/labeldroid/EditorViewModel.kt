@@ -28,6 +28,8 @@ import java.time.ZonedDateTime
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.min
 
 class EditorViewModel(app: Application) : AndroidViewModel(app) {
     enum class Screen { HOME, EDITOR }
@@ -121,8 +123,15 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Das kleinste getroffene Element gewinnt, damit Inhalte in Rahmen erreichbar bleiben. */
     fun hit(x: Float, y: Float, slop: Float): Long? = doc.elements.asReversed()
-        .filter { x >= it.x - slop && x <= it.box.r + slop && y >= it.y - slop && y <= it.box.b + slop }
+        .filter { covers(it, x, y, slop) }
         .minByOrNull { it.w * it.h }?.id
+
+    /** Ob der Punkt auf dem Element liegt, auch wenn es schräg steht. */
+    fun covers(e: Element, x: Float, y: Float, slop: Float): Boolean {
+        val f = e.frame
+        val (dx, dy) = Layout.turn(x - f.cx, y - f.cy, -e.tilt)
+        return abs(dx) <= f.w / 2 + slop && abs(dy) <= f.h / 2 + slop
+    }
 
     // ---- Bearbeiten ---------------------------------------------------------------------------
 
@@ -134,7 +143,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             var n = f(old)
             if (n.text != old.text) n = n.copy(placeholder = false, refs = Fields.links(n.text, doc.elements.associate { it.id to if (it.id == n.id) n.text else it.text }))
             // Eine von Hand gewählte Größe beendet das automatische Einpassen.
-            if (n.size != old.size) n = n.copy(maxW = 0f, maxH = 0f)
+            if (n.size != old.size) n = if (n.boxed) n.copy(maxSize = n.size) else n.copy(maxW = 0f, maxH = 0f)
             if (n.kind == Kind.TEXT && n.maxH > 0) n = renderer.fitInto(n, n.maxW, n.maxH, n.maxSize)
             Layout.refit(old, renderer.fitSize(n), doc)
         })
@@ -159,7 +168,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         // Mitwachsendes Band hat keinen freien Platz, dort kommt Neues ans Ende.
         val x = if (doc.endless && doc.autoLength && doc.elements.isNotEmpty() && kind != Kind.LINE)
             Layout.bounds(doc.elements.filter { it.kind != Kind.RECT }.ifEmpty { doc.elements }.map { it.box }).r + 8
-        else Layout.freeStart(e.w, doc.elements.map { it.x to it.box.r }, doc.w.toFloat(), doc.marginX.toFloat())
+        else Layout.freeStart(e.w, doc.elements.map { it.box.x to it.box.r }, doc.w.toFloat(), doc.marginX.toFloat())
         change(null, doc.copy(elements = doc.elements + e.copy(x = x, y = (doc.h - e.h) / 2)))
         select(e.id)
     }
@@ -207,9 +216,24 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         if (e.kind != Kind.TEXT) return@mapSelected e
         val maxW = doc.w - 2f * doc.marginX
         val maxH = doc.h - 2f * doc.marginDots
+        if (e.boxed) return@mapSelected renderer.fitSize(e.copy(x = (doc.w - maxW) / 2, y = (doc.h - maxH) / 2, w = maxW, h = maxH, tilt = 0f, maxSize = 400f))
         renderer.fitInto(e, maxW, maxH, 400f).copy(maxW = 0f, maxH = 0f)
             .let { it.copy(x = (doc.w - it.w) / 2, y = (doc.h - it.h) / 2) }
     })
+
+    /** Schaltet bei den gewählten Texten zwischen freiem Text und Textkasten um. */
+    fun toggleBox() {
+        val on = selected.none { it.boxed }
+        change(null, mapSelected { e ->
+            if (e.kind != Kind.TEXT || e.isSymbol) return@mapSelected e
+            if (!on) return@mapSelected renderer.unbox(e)
+            // Platz für eine zweite Zeile, soweit das Etikett ihn hergibt.
+            val b = renderer.toBox(e, doc)
+            if (e.rot % 2 != 0) return@mapSelected renderer.fitSize(Layout.pin(b, b.copy(w = b.w * 2.2f), 0.5f, 0.5f))
+            val n = Layout.pin(b, b.copy(h = max(b.h, min(b.h * 2.2f, doc.h - 2f * doc.marginDots))), 0.5f, 0.5f)
+            renderer.fitSize(if (n.tilt != 0f) n else n.copy(y = max(doc.marginDots.toFloat(), min(n.y, doc.h - doc.marginDots - n.h))))
+        })
+    }
 
     /** Am Etikett (mit Rand) oder am zuerst gewählten Element ausrichten. */
     fun align(to: AlignTo, toLabel: Boolean) {
@@ -218,15 +242,15 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val ref = selected.firstOrNull() ?: return
         change(null, mapSelected {
             if (!toLabel && it.id == ref.id) it
-            else Layout.align(it.box, to, if (toLabel) label else ref.box).let { b -> it.copy(x = b.x, y = b.y) }
+            else Layout.align(it.box, to, if (toLabel) label else ref.box).let { b -> it.copy(x = it.x + b.x - it.box.x, y = it.y + b.y - it.box.y) }
         })
     }
 
     fun distribute(horizontal: Boolean) {
         val sel = selected
-        val pos = Layout.distribute(sel.map { if (horizontal) it.x to it.w else it.y to it.h })
+        val pos = Layout.distribute(sel.map { if (horizontal) it.box.x to it.box.w else it.box.y to it.box.h })
         val byId = sel.map { it.id }.zip(pos).toMap()
-        change(null, mapSelected { if (horizontal) it.copy(x = byId[it.id]!!) else it.copy(y = byId[it.id]!!) })
+        change(null, mapSelected { if (horizontal) it.copy(x = it.x + byId[it.id]!! - it.box.x) else it.copy(y = it.y + byId[it.id]!! - it.box.y) })
     }
 
     /** Ob ein Größenwechsel Inhalte betrifft; 12, 14 und 15 mm Breite haben dieselbe Druckfläche. */
@@ -240,9 +264,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val n = o.copy(lengthMm = lengthMm, tapeMm = tapeMm, marginDots = marginDots)
         val m = o.marginDots.toFloat()
         change(null, n.copy(elements = o.elements.map {
+            val b = it.box
             it.copy(
-                x = Layout.reanchor(it.x, it.w, it.w, o.w.toFloat(), n.w.toFloat(), o.marginX.toFloat(), 0f),
-                y = Layout.reanchor(it.y, it.h, it.h, o.h.toFloat(), n.h.toFloat(), m, 0f),
+                x = it.x - b.x + Layout.reanchor(b.x, b.w, b.w, o.w.toFloat(), n.w.toFloat(), o.marginX.toFloat(), 0f),
+                y = it.y - b.y + Layout.reanchor(b.y, b.h, b.h, o.h.toFloat(), n.h.toFloat(), m, 0f),
             )
         }))
     }
@@ -288,9 +313,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun dragResize(dx: Float, dy: Float, threshold: Float) {
         val s = dragStart ?: return
         val e = s.elements.find { it.id == selection.singleOrNull() } ?: return
-        var w = max(4f, e.w + dx)
-        var h = max(4f, e.h + dy)
-        val snap = if (snapping) Layout.snapResize(
+        val (lx, ly) = Layout.turn(dx, dy, -e.tilt)
+        var w = max(4f, e.w + lx)
+        var h = max(4f, e.h + ly)
+        val snap = if (snapping && e.tilt == 0f) Layout.snapResize(
             Box(e.x, e.y, w, h), s.elements.filter { it.id != e.id }.map { it.box },
             s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
@@ -298,15 +324,42 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val factor = max(w / e.w, h / e.h)
         val odd = e.rot % 2 != 0
         val n = renderer.fitSize(when (e.kind) {
-            Kind.TEXT -> e.copy(size = (e.size * factor).coerceIn(6f, 400f), maxW = 0f, maxH = 0f)
+            Kind.TEXT -> if (e.boxed) e.copy(w = max(16f, w), h = max(10f, h)) else e.copy(size = (e.size * factor).coerceIn(6f, 400f), maxW = 0f, maxH = 0f)
             Kind.QR -> e.copy(maxW = e.w * factor)
             Kind.IMAGE -> e.copy(w = e.w * factor, h = e.h * factor)
             Kind.BARCODE -> e.copy(w = w, h = h, maxW = if (odd) h else w)
             Kind.LINE -> if (odd) e.copy(h = h) else e.copy(w = w)
             else -> e.copy(w = w, h = h)
-        })
+        }).let { if (e.tilt == 0f) it else Layout.pinFrame(e, it, 0f, 0f) }
         dragGuides = snap.guides.filter { abs((if (it.vertical) n.box.r else n.box.b) - it.pos) <= 1f }
         doc = s.copy(elements = s.elements.map { if (it.id == e.id) n else it })
+    }
+
+    /** Zieht die Unterkante eines Textes; er wird dabei zum Textkasten und bricht um. */
+    fun dragHeight(dx: Float, dy: Float, threshold: Float) {
+        val s = dragStart ?: return
+        val e = renderer.toBox(s.elements.find { it.id == selection.singleOrNull() } ?: return, s)
+        val odd = e.rot % 2 != 0
+        val down = Layout.turn(dx, dy, -e.rot * 90 - e.tilt).second
+        var h = max(10f, (if (odd) e.w else e.h) + down)
+        val snap = if (snapping && e.rot == 0 && e.tilt == 0f) Layout.snapResize(
+            Box(e.x, e.y, e.w, h), s.elements.filter { it.id != e.id }.map { it.box },
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+        ) else Snap(0f, 0f, emptyList())
+        h = max(10f, h + snap.dy)
+        val n = renderer.fitSize(Layout.pin(e, if (odd) e.copy(w = h) else e.copy(h = h), 0.5f, 0f))
+        dragGuides = snap.guides.filter { !it.vertical }
+        doc = s.copy(elements = s.elements.map { if (it.id == e.id) n else it })
+    }
+
+    /** Dreht das gewählte Element um seine Mitte; [delta] zählt ab Beginn der Geste. Nahe 45°-Schritten rastet es ein. */
+    fun dragRotate(delta: Float) {
+        val s = dragStart ?: return
+        val e = s.elements.find { it.id == selection.singleOrNull() } ?: return
+        val wanted = e.rot * 90 + e.tilt + delta
+        val step = (wanted / 45).roundToInt() * 45f
+        val deg = if (snapping && abs(wanted - step) < 4) step else wanted.roundToInt().toFloat()
+        doc = s.copy(elements = s.elements.map { if (it.id == e.id) Layout.rotated(it, deg) else it })
     }
 
     fun endDrag() {
@@ -733,7 +786,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit { putBoolean(own("rot180"), rot); putInt(own("offX"), offsetX); putInt(own("offY"), offsetY); putInt(own("skew"), skew) }
     }
 
-    fun choose(d: Found) {
+    fun choose(d: Found, connect: Boolean = true) {
         if (printing) return
         stopScan()
         if (d.address != device?.address) disconnect()
@@ -742,7 +795,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         if (first) inheritRoll(d)
         select(d)
         printError = null
-        connect()
+        if (connect) connect()
     }
 
     private fun select(d: Found?) {

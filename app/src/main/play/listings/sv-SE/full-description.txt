@@ -19,6 +19,7 @@ Ingen reklam, ingen spårning, ingen registrering. Appen har inte ens behörighe
 
 Och dessutom
 • Testetikett som rättar förskjutning och lutning
+• Flera skrivare, var och en med egen etikettstorlek
 • Import och export för NiimBlue (JSON)
 • 12 språk, ljust och mörkt tema
 

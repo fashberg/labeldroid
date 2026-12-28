@@ -19,6 +19,7 @@ Sin anuncios, sin seguimiento, sin registro. La app ni siquiera tiene permiso pa
 
 Y además
 • Etiqueta de prueba que corrige el desplazamiento y la inclinación
+• Varias impresoras, cada una con su tamaño de etiqueta
 • Importación y exportación para NiimBlue (JSON)
 • 12 idiomas, modo claro y oscuro
 

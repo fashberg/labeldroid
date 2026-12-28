@@ -17,6 +17,7 @@ enum class Kind(@param:StringRes val label: Int) {
 const val SYMBOL_FONT = "notoemoji"
 
 enum class HAlign { LEFT, CENTER, RIGHT }
+enum class VAlign { TOP, CENTER, BOTTOM }
 
 data class Box(val x: Float, val y: Float, val w: Float, val h: Float) {
     val r get() = x + w
@@ -25,7 +26,10 @@ data class Box(val x: Float, val y: Float, val w: Float, val h: Float) {
     val cy get() = y + h / 2
 }
 
-/** x/y/w/h beschreiben die sichtbare Box nach der Drehung. rot zählt Vierteldrehungen im Uhrzeigersinn. */
+/**
+ * x/y/w/h beschreiben die Box nach der Drehung um [rot] Viertel im Uhrzeigersinn. [tilt] dreht sie danach noch um ihre Mitte;
+ * den sichtbaren Umriss liefert [box].
+ */
 data class Element(
     val id: Long,
     val kind: Kind,
@@ -34,6 +38,8 @@ data class Element(
     val w: Float = 0f,
     val h: Float = 0f,
     val rot: Int = 0,
+    /** Zusätzliche Drehung in Grad im Uhrzeigersinn, -45 bis 45. */
+    val tilt: Float = 0f,
     val text: String = "",
     val font: String = "sans",
     val size: Float = 40f,
@@ -59,13 +65,28 @@ data class Element(
     val maxSize: Float = 0f,
     /** Zeilenabstand als Vielfaches der Schriftgröße, 0 = wie es die Schrift vorsieht. */
     val lineGap: Float = 0f,
+    /** Textkasten: w/h bestimmt der Benutzer, der Text bricht darin um und wird bis [maxSize] so groß wie möglich. */
+    val boxed: Boolean = false,
+    /** Lage des Textes im Textkasten. */
+    val valign: VAlign = VAlign.CENTER,
     /** Texte der Elemente, auf die [text] verweist. Abgeleitet, siehe [Renderer.relink]; wird nicht gespeichert. */
     val refs: Map<Long, String> = emptyMap(),
 ) {
     /** Text mit eingesetzten Feldern und Verweisen. */
     fun expanded(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(), step: Int = 0) = Fields.expand(text, now, step, refs)
     val isSymbol get() = kind == Kind.TEXT && font == SYMBOL_FONT
-    val box get() = Box(x, y, w, h)
+    /** Lage ohne [tilt]. */
+    val frame get() = Box(x, y, w, h)
+    /** Umriss mit [tilt], an dem ausgerichtet und eingerastet wird. */
+    val box: Box get() {
+        if (tilt == 0f) return frame
+        val a = Math.toRadians(tilt.toDouble())
+        val c = kotlin.math.abs(kotlin.math.cos(a)).toFloat()
+        val s = kotlin.math.abs(kotlin.math.sin(a)).toFloat()
+        val bw = w * c + h * s
+        val bh = w * s + h * c
+        return Box(x + (w - bw) / 2, y + (h - bh) / 2, bw, bh)
+    }
 }
 
 /** Papier im Drucker: einzelne Etiketten mit Lücken oder Endlosband, dessen Länge sich nach dem Inhalt richten kann. */
@@ -110,7 +131,7 @@ fun Doc.toJson(): String = JSONObject()
             .put("image", e.image).put("dither", e.dither).put("threshold", e.threshold)
             .put("style", e.style).put("placeholder", e.placeholder)
             .put("maxW", e.maxW.toDouble()).put("maxH", e.maxH.toDouble()).put("maxSize", e.maxSize.toDouble())
-            .put("lineGap", e.lineGap.toDouble())
+            .put("lineGap", e.lineGap.toDouble()).put("tilt", e.tilt.toDouble()).put("boxed", e.boxed).put("valign", e.valign.name)
     })).toString()
 
 fun docFromJson(json: String): Doc {
@@ -134,6 +155,8 @@ fun docFromJson(json: String): Doc {
                 style = e.optString("style"), placeholder = e.optBoolean("placeholder"),
                 maxW = e.optDouble("maxW", 0.0).toFloat(), maxH = e.optDouble("maxH", 0.0).toFloat(),
                 maxSize = e.optDouble("maxSize", 0.0).toFloat(), lineGap = e.optDouble("lineGap", 0.0).toFloat(),
+                tilt = e.optDouble("tilt", 0.0).toFloat(), boxed = e.optBoolean("boxed"),
+                valign = VAlign.valueOf(e.optString("valign", VAlign.CENTER.name)),
             )
         },
     ).linked()

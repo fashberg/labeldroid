@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minut</string>
     <string name="add_printer">Dodaj drukarkę…</string>
     <string name="switch_printer">Zmień drukarkę</string>
+    <string name="text_box">Zawijanie w polu tekstowym</string>
+    <string name="text_top">Tekst u góry</string>
+    <string name="text_middle">Tekst pośrodku</string>
+    <string name="text_bottom">Tekst na dole</string>
 </resources>

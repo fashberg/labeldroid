@@ -352,7 +352,7 @@ private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit
                         Text(vm.paperOf(p)?.let { paperName(it) } ?: stringResource(R.string.not_set), style = MaterialTheme.typography.bodySmall)
                     }
                 },
-                onClick = { open = false; if (p.address != d?.address) withBluetooth { vm.choose(p) } },
+                onClick = { open = false; if (p.address != d?.address) { vm.choose(p, connect = false); withBluetooth { vm.connect() } } },
                 leadingIcon = { if (p.address == d?.address) Icon(Icons.Default.Check, stringResource(R.string.selected)) else Icon(Icons.Default.Print, null) },
             )
             if (add != null) DropdownMenuItem({ Text(stringResource(R.string.add_printer)) }, { open = false; add() },

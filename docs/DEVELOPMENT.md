@@ -97,6 +97,11 @@ Beim Import werden alle Werte geprüft; Vorhandenes wird nicht überschrieben, I
 ## Mehrere Drucker (ab 1.12)
 Die App merkt sich alle gewählten Drucker (`printers` in den Einstellungen). Verbunden ist immer nur der gewählte, ein Wechsel trennt und verbindet neu. Rolle, Vorschub und Feinabstimmung hängen an der Adresse (`rollL@AA:BB:…`); ohne Drucker gelten die Schlüssel ohne Zusatz, der erste Drucker übernimmt sie.
 
+## Textkasten und freie Drehung (ab 1.12)
+`Element.boxed`: w/h legt der Benutzer fest, der Text bricht an Leerzeichen um und wird bis `maxSize` so groß wie möglich (`Renderer.fitBox`); `valign` setzt ihn im Kasten. Der Größenregler ändert dann `maxSize`. Der Anfasser unter dem Text macht aus freiem Text einen Kasten (`toBox`), `unbox` macht daraus wieder freien Text mit festen Umbrüchen.
+
+`Element.tilt` (-45 bis 45°) kommt zu den Vierteldrehungen `rot` hinzu und dreht um die Mitte. `frame` ist die ungekippte Lage, `box` der Umriss, an dem ausgerichtet und eingerastet wird. Beim Anpassen an kürzere Etiketten behalten hohe QR-Codes und Bilder ihre Höhe (`Renderer.adapt`, `rigid`).
+
 ## Google Play (ab 1.12)
 Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/play` (Gradle Play Publisher). `./lint.sh` prüft wie Google vor jeder Veröffentlichung: Release-Lint, targetSdk, 16-KB-Speicherseiten und Barrierefreiheit mit der Bibliothek des Pre-Launch-Berichts (`AccessibilityTest`, braucht ein Gerät mit englischer Sprache). `./publish-play.sh` ruft es auf und lädt dann hoch: `--app` das Bundle in den internen Test, `--listing` Texte und Bilder.
 

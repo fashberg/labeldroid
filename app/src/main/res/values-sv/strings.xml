@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minuter</string>
     <string name="add_printer">Lägg till skrivare…</string>
     <string name="switch_printer">Byt skrivare</string>
+    <string name="text_box">Radbrytning i textruta</string>
+    <string name="text_top">Text överst</string>
+    <string name="text_middle">Text i mitten</string>
+    <string name="text_bottom">Text nederst</string>
 </resources>

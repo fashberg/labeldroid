@@ -12,10 +12,12 @@
 
 - **More than 100 built-in templates** for office, network cables, birthdays, Christmas and the jam jars in your kitchen. Each one is laid out separately for every label size, so ornaments stay crisp instead of being stretched.
 - **A real editor.** Drag things around and they snap to edges, centers and each other. Align, distribute, rotate, layer, undo. Or nudge by a single print dot (0.125 mm) with the arrow pad.
+- **Text boxes and free rotation.** Pull the handle below a text to make it taller: it wraps and grows to fill the box, aligned to the top, middle or bottom. Every element can be turned to any angle.
 - **What you see is what you print.** The preview shows the exact dots that go to the printer.
 - **60+ fonts**, plus decorative frames, lines, symbols, photos, QR codes and barcodes (Code 128, EAN-13). You can add your own TTF and OTF fonts.
 - **Placeholders** for date, time and counters. Print ten copies and get `001` to `010`. It also counts `a`, `b`, `c`.
 - **Linked fields.** A QR code, barcode or text can take over the content of another field, completely or from a given character. Type a cable number once and it appears on both halves of the cable flag and in the QR code.
+- **Several printers.** Switch between them with two taps. Each one remembers its label size and fine-tuning.
 - **Printer settings** for NIIMBOT: sounds and automatic power-off.
 - **Calibration with one test label.** Print it, answer a few questions, and LabelDroid corrects offset and even slanted lines.
 - **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.

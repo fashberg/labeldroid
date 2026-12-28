@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 Minuten</string>
     <string name="add_printer">Drucker hinzufügen …</string>
     <string name="switch_printer">Drucker wechseln</string>
+    <string name="text_box">Zeilenumbruch im Textkasten</string>
+    <string name="text_top">Text oben</string>
+    <string name="text_middle">Text mittig</string>
+    <string name="text_bottom">Text unten</string>
 </resources>

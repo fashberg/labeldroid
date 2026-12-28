@@ -412,4 +412,8 @@
     <string name="shutdown_60">60 minutos</string>
     <string name="add_printer">Añadir impresora…</string>
     <string name="switch_printer">Cambiar de impresora</string>
+    <string name="text_box">Ajuste de línea en un cuadro</string>
+    <string name="text_top">Texto arriba</string>
+    <string name="text_middle">Texto en el medio</string>
+    <string name="text_bottom">Texto abajo</string>
 </resources>

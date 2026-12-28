@@ -19,6 +19,7 @@ Niente pubblicità, niente tracciamento, nessuna registrazione. L’app non ha n
 
 E inoltre
 • Etichetta di prova che corregge spostamento e inclinazione
+• Più stampanti, ognuna con il proprio formato di etichetta
 • Importazione ed esportazione per NiimBlue (JSON)
 • 12 lingue, tema chiaro e scuro
 

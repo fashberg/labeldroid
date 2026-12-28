@@ -19,6 +19,7 @@ Keine Werbung, kein Tracking, keine Anmeldung. Die App hat nicht einmal die Bere
 
 Und außerdem
 • Testetikett, das Versatz und Schräge korrigiert
+• Mehrere Drucker, jeder mit eigenem Etikettenformat
 • Import und Export für NiimBlue (JSON)
 • 12 Sprachen, hell und dunkel
 
