@@ -17,6 +17,7 @@ play {
     enabled.set(account.exists())
     if (account.exists()) serviceAccountCredentials.set(account)
     track.set("internal")
+    releaseName.set(provider { android.defaultConfig.versionName })
     defaultToAppBundles.set(true)
 }
 
@@ -28,8 +29,8 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.13.0"
+        versionCode = 28
+        versionName = "1.13.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

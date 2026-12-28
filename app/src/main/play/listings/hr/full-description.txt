@@ -1,4 +1,6 @@
-Vaš pisač naljepnica zaslužuje bolju aplikaciju.
+Lijepe naljepnice, ispisane izravno s mobitela.
+Neslužbena aplikacija otvorenog koda za Phomemo D30 i NIIMBOT D110.
+
 LabelDroid izrađuje naljepnice i ispisuje ih putem Bluetootha. Odaberite predložak, upišite tekst i ispišite. Ili krenite od prazne naljepnice i sve rasporedite po želji.
 
 Više od 100 predložaka

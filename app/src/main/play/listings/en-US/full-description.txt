@@ -1,4 +1,6 @@
-Your label printer deserves a better app.
+Beautiful labels, printed straight from your phone.
+The unofficial open-source app for Phomemo D30 and NIIMBOT D110.
+
 LabelDroid designs labels and prints them over Bluetooth. Pick a template, type your text, print. Or start with a blank label and arrange everything the way you like it.
 
 More than 100 templates

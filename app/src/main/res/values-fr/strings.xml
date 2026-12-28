@@ -192,7 +192,7 @@
     <string name="by">par %1$s</string>
     <string name="licenses">Licences</string>
     <string name="about_free">Polices libres sous SIL Open Font License ou Apache License. Codes-barres par ZXing.</string>
-    <string name="not_affiliated">Produit non officiel, sans lien avec Phomemo, NIIMBOT ou Nelko.</string>
+    <string name="not_affiliated">Application open source non officielle. Produit non officiel, sans lien avec Phomemo, NIIMBOT ou Nelko.</string>
     <string name="only_size">%1$d × %2$d mm uniquement</string>
     <string name="all_sizes">Tous les formats</string>
     <string name="adapt_ask">Adapter le contenu ?</string>
@@ -417,4 +417,5 @@
     <string name="text_middle">Texte au milieu</string>
     <string name="text_bottom">Texte en bas</string>
     <string name="zoom_reset">Afficher toute l’étiquette</string>
+    <string name="open_gallery">Ouvrir la galerie de modèles</string>
 </resources>

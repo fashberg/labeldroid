@@ -1,4 +1,6 @@
-A címkenyomtatód jobb alkalmazást érdemel.
+Szép címkék, közvetlenül a telefonról nyomtatva.
+Nem hivatalos, nyílt forráskódú alkalmazás Phomemo D30 és NIIMBOT D110 nyomtatóhoz.
+
 A LabelDroiddal címkéket tervezhetsz, és Bluetoothon ki is nyomtathatod őket. Válassz sablont, írd be a szöveget, és nyomtass. Vagy kezdj üres címkével, és rendezz el mindent ízlésed szerint.
 
 Több mint 100 sablon

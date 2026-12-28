@@ -1,4 +1,6 @@
-Votre imprimante d’étiquettes mérite une meilleure application.
+De belles étiquettes, imprimées directement depuis votre téléphone.
+L’application open source non officielle pour Phomemo D30 et NIIMBOT D110.
+
 LabelDroid crée des étiquettes et les imprime par Bluetooth. Choisissez un modèle, saisissez votre texte, imprimez. Ou partez d’une étiquette vierge et disposez tout à votre goût.
 
 Plus de 100 modèles

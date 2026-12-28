@@ -1,4 +1,6 @@
-La tua stampante di etichette merita un’app migliore.
+Belle etichette, stampate direttamente dal telefono.
+L’app open source non ufficiale per Phomemo D30 e NIIMBOT D110.
+
 LabelDroid crea etichette e le stampa via Bluetooth. Scegli un modello, scrivi il testo, stampa. Oppure parti da un’etichetta vuota e disponi tutto come preferisci.
 
 Più di 100 modelli

@@ -1,4 +1,6 @@
-Twoja drukarka etykiet zasługuje na lepszą aplikację.
+Ładne etykiety drukowane prosto z telefonu.
+Nieoficjalna aplikacja open source do Phomemo D30 i NIIMBOT D110.
+
 LabelDroid projektuje etykiety i drukuje je przez Bluetooth. Wybierz szablon, wpisz tekst i drukuj. Albo zacznij od pustej etykiety i ułóż wszystko po swojemu.
 
 Ponad 100 szablonów

@@ -1,4 +1,6 @@
-Etikettskriveren din fortjener en bedre app.
+Fine etiketter, skrevet ut rett fra mobilen.
+Den uoffisielle appen med åpen kildekode for Phomemo D30 og NIIMBOT D110.
+
 Med LabelDroid lager du etiketter og skriver dem ut via Bluetooth. Velg en mal, skriv inn teksten og skriv ut. Eller start med en tom etikett og plasser alt slik du vil ha det.
 
 Over 100 maler

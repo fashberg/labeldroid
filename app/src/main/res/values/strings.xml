@@ -193,7 +193,7 @@
     <string name="by">by %1$s</string>
     <string name="licenses">Licenses</string>
     <string name="about_free">Free fonts under the SIL Open Font License or Apache License. Barcodes by ZXing.</string>
-    <string name="not_affiliated">Not an official Phomemo, NIIMBOT or Nelko product.</string>
+    <string name="not_affiliated">Unofficial open-source app. Not an official Phomemo, NIIMBOT or Nelko product.</string>
     <string name="only_size">Only %1$d × %2$d mm</string>
     <string name="all_sizes">All sizes</string>
     <string name="adapt_ask">Adapt content?</string>
@@ -418,4 +418,5 @@
     <string name="text_middle">Text in the middle</string>
     <string name="text_bottom">Text at the bottom</string>
     <string name="zoom_reset">Show the whole label</string>
+    <string name="open_gallery">Open template gallery</string>
 </resources>

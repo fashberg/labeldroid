@@ -1,4 +1,6 @@
-Dein Etikettendrucker hat eine bessere App verdient.
+Schöne Etiketten, direkt vom Handy gedruckt.
+Die inoffizielle Open-Source-App für Phomemo D30 und NIIMBOT D110.
+
 LabelDroid gestaltet Etiketten und druckt sie über Bluetooth. Vorlage wählen, Text eintippen, drucken. Oder du fängst mit einem leeren Etikett an und ordnest alles so an, wie es dir gefällt.
 
 Mehr als 100 Vorlagen

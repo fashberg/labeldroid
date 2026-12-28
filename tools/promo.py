@@ -6,18 +6,18 @@ from PIL import Image
 CHROME = os.environ.get('CHROME', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 L = pathlib.Path('app/src/main/play/listings')
 TEXT = {
-    'en-US': ('Labels that look good', 'Phomemo D30 · NIIMBOT', 'No ads · no internet'),
-    'de-DE': ('Etiketten, die gut aussehen', 'Phomemo D30 · NIIMBOT', 'Ohne Werbung · ohne Internet'),
-    'bg': ('Етикети, които изглеждат добре', 'Phomemo D30 · NIIMBOT', 'Без реклами · без интернет'),
-    'es-ES': ('Etiquetas con buen aspecto', 'Phomemo D30 · NIIMBOT', 'Sin anuncios · sin internet'),
-    'fi-FI': ('Tyylikkäitä tarroja', 'Phomemo D30 · NIIMBOT', 'Ei mainoksia · ei internetiä'),
-    'fr-FR': ('De belles étiquettes', 'Phomemo D30 · NIIMBOT', 'Sans pub · sans Internet'),
-    'hr': ('Naljepnice koje dobro izgledaju', 'Phomemo D30 · NIIMBOT', 'Bez oglasa · bez interneta'),
-    'hu-HU': ('Címkék, amelyek jól mutatnak', 'Phomemo D30 · NIIMBOT', 'Reklám nélkül · internet nélkül'),
-    'it-IT': ('Etichette belle da vedere', 'Phomemo D30 · NIIMBOT', 'Senza pubblicità · senza Internet'),
-    'no-NO': ('Etiketter som ser bra ut', 'Phomemo D30 · NIIMBOT', 'Ingen reklame · uten internett'),
-    'pl-PL': ('Etykiety, które dobrze wyglądają', 'Phomemo D30 · NIIMBOT', 'Bez reklam · bez internetu'),
-    'sv-SE': ('Etiketter som ser bra ut', 'Phomemo D30 · NIIMBOT', 'Ingen reklam · utan internet'),
+    'en-US': ('Labels that look good', 'For Phomemo D30 and NIIMBOT D110', 'Unofficial open-source app · no ads'),
+    'de-DE': ('Etiketten, die gut aussehen', 'Für Phomemo D30 und NIIMBOT D110', 'Inoffizielle Open-Source-App · ohne Werbung'),
+    'bg': ('Етикети, които изглеждат добре', 'За Phomemo D30 и NIIMBOT D110', 'Неофициално, с отворен код · без реклами'),
+    'es-ES': ('Etiquetas con buen aspecto', 'Para Phomemo D30 y NIIMBOT D110', 'App no oficial de código abierto · sin anuncios'),
+    'fi-FI': ('Tyylikkäitä tarroja', 'Phomemo D30 ja NIIMBOT D110 -tulostimille', 'Epävirallinen, avoin lähdekoodi · ei mainoksia'),
+    'fr-FR': ('De belles étiquettes', 'Pour Phomemo D30 et NIIMBOT D110', 'Appli open source non officielle · sans pub'),
+    'hr': ('Naljepnice koje dobro izgledaju', 'Za Phomemo D30 i NIIMBOT D110', 'Neslužbena, otvorenog koda · bez oglasa'),
+    'hu-HU': ('Címkék, amelyek jól mutatnak', 'Phomemo D30 és NIIMBOT D110 nyomtatóhoz', 'Nem hivatalos, nyílt forráskódú · reklám nélkül'),
+    'it-IT': ('Etichette belle da vedere', 'Per Phomemo D30 e NIIMBOT D110', 'App open source non ufficiale · senza pubblicità'),
+    'no-NO': ('Etiketter som ser bra ut', 'For Phomemo D30 og NIIMBOT D110', 'Uoffisiell, åpen kildekode · ingen reklame'),
+    'pl-PL': ('Etykiety, które dobrze wyglądają', 'Do Phomemo D30 i NIIMBOT D110', 'Nieoficjalna aplikacja open source · bez reklam'),
+    'sv-SE': ('Etiketter som ser bra ut', 'För Phomemo D30 och NIIMBOT D110', 'Inofficiell, öppen källkod · ingen reklam'),
 }
 ICON = ('<path fill="#fff" fill-rule="evenodd" d="M28,42h52a4,4 0 0 1 4,4v16a4,4 0 0 1 -4,4h-52a4,4 0 0 1 -4,-4v-16a4,4 0 0 1 4,-4z '
         'M31,48v12h12v-12z M48,49v3h28v-3z M48,56v3h18v-3z"/>')

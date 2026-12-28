@@ -1,4 +1,6 @@
-Tu impresora de etiquetas merece una app mejor.
+Etiquetas bonitas, impresas directamente desde el móvil.
+La app no oficial de código abierto para Phomemo D30 y NIIMBOT D110.
+
 LabelDroid diseña etiquetas y las imprime por Bluetooth. Elige una plantilla, escribe tu texto e imprime. O empieza con una etiqueta en blanco y colócalo todo a tu gusto.
 
 Más de 100 plantillas

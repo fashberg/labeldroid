@@ -192,7 +192,7 @@
     <string name="by">av %1$s</string>
     <string name="licenses">Licenser</string>
     <string name="about_free">Fria typsnitt under SIL Open Font License eller Apache License. Streckkoder med ZXing.</string>
-    <string name="not_affiliated">Ingen officiell produkt från Phomemo, NIIMBOT eller Nelko.</string>
+    <string name="not_affiliated">Inofficiell app med öppen källkod. Ingen officiell produkt från Phomemo, NIIMBOT eller Nelko.</string>
     <string name="only_size">Bara %1$d × %2$d mm</string>
     <string name="all_sizes">Alla storlekar</string>
     <string name="adapt_ask">Anpassa innehållet?</string>
@@ -417,4 +417,5 @@
     <string name="text_middle">Text i mitten</string>
     <string name="text_bottom">Text nederst</string>
     <string name="zoom_reset">Visa hela etiketten</string>
+    <string name="open_gallery">Öppna mallgalleriet</string>
 </resources>

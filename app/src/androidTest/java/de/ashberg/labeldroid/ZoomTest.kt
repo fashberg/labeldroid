@@ -53,6 +53,26 @@ class ZoomTest {
 
     private fun shot(name: String) = File(ctx.filesDir, "$name.png").outputStream().use { ui.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it) }
 
+    /** Ein leeres Etikett bietet die Vorlagen an, eins mit Inhalt nicht. */
+    @Test fun emptyLabelOffersTemplates() {
+        val a = ins.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        fun text(id: Int) = nodes(ui.rootInActiveWindow).find { it.text?.toString() == ctx.getString(id) }
+        try {
+            lateinit var vm: EditorViewModel
+            ins.runOnMainSync { vm = ViewModelProvider(a)[EditorViewModel::class.java]; vm.newDoc(); vm.add(Kind.TEXT); vm.select(null) }
+            SystemClock.sleep(1200)
+            assertNull(text(R.string.open_gallery))
+            ins.runOnMainSync { vm.newDoc() }; SystemClock.sleep(800)
+            shot("empty")
+            var n = text(R.string.open_gallery); while (n != null && !n.isClickable) n = n.parent
+            assertTrue(n!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)); SystemClock.sleep(2000)
+            shot("gallery")
+            assertNotNull(text(R.string.cat_birthday))
+        } finally {
+            ins.runOnMainSync { a.finish() }
+        }
+    }
+
     @Test fun pinchZoomsWithoutMovingAnything() {
         val a = ins.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         lateinit var vm: EditorViewModel

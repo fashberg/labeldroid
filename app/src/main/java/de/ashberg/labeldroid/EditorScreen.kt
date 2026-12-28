@@ -92,15 +92,16 @@ fun EditorScreen(vm: EditorViewModel) {
         },
     ) { inner ->
         BoxWithConstraints(Modifier.padding(inner).consumeWindowInsets(inner).imePadding().fillMaxSize()) {
+            val openTemplates = { vm.showTab = 2; dialog = Dialog.LIBRARY }
             val canvasBg = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
             if (maxWidth > maxHeight && maxWidth > 600.dp) Row {
                 Box(canvasBg.weight(1.4f).fillMaxHeight(), Alignment.Center) {
                     LabelCanvas(vm, multi, this@BoxWithConstraints.maxHeight)
                 }
-                Panel(vm, multi, { multi = it }, Modifier.weight(1f))
+                Panel(vm, multi, { multi = it }, openTemplates, Modifier.weight(1f))
             } else Column {
                 LabelCanvas(vm, multi, this@BoxWithConstraints.maxHeight * 0.45f, canvasBg)
-                Panel(vm, multi, { multi = it }, Modifier.weight(1f))
+                Panel(vm, multi, { multi = it }, openTemplates, Modifier.weight(1f))
             }
             if (vm.pad) ArrowPad(vm, Modifier.align(Alignment.BottomEnd).padding(12.dp))
         }
@@ -142,7 +143,7 @@ private fun Insert(label: Int, hint: Int, icon: ImageVector, onClick: () -> Unit
 }
 
 @Composable
-private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Unit, modifier: Modifier) {
+private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Unit, openTemplates: () -> Unit, modifier: Modifier) {
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { vm.importImage(it) }
     }
@@ -181,10 +182,14 @@ private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Un
         }
         HorizontalDivider()
         val sel = vm.selected
-        if (sel.isEmpty()) Text(
-            stringResource(R.string.editor_hint),
-            Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-        ) else {
+        if (sel.isEmpty()) {
+            Text(stringResource(R.string.editor_hint), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (vm.doc.elements.isEmpty()) Button(openTemplates, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 64.dp)) {
+                Icon(Icons.Default.CollectionsBookmark, null)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.open_gallery), style = MaterialTheme.typography.titleMedium)
+            }
+        } else {
             AlignTools(vm, sel)
             HorizontalDivider()
             Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(6.dp)) {

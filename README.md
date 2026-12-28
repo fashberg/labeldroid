@@ -1,6 +1,6 @@
 # LabelDroid
 
-**Your label printer deserves a better app.** LabelDroid designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers, straight from your Android phone. No account, no ads, no cloud. It does not even ask for internet permission.
+**Beautiful labels, printed straight from your phone.** LabelDroid is an unofficial open-source app that designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers. No account, no ads, no cloud. It does not even ask for internet permission.
 
 <p align="center">
   <img src="docs/editor.png" width="320" alt="Label editor with a birthday label, alignment tools and arrow pad">

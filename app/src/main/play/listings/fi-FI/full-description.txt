@@ -1,4 +1,6 @@
-Tarratulostimesi ansaitsee paremman sovelluksen.
+Kauniita tarroja suoraan puhelimesta.
+Epävirallinen avoimen lähdekoodin sovellus: Phomemo D30 ja NIIMBOT D110.
+
 LabelDroidilla suunnittelet tarroja ja tulostat ne Bluetoothin kautta. Valitse pohja, kirjoita teksti ja tulosta. Tai aloita tyhjästä tarrasta ja asettele kaikki mielesi mukaan.
 
 Yli 100 pohjaa

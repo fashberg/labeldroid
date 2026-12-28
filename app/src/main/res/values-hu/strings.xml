@@ -192,7 +192,7 @@
     <string name="by">készítette: %1$s</string>
     <string name="licenses">Licencek</string>
     <string name="about_free">Szabad betűtípusok SIL Open Font License vagy Apache License alatt. Vonalkódok: ZXing.</string>
-    <string name="not_affiliated">Nem hivatalos Phomemo-, NIIMBOT- vagy Nelko-termék.</string>
+    <string name="not_affiliated">Nem hivatalos, nyílt forráskódú alkalmazás. Nem hivatalos Phomemo-, NIIMBOT- vagy Nelko-termék.</string>
     <string name="only_size">Csak %1$d × %2$d mm</string>
     <string name="all_sizes">Minden méret</string>
     <string name="adapt_ask">Átméretezed a tartalmat?</string>
@@ -417,4 +417,5 @@
     <string name="text_middle">Szöveg középen</string>
     <string name="text_bottom">Szöveg alul</string>
     <string name="zoom_reset">Teljes címke megjelenítése</string>
+    <string name="open_gallery">Sablongaléria megnyitása</string>
 </resources>
