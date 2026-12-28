@@ -35,6 +35,8 @@ Labeldroid can flash firmware files that you download from [fw.niim.blue](https:
 
 ## Build it
 
+Every push is built on GitHub: open the latest run under [Actions](https://github.com/fashberg/labeldroid/actions) and download the APK (GitHub login required). To build it yourself:
+
 You need JDK 17 or newer and Android SDK 36. The app runs on Android 8.0 and up.
 
 ```sh

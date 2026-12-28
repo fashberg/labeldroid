@@ -3,6 +3,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Fester Schlüssel: auf GitHub aus den Secrets, sonst aus ~/.android/labeldroid-signing.properties. Ohne beides wird mit dem
+// Debug-Schlüssel signiert, damit jeder bauen kann.
+val signing: Map<String, String>? = providers.environmentVariable("SIGNING_KEYSTORE").orNull?.takeIf { it.isNotEmpty() }?.let {
+    mapOf("storeFile" to it, "password" to providers.environmentVariable("SIGNING_PASSWORD").get(), "alias" to "labeldroid")
+} ?: providers.fileContents(layout.projectDirectory.file(System.getProperty("user.home") + "/.android/labeldroid-signing.properties"))
+    .asText.orNull?.lines()?.filter { '=' in it }?.associate { it.substringBefore('=') to it.substringAfter('=').trim() }
+
 android {
     namespace = "de.ashberg.labeldroid"
     compileSdk = 36
@@ -11,12 +18,23 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "1.9.0"
+        versionCode = 21
+        versionName = "1.9.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        signing?.let { k ->
+            create("fixed") {
+                storeFile = file(k.getValue("storeFile"))
+                storePassword = k.getValue("password")
+                keyAlias = k.getValue("alias")
+                keyPassword = k.getValue("password")
+            }
+        }
     }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("fixed") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

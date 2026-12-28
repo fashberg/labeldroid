@@ -206,6 +206,7 @@ private fun AboutDialog(close: () -> Unit) {
             Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
             Text(stringResource(R.string.by, AUTHOR), style = MaterialTheme.typography.titleMedium)
             Button({ runCatching { uri.openUri("https://www.ashberg.de") } }) { Text("www.ashberg.de") }
+            OutlinedButton({ runCatching { uri.openUri("https://github.com/fashberg/labeldroid") } }) { Text("github.com/fashberg/labeldroid") }
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.about_free), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             Text(stringResource(R.string.not_affiliated), style = MaterialTheme.typography.bodySmall)
