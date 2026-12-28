@@ -364,4 +364,5 @@
     <string name="import_failed">Das ist keine gültige Labeldroid-Datei</string>
     <string name="import_newer">Die Datei stammt aus einer neueren Version. Bitte Labeldroid aktualisieren.</string>
     <string name="field_add">Datum, Uhrzeit, Zähler</string>
+    <string name="field_text">Text mit Platzhalter</string>
 </resources>

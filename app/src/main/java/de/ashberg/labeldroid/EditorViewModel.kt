@@ -130,14 +130,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             Layout.refit(old, renderer.fitSize(n), doc)
         })
 
-    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null) {
+    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null, text: String = "Text") {
         val margin = doc.marginDots
         val availH = (doc.h - 2 * margin).toFloat()
         val availW = (doc.w - 2 * doc.marginX).toFloat()
         val base = Element((doc.elements.maxOfOrNull { it.id } ?: 0) + 1, kind)
         val e = renderer.fitSize(when (kind) {
             Kind.TEXT -> if (symbol != null) base.copy(text = symbol, font = SYMBOL_FONT, size = 64f, bold = true)
-                else base.copy(text = "Text", size = 40f)
+                else base.copy(text = text, size = 40f)
             Kind.QR -> base.copy(text = "https://", w = availH, h = availH, maxW = availH)
             Kind.BARCODE -> base.copy(text = "12345678", w = availW, h = availH, maxW = availW)
             Kind.IMAGE -> {

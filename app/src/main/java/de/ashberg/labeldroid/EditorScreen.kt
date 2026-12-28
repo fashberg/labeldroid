@@ -151,6 +151,11 @@ private fun Panel(vm: EditorViewModel, multi: Boolean, setMulti: (Boolean) -> Un
             }
             Insert(R.string.kind_qr, R.string.hint_qr, Icons.Default.QrCode2) { vm.add(Kind.QR) }
             Insert(R.string.kind_barcode, R.string.hint_barcode, Icons.Default.ViewWeek) { vm.add(Kind.BARCODE) }
+            Box {
+                var menu by remember { mutableStateOf(false) }
+                Insert(R.string.field_text, R.string.hint_field, Icons.Default.DataObject) { menu = true }
+                FieldMenu(menu, { menu = false }) { vm.add(Kind.TEXT, text = vm.newField(it)) }
+            }
         }
         Scroller {
             Hint(stringResource(R.string.hint_snap)) { FilterChip(vm.snapping, { vm.toggleSnapping() }, { Text(stringResource(R.string.snap)) }) }
@@ -248,9 +253,11 @@ private fun Properties(vm: EditorViewModel, e: Element) {
             keyboardOptions = if (e.kind == Kind.BARCODE && e.ean) KeyboardOptions(keyboardType = KeyboardType.Number)
                 else KeyboardOptions.Default,
         )
-        FieldRow(vm, e) { token ->
+        if ('{' in shown) FieldRow(vm, e) { token ->
             val s = value.selection
-            type(TextFieldValue(value.text.replaceRange(s.min, s.max, token), TextRange(s.min + token.length)))
+            // Eine gerade getippte Klammer wird Teil des Platzhalters.
+            val from = if (s.min > 0 && value.text[s.min - 1] == '{') s.min - 1 else s.min
+            type(TextFieldValue(value.text.replaceRange(from, s.max, token), TextRange(from + token.length)))
         }
     }
     when (e.kind) {
@@ -283,6 +290,11 @@ private fun Properties(vm: EditorViewModel, e: Element) {
 
 private val STARTERS = setOf("Text", "https://", "12345678")
 
+@Composable
+private fun FieldMenu(open: Boolean, close: () -> Unit, pick: (Fields.Type) -> Unit) = DropdownMenu(open, close) {
+    for (t in Fields.Type.entries) DropdownMenuItem({ Text(stringResource(t.label)) }, { close(); pick(t) })
+}
+
 /** Einfügen von Datum, Uhrzeit und Zähler; vorhandene Felder zeigen ihren jetzigen Wert und lassen sich einstellen. */
 @Composable
 private fun FieldRow(vm: EditorViewModel, e: Element, insert: (String) -> Unit) {
@@ -298,9 +310,7 @@ private fun FieldRow(vm: EditorViewModel, e: Element, insert: (String) -> Unit) 
             Hint(stringResource(R.string.hint_field)) {
                 AssistChip({ menu = true }, { Text(stringResource(R.string.field_add)) }, leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(18.dp)) })
             }
-            DropdownMenu(menu, { menu = false }) {
-                for (t in Fields.Type.entries) DropdownMenuItem({ Text(stringResource(t.label)) }, { menu = false; insert(vm.newField(t)) })
-            }
+            FieldMenu(menu, { menu = false }) { insert(vm.newField(it)) }
         }
     }
     editing?.let(fields::getOrNull)?.let { f ->
