@@ -35,10 +35,10 @@ I još
 
 Pisači
 Isprobano:
-• Phomemo D30, NIIMBOT D110
+• Phomemo D30, Phomemo M110, NIIMBOT D110
 Eksperimentalno, još nije isprobano na stvarnim uređajima:
 • 12 mm: NIIMBOT D11, D101; Nelko P21, P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 48 mm: NIIMBOT B1, B21; Phomemo M120
 • 72 mm: Phomemo M220
 • 102 mm (naljepnice za dostavu): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 

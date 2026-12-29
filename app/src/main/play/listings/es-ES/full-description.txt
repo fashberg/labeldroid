@@ -35,10 +35,10 @@ Y además
 
 Impresoras
 Probadas:
-• Phomemo D30, NIIMBOT D110
+• Phomemo D30, Phomemo M110, NIIMBOT D110
 Experimentales, aún sin probar en dispositivos reales:
 • 12 mm: NIIMBOT D11, D101; Nelko P21, P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 48 mm: NIIMBOT B1, B21; Phomemo M120
 • 72 mm: Phomemo M220
 • 102 mm (etiquetas de envío): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
