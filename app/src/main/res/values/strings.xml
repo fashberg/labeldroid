@@ -47,6 +47,7 @@
     <string name="not_compatible">This device is not a compatible printer</string>
     <string name="no_paper">The printer reports: no labels loaded</string>
     <string name="print_aborted">The printer cancelled the job. Check the cover and labels.</string>
+    <string name="print_rejected_roll">The printer did not detect an original roll and refuses to print. Some M110 printers only work with genuine Phomemo rolls.</string>
     <string name="no_bt">This device has no Bluetooth</string>
     <string name="saved_as">Saved “%1$s”</string>
     <string name="save_failed">Saving failed</string>

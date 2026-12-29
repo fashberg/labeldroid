@@ -48,6 +48,15 @@ class WideTest {
         assertTrue((0..12).none { Rating.due(it, Rating.PLAY, true) || Rating.due(it, null, false) || Rating.due(it, "org.fdroid.fdroid", false) })
     }
 
+    /** Ohne Freigaben druckt der M110 nicht; der D30 kennt sie nicht. */
+    @Test fun pacedPrinters() {
+        for (n in listOf("M110-Q999", "M120", "M220", "M421", "D450BT")) assertTrue(n, Found("", n, 0).paced)
+        for (n in listOf("D30", "D110-1234", "B21-1234")) assertFalse(n, Found("", n, 0).paced)
+        // Die Chip-Sperre gibt es nur bei M110, M120 und M220, nicht bei den Versanddruckern.
+        for (n in listOf("M110-Q999", "M120", "M220", "Q054ABCDEF")) assertTrue(n, Found("", n, 0).rollLock)
+        for (n in listOf("D450BT", "PM-241-BT", "M421", "D30", "B21")) assertFalse(n, Found("", n, 0).rollLock)
+    }
+
     @Test fun flowControl() = kotlinx.coroutines.runBlocking {
         val f = Flow(); assertFalse(f.active)
         assertTrue(f.receive(byteArrayOf(2, 0xb6.toByte(), 0))); assertEquals(182, f.packet); assertFalse(f.active)

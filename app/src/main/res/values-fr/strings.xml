@@ -46,6 +46,7 @@
     <string name="not_compatible">Cet appareil n\'est pas une imprimante compatible</string>
     <string name="no_paper">L\'imprimante signale : aucune étiquette chargée</string>
     <string name="print_aborted">L\'imprimante a annulé l\'impression. Vérifiez le capot et les étiquettes.</string>
+    <string name="print_rejected_roll">L\'imprimante n\'a pas détecté de rouleau d\'origine et refuse d\'imprimer. Certains modèles M110 ne fonctionnent qu\'avec des rouleaux Phomemo d\'origine.</string>
     <string name="no_bt">Cet appareil n\'a pas de Bluetooth</string>
     <string name="saved_as">« %1$s » enregistré</string>
     <string name="save_failed">Échec de l\'enregistrement</string>

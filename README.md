@@ -72,7 +72,8 @@ LabelDroid designs labels and prints them over Bluetooth. Pick a template, type 
 | 🧪 | NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | 12 mm | |
 | 🧪 | Nelko P21, P22 | 12 mm | |
 | 🧪 | NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B | 48 mm | The B1 Pro and B21 Pro are not supported. |
-| 🧪 | Phomemo M110, M120 | 48 mm | The M110S is not supported. |
+| ✅ | **Phomemo M110** | 48 mm | Tested from version 1.16.2 with 40 × 30 mm labels. Some units only print on genuine Phomemo rolls with a chip; that lock is in the printer. Continuous tape is experimental. The M110S is not supported. |
+| 🧪 | Phomemo M120 | 48 mm | |
 | 🧪 | Phomemo M220 | 72 mm | Labels up to 80 mm wide and 150 mm long. Labels up to 50 mm wide print 48 mm wide, as on the M110. |
 | 🧪 | Phomemo PM-241-BT, D520-BT, M421 | 102 mm | Shipping labels up to 4 × 6 in and 200 mm long. Some PM-241-BT units may only offer Bluetooth Classic, which LabelDroid does not support. |
 | 🧪 | Phomemo D450BT | 102 mm | As above. Often shows up under its serial number (Q356…). |

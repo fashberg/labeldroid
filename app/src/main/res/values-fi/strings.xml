@@ -46,6 +46,7 @@
     <string name="not_compatible">Laite ei ole yhteensopiva tulostin</string>
     <string name="no_paper">Tulostin ilmoittaa: ei tarroja</string>
     <string name="print_aborted">Tulostin keskeytti tulostuksen. Tarkista kansi ja tarrat.</string>
+    <string name="print_rejected_roll">Tulostin ei tunnistanut alkuperäistä rullaa eikä tulosta. Jotkin M110-tulostimet toimivat vain alkuperäisillä Phomemo-rullilla.</string>
     <string name="no_bt">Tässä laitteessa ei ole Bluetoothia</string>
     <string name="saved_as">”%1$s” tallennettu</string>
     <string name="save_failed">Tallennus epäonnistui</string>

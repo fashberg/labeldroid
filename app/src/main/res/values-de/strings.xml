@@ -46,6 +46,7 @@
     <string name="not_compatible">Das Gerät ist kein kompatibler Drucker</string>
     <string name="no_paper">Der Drucker meldet: keine Etiketten eingelegt</string>
     <string name="print_aborted">Der Drucker hat den Druck abgebrochen. Klappe und Etiketten prüfen.</string>
+    <string name="print_rejected_roll">Der Drucker hat keine Originalrolle erkannt und verweigert den Druck. Manche M110 drucken nur mit Originalrollen von Phomemo.</string>
     <string name="no_bt">Dieses Gerät hat kein Bluetooth</string>
     <string name="saved_as">„%1$s“ gespeichert</string>
     <string name="save_failed">Speichern fehlgeschlagen</string>

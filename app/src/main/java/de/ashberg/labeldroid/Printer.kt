@@ -14,6 +14,7 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
@@ -59,6 +60,10 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     private val m421 get() = M421.matches(name.trim())
     /** Versanddrucker mit 102 mm breitem Kopf. Sie sagen selbst, wie viele Pakete sie annehmen. */
     val ship get() = tspl || m421
+    /** Kann Pakete einzeln freigeben ([Flow]). Beim M110 am Gerät gesehen; ohne das druckt er nicht. Ältere ohne Freigaben laufen mit Bestätigung. */
+    val paced get() = mSeries
+    /** M110, M120, M220: Manche Geräte drucken nur auf Originalrollen mit Chip und brechen sonst sofort ab. */
+    val rollLock get() = M_SERIES.matches(name.trim()) || broad
     private val mSeries get() = M_SERIES.matches(name.trim()) || broad || ship
     /** Punkte je Zeile, die der Drucker erwartet: TSPL in Etikettbreite, der M421 mehr, als er bedruckt. */
     fun row(tapeMm: Int) = if (niimbot) Niimbot.columns(tapeMm) else if (tspl) minOf(tapeMm * DOTS_PER_MM, SHIP_DOTS) else if (m421) 864 else head
@@ -82,6 +87,10 @@ data class Found(val address: String, val name: String, val rssi: Int) {
 /** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
 @SuppressLint("MissingPermission")
 class Printer(private val ctx: Context) {
+    /** Diagnose per USB: `adb shell setprop log.tag.LabelDroid DEBUG` schreibt den Verkehr mit dem Drucker ins Log, sonst bleibt es still. */
+    private inline fun trace(text: () -> String) { if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, text()) }
+    private fun hex(b: ByteArray) = b.take(24).joinToString(" ") { "%02x".format(it) } + if (b.size > 24) " … (${b.size})" else ""
+
     private val adapter get() = ctx.getSystemService(BluetoothManager::class.java)?.adapter
 
     val available get() = adapter != null
@@ -147,6 +156,7 @@ class Printer(private val ctx: Context) {
         @Volatile var flow: Flow? = null
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
+            trace { "state $state status $status" }
             events.trySend(Event.State(status, state))
             if (state == BluetoothProfile.STATE_DISCONNECTED && live?.link === this) drop()
         }
@@ -164,6 +174,7 @@ class Printer(private val ctx: Context) {
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(c, value)
 
         private fun status(c: BluetoothGattCharacteristic, v: ByteArray) {
+            trace { "< ${c.uuid.toString().substring(4, 8)}: ${hex(v)}" }
             niimbot?.let { return it.receive(v) }
             nelko?.let { if (c.uuid == ANSWER) it.receive(v); return }
             flow?.let { f ->
@@ -235,7 +246,9 @@ class Printer(private val ctx: Context) {
             if (d.niimbot) return openNiimbot(device, attempts)
             if (d.nelko) return openNelko(device, attempts)
             val s = try {
-                session(device, pair || d.ship || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000, d)
+                val bonded = device.bondState == BluetoothDevice.BOND_BONDED
+                // Beim ersten Mal fragt Android nach der Kopplung, das braucht Zeit zum Antworten.
+                session(device, pair || d.paced || bonded, attempts, if (pair || d.paced && !bonded) 30_000 else 4000, d)
             } catch (_: NoStatus) {
                 // Nach einer hängenden Anmeldung ist die Verbindung blockiert, daher neu und ohne Status.
                 delay(500)
@@ -411,11 +424,11 @@ class Printer(private val ctx: Context) {
         else -> Reported(ctx.getString(R.string.printer_error, e.code))
     }
 
-    private suspend fun query(s: Session, code: Int) = write(s.gatt, s.link, s.ch, byteArrayOf(0x1f, 0x11, code.toByte()))
+    private suspend fun query(s: Session, code: Int) = put(s, byteArrayOf(0x1f, 0x11, code.toByte()))
 
     private suspend fun session(device: BluetoothDevice, useStatus: Boolean, attempts: Int, statusTimeout: Long, d: Found): Session {
         val link = Link()
-        if (d.ship) link.flow = Flow()
+        if (d.paced) link.flow = Flow()
         val gatt = connect(device, link, attempts)
         try {
             val mtu = discover(gatt, link)
@@ -429,7 +442,7 @@ class Printer(private val ctx: Context) {
             // Der D520 antwortet auf ff01 statt ff03.
             if (d.tspl && useStatus) service?.getCharacteristic(ANSWER)?.let { subscribe(gatt, link, it, statusTimeout) }
             if (status) flow.ready()
-            return Session(device.address, gatt, link, ch, minOf(Flow.PACKET, mtu - 3), status && !d.tspl)
+            return Session(device.address, gatt, link, ch, minOf(if (d.ship || flow.active) Flow.PACKET else 128, mtu - 3), status && !d.tspl)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
@@ -448,6 +461,8 @@ class Printer(private val ctx: Context) {
         val services = link.await<Event.Services>(15000, R.string.step_connect)
         if (services.status != BluetoothGatt.GATT_SUCCESS)
             throw IOException(ctx.getString(R.string.conn_failed, services.status))
+        trace { "mtu $mtu bond ${gatt.device.bondState}" }
+        for (sv in gatt.services) trace { "service ${sv.uuid}: " + sv.characteristics.joinToString { "${it.uuid.toString().substring(4, 8)}/%02x".format(it.properties) } }
         return mtu
     }
 
@@ -478,11 +493,12 @@ class Printer(private val ctx: Context) {
             } else {
                 s = checkPaper(s, d)
                 val row = d.row(tapeMm) / 8
-                if (d.tspl) send(s, PrintEncoder.tspl(raster, endless == true, row, tapeMm), copies, onProgress)
-                else if (d.wide) send(s, PrintEncoder.m110(raster, endless == true, row), copies, onProgress)
+                trace { "print ${d.name}: $row bytes x ${raster.size / row} rows, black ${raster.sumOf { Integer.bitCount(it.toInt() and 0xFF) }}, tape $tapeMm, endless $endless, status ${s.status}, chunk ${s.chunk}" }
+                if (d.tspl) send(s, PrintEncoder.tspl(raster, endless == true, row, tapeMm), copies, onProgress, d)
+                else if (d.wide) send(s, PrintEncoder.m110(raster, endless == true, row), copies, onProgress, d)
                 else {
                     if (endless != null) query(s, if (endless) 0x0b else 0x0a)
-                    send(s, PrintEncoder.d30(raster), copies, onProgress)
+                    send(s, PrintEncoder.d30(raster), copies, onProgress, d)
                 }
             }
         } catch (e: Throwable) {
@@ -520,16 +536,20 @@ class Printer(private val ctx: Context) {
         }
     }
 
-    private suspend fun send(s: Session, job: PrintEncoder.Job, copies: Int, onProgress: (Float) -> Unit) {
+    private suspend fun send(s: Session, job: PrintEncoder.Job, copies: Int, onProgress: (Float) -> Unit, d: Found) {
         val total = job.size.toLong() * copies
         val lengthMm = job.rows / DOTS_PER_MM
         var sent = 0L
+        // Sagt der Drucker ab: bei möglicher Chip-Sperre ein klarer Hinweis auf die Rolle, die Verbindung bleibt; sonst wie bisher.
+        val cancelled = { if (d.rollLock) Reported(ctx.getString(R.string.print_rejected_roll)) else IOException(ctx.getString(R.string.print_aborted)) }
         repeat(copies) {
             while (s.link.done.tryReceive().isSuccess) { /* alte Meldungen verwerfen */ }
             for (p in job.setup) { put(s, p); delay(30) }
             put(s, job.header)
             var i = 0
             while (i < job.raster.size) {
+                // Verweigert der Drucker die Rolle, bricht er schon beim Bild ab (1a 0b b8): sofort melden statt in die Flusskontrolle zu laufen.
+                if (s.link.done.tryReceive().getOrNull() == false) throw cancelled()
                 val end = minOf(i + size(s), job.raster.size)
                 put(s, job.raster.copyOfRange(i, end))
                 i = end
@@ -542,8 +562,7 @@ class Printer(private val ctx: Context) {
             onProgress(sent.toFloat() / total)
             if (s.status || s.link.flow?.active == true) {
                 // Fehlt die Fertigmeldung, gilt der Druck nach großzügiger Wartezeit trotzdem als erledigt.
-                if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false)
-                    throw IOException(ctx.getString(R.string.print_aborted))
+                if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false) throw cancelled()
                 if (info.value.paper == false) throw Reported(ctx.getString(R.string.no_paper))
             } else delay(if (job.setup.isEmpty()) 1500 else maxOf(2500L, lengthMm * 55L + 1500))
         }
@@ -601,10 +620,12 @@ class Printer(private val ctx: Context) {
         }
         if (!started) throw IOException(ctx.getString(R.string.send_failed, -1))
         val r = link.await<Event.Written>(10000, R.string.step_send)
+        trace { "> ${ch.uuid.toString().substring(4, 8)} type $type status ${r.status}: ${hex(bytes)}" }
         if (r.status != BluetoothGatt.GATT_SUCCESS) throw IOException(ctx.getString(R.string.send_failed, r.status))
     }
 
     private companion object {
+        const val TAG = "LabelDroid"
         val ADVERTISED: UUID = UUID.fromString("0000af30-0000-1000-8000-00805f9b34fb")
         val NIIMBOT: UUID = UUID.fromString("e7810a71-73ae-499d-8c15-faa9aef0c3f2")
         val SERVICE: UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")

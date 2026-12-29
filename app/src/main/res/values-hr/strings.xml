@@ -46,6 +46,7 @@
     <string name="not_compatible">Ovaj uređaj nije kompatibilan pisač</string>
     <string name="no_paper">Pisač javlja: nema umetnutih naljepnica</string>
     <string name="print_aborted">Pisač je prekinuo ispis. Provjerite poklopac i naljepnice.</string>
+    <string name="print_rejected_roll">Pisač nije prepoznao originalnu rolu i odbija ispis. Neki pisači M110 rade samo s originalnim Phomemo rolama.</string>
     <string name="no_bt">Ovaj uređaj nema Bluetooth</string>
     <string name="saved_as">Spremljeno: „%1$s”</string>
     <string name="save_failed">Spremanje nije uspjelo</string>

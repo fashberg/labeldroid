@@ -46,6 +46,7 @@
     <string name="not_compatible">To urządzenie nie jest zgodną drukarką</string>
     <string name="no_paper">Drukarka zgłasza: brak etykiet</string>
     <string name="print_aborted">Drukarka przerwała drukowanie. Sprawdź pokrywę i etykiety.</string>
+    <string name="print_rejected_roll">Drukarka nie wykryła oryginalnej rolki i odmawia drukowania. Niektóre drukarki M110 działają tylko z oryginalnymi rolkami Phomemo.</string>
     <string name="no_bt">To urządzenie nie ma Bluetooth</string>
     <string name="saved_as">Zapisano „%1$s”</string>
     <string name="save_failed">Nie udało się zapisać</string>

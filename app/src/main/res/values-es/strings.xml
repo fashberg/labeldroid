@@ -46,6 +46,7 @@
     <string name="not_compatible">Este dispositivo no es una impresora compatible</string>
     <string name="no_paper">La impresora avisa: no hay etiquetas</string>
     <string name="print_aborted">La impresora ha cancelado la impresión. Revisa la tapa y las etiquetas.</string>
+    <string name="print_rejected_roll">La impresora no detectó un rollo original y se niega a imprimir. Algunas impresoras M110 solo funcionan con rollos originales de Phomemo.</string>
     <string name="no_bt">Este dispositivo no tiene Bluetooth</string>
     <string name="saved_as">«%1$s» se ha guardado</string>
     <string name="save_failed">No se ha podido guardar</string>

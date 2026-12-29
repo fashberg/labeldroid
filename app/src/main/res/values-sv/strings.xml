@@ -46,6 +46,7 @@
     <string name="not_compatible">Enheten är inte en kompatibel skrivare</string>
     <string name="no_paper">Skrivaren meddelar: inga etiketter isatta</string>
     <string name="print_aborted">Skrivaren avbröt utskriften. Kontrollera luckan och etiketterna.</string>
+    <string name="print_rejected_roll">Skrivaren kände inte av någon originalrulle och vägrar att skriva ut. Vissa M110-skrivare fungerar bara med originalrullar från Phomemo.</string>
     <string name="no_bt">Den här enheten har inte Bluetooth</string>
     <string name="saved_as">”%1$s” har sparats</string>
     <string name="save_failed">Det gick inte att spara</string>

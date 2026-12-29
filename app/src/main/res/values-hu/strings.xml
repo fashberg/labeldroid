@@ -46,6 +46,7 @@
     <string name="not_compatible">Ez az eszköz nem kompatibilis nyomtató</string>
     <string name="no_paper">A nyomtató jelzése: nincs betöltve címke</string>
     <string name="print_aborted">A nyomtató megszakította a nyomtatást. Ellenőrizd a fedelet és a címkéket.</string>
+    <string name="print_rejected_roll">A nyomtató nem észlelt eredeti tekercset, és megtagadja a nyomtatást. Egyes M110 nyomtatók csak eredeti Phomemo tekercsekkel működnek.</string>
     <string name="no_bt">Ezen az eszközön nincs Bluetooth</string>
     <string name="saved_as">„%1$s” mentve</string>
     <string name="save_failed">A mentés nem sikerült</string>

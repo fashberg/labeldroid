@@ -46,6 +46,7 @@
     <string name="not_compatible">Това устройство не е съвместим принтер</string>
     <string name="no_paper">Принтерът съобщава: няма заредени етикети</string>
     <string name="print_aborted">Принтерът прекъсна печата. Проверете капака и етикетите.</string>
+    <string name="print_rejected_roll">Принтерът не разпозна оригинална ролка и отказва да печата. Някои принтери M110 работят само с оригинални ролки на Phomemo.</string>
     <string name="no_bt">Това устройство няма Bluetooth</string>
     <string name="saved_as">Запазено: „%1$s“</string>
     <string name="save_failed">Запазването не бе успешно</string>

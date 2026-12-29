@@ -46,6 +46,7 @@
     <string name="not_compatible">Questo dispositivo non è una stampante compatibile</string>
     <string name="no_paper">La stampante segnala: nessuna etichetta inserita</string>
     <string name="print_aborted">La stampante ha annullato la stampa. Controlla il coperchio e le etichette.</string>
+    <string name="print_rejected_roll">La stampante non ha rilevato un rotolo originale e rifiuta di stampare. Alcune stampanti M110 funzionano solo con rotoli originali Phomemo.</string>
     <string name="no_bt">Questo dispositivo non ha il Bluetooth</string>
     <string name="saved_as">“%1$s” salvata</string>
     <string name="save_failed">Salvataggio non riuscito</string>

@@ -1,6 +1,6 @@
 # LabelDroid
 
-Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie, Nelko P21 sowie NIIMBOT B1/B21 und Phomemo M110/M120/M220/M421/PM-241-BT/D450BT/D520-BT/PL50E (alle experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
+Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie, Nelko P21 sowie NIIMBOT B1/B21 und Phomemo M110 (am Gerät geprüft) und M120/M220/M421/PM-241-BT/D450BT/D520-BT/PL50E (wie B1/B21 experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
 
 Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` beschrieben: vor größeren Änderungen lesen, bei neuen Funktionen ergänzen. Lokale Pfade und Geräte stehen in `CLAUDE.local.md` (nicht im Repo).
 
@@ -27,6 +27,8 @@ Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` b
 - `Element.frame` ist die ungekippte Lage, `Element.box` der Umriss mit Kippung.
 - `Element` hat viele Felder: in Tests benannte Argumente verwenden.
 - Ein QR-Code muss ganz auf der Druckfläche liegen (`Layout.inside`), sonst ist er nicht lesbar.
+- Druckerverkehr mitlesen (nur Diagnose, standardmäßig aus): `adb shell setprop log.tag.LabelDroid DEBUG`, dann `adb logcat -s LabelDroid`. Zeigt Dienste, gesendete und empfangene Pakete; enthält die Seriennummer des angeschlossenen Druckers.
+- M110/M120/M220 geben Pakete einzeln frei wie die Versanddrucker (`Found.paced`, `Flow`); ohne das drucken sie nicht. Manche M110 drucken nur auf Originalrollen mit Chip und brechen sonst sofort ab (`Found.rollLock`, Meldung `print_rejected_roll`). Am echten M110 geprüft, die übrigen breiten Drucker nicht.
 
 ## Neue Version
 1. `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, README und `docs/DEVELOPMENT.md` anpassen.
