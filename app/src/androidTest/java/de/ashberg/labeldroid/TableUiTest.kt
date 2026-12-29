@@ -210,6 +210,31 @@ class TableUiTest {
         press(); press(); touch(at(20f, 20f)); press(); press(); assertFalse(vm.doc.flipped)
     }
 
+    /** Eine Vorlage im Editor zu öffnen, lässt sich zurücknehmen, samt Name des vorigen Etiketts. */
+    @Test fun templateCanBeUndone() {
+        val empty = vm.doc; assertTrue(empty.elements.isEmpty()); val steps = vm.canUndo
+        tap(R.string.open_gallery); SystemClock.sleep(3000)
+        val t = vm.templates.getValue(vm.templateSize); tap(R.string.close)
+        main { vm.openTemplate(t[0]) }; val first = vm.doc; assertTrue(first.elements.isNotEmpty()); assertTrue(vm.canUndo)
+        tap(R.string.undo); assertEquals(empty, vm.doc); assertEquals(steps, vm.canUndo); assertTrue(vm.selection.isEmpty())
+        tap(R.string.redo); assertEquals(first, vm.doc)
+        // Ein gespeichertes Etikett behält dabei seinen Namen und gilt weiter als gespeichert.
+        main { vm.saveAs("Undo-Test") }
+        try {
+            main { vm.openTemplate(t[1]) }; assertNull(vm.name); val second = vm.doc
+            main { vm.undo() }; assertEquals(first, vm.doc); assertEquals("Undo-Test", vm.name); assertFalse(vm.dirty)
+            main { vm.redo() }; assertEquals(second, vm.doc); assertNull(vm.name)
+            // Schritte davor bleiben erreichbar; von der Startseite aus beginnt ein neuer Verlauf.
+            main { vm.undo(); vm.undo() }; assertEquals(empty, vm.doc)
+            main { vm.goHome(); vm.openTemplate(t[0]) }; assertFalse(vm.canUndo)
+            // Gedruckt wird nur das offene Etikett: Gleiche Zähler im vorigen bleiben stehen.
+            val number = Template(t[0].name, t[0].category, t[0].doc.copy(elements = listOf(t[0].doc.elements.first { it.kind == Kind.TEXT }.copy(text = "{counter:001}"))))
+            main { vm.openTemplate(number) }; val before = vm.doc; assertTrue(vm.hasCounter)
+            main { vm.openTemplate(number); vm.countPrint() }; assertNotEquals(before.elements[0].text, vm.doc.elements[0].text)
+            main { vm.undo() }; assertEquals(before, vm.doc)
+        } finally { main { vm.library.saved.filter { it.name == "Undo-Test" }.forEach { vm.library.delete(it) } } }
+    }
+
     @Test fun typingWithTab() {
         main { vm.add(Kind.TABLE); vm.editTable { Table.of(2, 2, 24f) } }
         touch(cell(0, 0)); touch(cell(0, 0)); SystemClock.sleep(300); touch(cell(0, 0)); touch(cell(0, 0))

@@ -142,8 +142,11 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Rückgängig ---------------------------------------------------------------------------
 
-    private var undo by mutableStateOf(emptyList<Doc>())
-    private var redo by mutableStateOf(emptyList<Doc>())
+    /** Stand vor einer Änderung. [label] steht nur dabei, wo ein anderes Etikett begann: dessen Name und gespeicherter Stand. */
+    private class Step(val doc: Doc, val label: Pair<String?, Doc?>? = null)
+
+    private var undo by mutableStateOf(emptyList<Step>())
+    private var redo by mutableStateOf(emptyList<Step>())
     private var lastKey: String? = null
     private var lastTime = 0L
     val canUndo get() = undo.isNotEmpty()
@@ -154,26 +157,30 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val new = Layout.fitLength(renderer.relink(wanted))
         if (new == doc) return
         val now = SystemClock.uptimeMillis()
-        if (key == null || key != lastKey || now - lastTime > 1000) undo = (undo + doc).takeLast(100)
+        if (key == null || key != lastKey || now - lastTime > 1000) undo = (undo + Step(doc)).takeLast(100)
         lastKey = key; lastTime = now
         redo = emptyList()
         doc = new
     }
 
     fun undo() {
-        val d = undo.lastOrNull() ?: return
-        redo = redo + doc; undo = undo.dropLast(1); restore(d)
+        val s = undo.lastOrNull() ?: return
+        redo = redo + back(s); undo = undo.dropLast(1); restore(s)
     }
 
     fun redo() {
-        val d = redo.lastOrNull() ?: return
-        undo = undo + doc; redo = redo.dropLast(1); restore(d)
+        val s = redo.lastOrNull() ?: return
+        undo = undo + back(s); redo = redo.dropLast(1); restore(s)
     }
 
-    private fun restore(d: Doc) {
+    /** Der jetzige Stand als Gegenstück zu [s]. */
+    private fun back(s: Step) = Step(doc, s.label?.let { name to clean })
+
+    private fun restore(s: Step) {
         lastKey = null
-        doc = d
-        selection = selection.filter { id -> d.elements.any { it.id == id } }
+        doc = s.doc
+        s.label?.let { (n, c) -> name = n; clean = c }
+        selection = selection.filter { id -> s.doc.elements.any { it.id == id } }
     }
 
     // ---- Auswahl ------------------------------------------------------------------------------
@@ -862,11 +869,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         save()
     }
 
-    /** Ersetzt das aktuelle Etikett; Ungespeichertes landet vorher unter „Letzte“. */
-    private fun load(d: Doc, newName: String?) {
+    /** Ersetzt das aktuelle Etikett; Ungespeichertes landet vorher unter „Letzte“. [step]: im Editor rückgängig zu machen. */
+    private fun load(d: Doc, newName: String?, step: Boolean = false) {
         if (dirty && doc.elements.isNotEmpty()) library.addRecent(doc)
         selection = emptyList()
-        undo = emptyList(); redo = emptyList(); lastKey = null
+        undo = if (step && screen == Screen.EDITOR) (undo + Step(doc, name to clean)).takeLast(100) else emptyList()
+        redo = emptyList(); lastKey = null
         doc = d; clean = d; name = newName
         select(d.elements.firstOrNull { it.placeholder }?.id)
         printError = null
@@ -875,16 +883,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Etikett, dessen Maße nicht zur aktuellen Größe passen; wartet auf die Antwort im Dialog. */
-    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>, val round: Boolean)
+    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>, val round: Boolean, val step: Boolean)
 
     var opening by mutableStateOf<Opening?>(null)
         private set
 
-    private fun open(d: Doc, name: String?) {
+    private fun open(d: Doc, name: String?, step: Boolean = false) {
         val r = onRoll(d)
         val length = if (templatePaper.endless) d.lengthMm else templateSize.first
-        if (fitsRoll(d) && d.round == (rollPaper?.round == true) || r.lengthMm == length && r.tapeMm == templateSize.second && (r.round || !templateRound) || d.elements.isEmpty()) load(r, name)
-        else opening = Opening(d, name, length to templateSize.second, templateRound)
+        if (fitsRoll(d) && d.round == (rollPaper?.round == true) || r.lengthMm == length && r.tapeMm == templateSize.second && (r.round || !templateRound) || d.elements.isEmpty()) load(r, name, step)
+        else opening = Opening(d, name, length to templateSize.second, templateRound, step)
     }
 
     /** [adapt] = null bricht ab. Angepasstes gilt als geändert, das Original bleibt bis zum Speichern erhalten. */
@@ -892,14 +900,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val o = opening ?: return
         opening = null
         if (adapt == null) return
-        load(o.doc, o.name)
+        load(o.doc, o.name, o.step)
         if (adapt) change(null, onRoll(renderer.adapt(o.doc, o.size.first, o.size.second, round = o.round)))
     }
 
     fun openRecent(d: Doc) = open(d, null)
     fun openSaved(e: Library.Entry) = open(e.doc, e.name)
-    fun openTemplate(t: Template) = load(onRoll(t.doc), null)
-    fun openOwn(e: Library.Entry) = open(e.doc, null)
+    fun openTemplate(t: Template) = load(onRoll(t.doc), null, true)
+    fun openOwn(e: Library.Entry) = open(e.doc, null, true)
 
     /** Leeres Etikett in der Größe der eingelegten Rolle. */
     fun newDoc() = load(
@@ -1289,8 +1297,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val new = Layout.fitLength(renderer.advance(old))
         if (new != old) {
             clean = clean?.let { if (it == old) new else renderer.carry(it, old, new) }
-            undo = undo.map { renderer.carry(it, old, new) }
-            redo = redo.map { renderer.carry(it, old, new) }
+            // Schritte bis zum letzten Wechsel gehören zu einem anderen Etikett, dessen Zähler stehen bleiben.
+            val carry = { steps: List<Step> ->
+                val own = steps.indexOfLast { it.label != null } + 1
+                steps.take(own) + steps.drop(own).map { Step(renderer.carry(it.doc, old, new)) }
+            }
+            undo = carry(undo)
+            redo = carry(redo)
             doc = new
             name?.let { n -> library.update(n) { if (it == old) new else renderer.carry(it, old, new) } }
             save()
