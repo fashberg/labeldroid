@@ -212,3 +212,210 @@ Patchfeld A / 12	Pannello A / 12
 Kabel zum Wickeln	Avvolgicavo
 Kabelnummer mit QR	Numero cavo con QR
 Port und VLAN	Porta e VLAN
+Dieses Buch gehört	Questo libro è di
+Dies gehört	Questo è di
+Eigentum von	Proprietà di
+Bitte zurück an	Restituire a
+Handgemacht von	Fatto a mano da
+Mit Liebe genäht	Cucito con amore
+Selbst gestrickt	Fatto a maglia
+Schulheft	Quaderno
+Klasse	Classe
+Fach	Materia
+Brotdose	Portamerenda
+Brotdose von	Merenda di
+Trinkflasche	Borraccia
+Trinkflasche von	Borraccia di
+Kindergarten	Asilo
+Gruppe	Gruppo
+Kinderzimmer	Cameretta
+Hier wohnt	Qui abita
+Familie	Famiglia
+Nachname	Cognome
+Briefkasten	Cassetta postale
+Bitte keine Werbung	Niente pubblicità, grazie
+Adressaufkleber	Etichetta indirizzo
+Reisegepäck	Bagaglio
+GEPÄCK	BAGAGLIO
+Haustier	Animale domestico
+Ich heiße	Mi chiamo
+Notfallkontakt	Contatto di emergenza
+IM NOTFALL ANRUFEN	IN CASO DI EMERGENZA
+Allergie	Allergia
+ALLERGIE	ALLERGIA
+wogegen?	a cosa?
+Umzugskarton	Scatola da trasloco
+Sportbeutel	Sacca sportiva
+Sportsachen von	Cose sportive di
+Fahrrad	Bicicletta
+Fahrrad von	Bicicletta di
+Spielzeugkiste	Scatola dei giochi
+Spielzeug von	Giochi di
+Alles Liebe	Con affetto
+Valentinstag	San Valentino
+Alles Liebe zum Valentinstag	Buon San Valentino
+Ich liebe dich	Ti amo
+Großes Herz	Cuore grande
+Für dich	Per te
+Für immer	Per sempre
+Name & Name	Nome e nome
+Lieblingsmensch	Persona preferita
+Kuss	Bacio
+Küsse von	Baci da
+Du & ich	Tu e io
+In Liebe	Con amore
+Jahrestag	Anniversario
+Zum Jahrestag	Buon anniversario
+Silberhochzeit	Nozze d’argento
+Goldene Hochzeit	Nozze d’oro
+Zusammen seit	Insieme dal
+Hochzeit	Matrimonio
+Wir heiraten	Ci sposiamo
+Gastgeschenk	Bomboniera
+Danke, dass ihr da wart	Grazie di essere venuti
+Das Brautpaar	Gli sposi
+Tischnummer	Numero del tavolo
+Tisch	Tavolo
+Menü	Menù
+Vorspeise	Antipasto
+Hauptgang	Secondo
+Dessert	Dolce
+Sektempfang	Aperitivo di benvenuto
+Taufe	Battesimo
+Zur Taufe	Per il battesimo
+Kommunion	Prima comunione
+Zur Kommunion	Per la comunione
+Konfirmation	Cresima
+Zur Konfirmation	Per la cresima
+Geburt	Nascita
+Willkommen	Benvenuto
+Babyparty	Festa del bebè
+Babyparty für	Festa del bebè per
+Einschulung	Primo giorno di scuola
+Zum Schulanfang	Buon inizio di scuola
+Schulabschluss	Diploma
+GESCHAFFT!	CE L’HAI FATTA!
+Muttertag	Festa della mamma
+Beste Mama	Migliore mamma
+Vatertag	Festa del papà
+Bester Papa	Migliore papà
+Runder Geburtstag	Compleanno importante
+Geburtstagstorte	Torta di compleanno
+Party	Festa
+Dankeschön	Ringraziamento
+Danke!	Grazie!
+Einzug	Nuova casa
+Zum Einzug	Auguri per la nuova casa
+Weihnachtsgruß	Auguri di Natale
+Geschenkaufkleber	Adesivo regalo
+Weihnachtspost	Posta di Natale
+WEIHNACHTSPOST	POSTA DI NATALE
+Sternennacht	Notte stellata
+Plätzchendose	Scatola di biscotti
+Wichtelgeschenk	Babbo Natale segreto
+Wichtelgeschenk für	Regalo segreto per
+Adventszahl	Numero dell’Avvento
+Silvester	San Silvestro
+Neujahr	Capodanno
+Viel Glück im neuen Jahr	Buona fortuna per l’anno nuovo
+Weihnachtsessen	Cena di Natale
+Marmeladenglas	Vasetto di marmellata
+Soße im Glas	Sugo in vasetto
+Honigglas	Vasetto di miele
+Kaffeedose	Barattolo del caffè
+Kaffee	Caffè
+Teedose	Barattolo del tè
+Gewürzglas	Vasetto di spezie
+Frisch gebacken	Appena sfornato
+Kräuteröl	Olio alle erbe
+Wein	Vino
+Selbst gebraut	Birra fatta in casa
+Vorratsglas	Barattolo da dispensa
+Gefriergut	Surgelati
+TIEFGEKÜHLT	SURGELATO
+Kuchenschild	Cartellino torta
+Kuchen	Torta
+Allergene	Allergeni
+Vorgekocht	Pasto pronto
+Versandetikett	Etichetta di spedizione
+An	A
+Vorsicht Glas	Attenzione, vetro
+VORSICHT GLAS	ATTENZIONE VETRO
+Diese Seite oben	Lato superiore
+DIESE SEITE OBEN	ALTO
+Nicht stapeln	Non impilare
+NICHT STAPELN	NON IMPILARE
+Ordner groß	Cartella grande
+Besucherausweis	Badge visitatore
+BESUCHER	VISITATORE
+Mitarbeiterausweis	Badge del personale
+Abteilung	Reparto
+WLAN groß	Wi-Fi grande
+QR-Code groß	QR grande
+Preisschild	Cartellino del prezzo
+Artikel	Articolo
+Angebot	Offerta
+ANGEBOT	OFFERTA
+Geprüft	Controllato
+Defekt	Guasto
+DEFEKT	GUASTO
+Grund	Motivo
+Regalfach	Scaffale
+Sicherungskasten	Quadro elettrico
+Server	Server
+SERVER	SERVER
+Netzwerkdose	Presa di rete
+Hauptschalter	Non spegnere
+NICHT AUSSCHALTEN	NON SPEGNERE
+Produkt mit QR	Prodotto con QR
+Produkt:	Prodotto:
+Bezeichnung	Descrizione
+Inventar mit QR	Inventario con QR
+Inventar-Nr.:	N. inventario:
+Gerät mit QR	Dispositivo con QR
+Seriennr.:	N. di serie:
+Lagerplatz mit QR	Ubicazione con QR
+Lagerplatz:	Ubicazione:
+Feigensenf	Senape ai fichi
+Füllmenge	Peso netto
+Rosmarin	Rosmarino
+Getrocknete Kräuter	Erbe essiccate
+Olivenöl	Olio d’oliva
+Kalt gepresst	Spremuto a freddo
+Lavendelseife	Sapone alla lavanda
+Handgemachte Seife	Sapone artigianale
+Lavendel	Lavanda
+Duftkerze	Candela profumata
+Vanille & Zimt	Vaniglia e cannella
+Brenndauer	Durata
+Rosen-Badesalz	Sali da bagno alla rosa
+Badesalz	Sali da bagno
+Rosenblüten	Petali di rosa
+Meersalz	Sale marino
+Grobes	Grosso
+Trinkschokolade	Cioccolata calda
+Feine	Fine
+Hauslikör	Liquore della casa
+Nach altem Rezept	Antica ricetta
+Aus eigener Ernte	Dal nostro orto
+klein	piccolo
+3 Zeilen	3 righe
+Hersteller	Produttore
+Standort	Posizione
+Menge	Quantità
+Versandlabel	Etichetta di spedizione grande
+Versandlabel mit QR	Spedizione con QR
+Versandlabel zerbrechlich	Spedizione fragile
+Retourenlabel	Etichetta di reso
+RETOURE	RESO
+Straße, Hausnr.	Via e numero
+PLZ Ort	CAP Città
+Land	Paese
+Referenz	Riferimento
+Gewicht	Peso
+Sendungsnr.:	N. spedizione:
+Retouren-Nr.:	N. reso:
+Paket 1 von 1	Collo 1 di 1
+Grund der Rücksendung	Motivo del reso
+Vorsicht, zerbrechlich!	Attenzione, fragile!
+EXPRESS	EXPRESS

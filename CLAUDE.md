@@ -1,6 +1,6 @@
 # LabelDroid
 
-Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie und Nelko P21 (experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
+Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie, Nelko P21 sowie NIIMBOT B1/B21 und Phomemo M110/M120/M220/M421/PM-241-BT/D450BT/D520-BT/PL50E (alle experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
 
 Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` beschrieben: vor größeren Änderungen lesen, bei neuen Funktionen ergänzen. Lokale Pfade und Geräte stehen in `CLAUDE.local.md` (nicht im Repo).
 
@@ -23,7 +23,7 @@ Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` b
 - Oberfläche immer auch als Screenshot ansehen, nicht nur testen.
 
 ## Stolperfallen
-- Alles in Druckpunkten: 8 pro mm, höchstens 96 (12 mm) hoch. Breitere Etiketten haben unbedruckbare Streifen: `Doc.h` ist die Druckhöhe, `Doc.tapeDots` das ganze Etikett.
+- Alles in Druckpunkten: 8 pro mm, quer zum Band höchstens 96 (12 mm), über 16 mm Etikettbreite 384 (48 mm), über 50 mm 576 (72 mm, nur M220), über 80 mm 816 (102 mm, Versanddrucker). Breitere Etiketten haben unbedruckbare Streifen: `Doc.w`/`h` ist die Druckfläche, `Doc.paperW`/`paperH` das ganze Etikett. Bei `Doc.upright` liegt x quer zum Band.
 - `Element.frame` ist die ungekippte Lage, `Element.box` der Umriss mit Kippung.
 - `Element` hat viele Felder: in Tests benannte Argumente verwenden.
 - Ein QR-Code muss ganz auf der Druckfläche liegen (`Layout.inside`), sonst ist er nicht lesbar.

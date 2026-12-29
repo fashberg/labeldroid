@@ -56,6 +56,9 @@ fun FullScreen(title: String, close: () -> Unit, actions: @Composable () -> Unit
         }
     }
 
+/** Ellipse über die ganze Fläche. */
+val OvalShape = androidx.compose.foundation.shape.GenericShape { size, _ -> addOval(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)) }
+
 /** Kategorie der selbst gespeicherten Vorlagen. */
 private val OWN = R.string.cat_own
 
@@ -72,10 +75,10 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
     LaunchedEffect(vm.showTab) { vm.showTab?.let { category = null; pager.scrollToPage(it); vm.showTab = null } }
     // Reihenfolge: eingelegte Größe zuerst, dann nach Länge und Breite.
     val mine = vm.templateSize
-    val sizes = if (allSizes) listOf(mine) + (PRESETS - mine).sortedWith(compareBy({ it.first }, { it.second })) else listOf(mine)
-    LaunchedEffect(allSizes, mine) { vm.loadTemplates(sizes) }
+    val sizes = if (allSizes) listOf(mine) + ((if (mine.second > Layout.BROAD.last) SHIP_PRESETS else if (mine.second > Layout.WIDE.last) WIDE_PRESETS + BROAD_PRESETS else if (isWide(mine.second)) WIDE_PRESETS else PRESETS) - mine).sortedWith(compareBy({ it.first }, { it.second })) else listOf(mine)
+    LaunchedEffect(allSizes, mine, vm.templateRound) { vm.loadTemplates(sizes) }
     val date = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
+    fun size(d: Doc) = sizeUnit(d.lengthMm, d.tapeMm, d.round)
     val dismiss = { vm.exchangeNote = null; close() }
 
     FullScreen(stringResource(R.string.library), dismiss, {
@@ -103,7 +106,7 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
             Column(Modifier.fillMaxSize()) {
                 if (page == 2) {
                     if (category != OWN) Row(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-                        FilterChip(!allSizes, { allSizes = false }, { Text(stringResource(R.string.only_size, mine.first, mine.second)) })
+                        FilterChip(!allSizes, { allSizes = false }, { Text(stringResource(R.string.only_size, sizeUnit(mine.first, mine.second, vm.templateRound))) })
                         FilterChip(allSizes, { allSizes = true }, { Text(stringResource(R.string.all_sizes)) })
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
@@ -121,7 +124,7 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
                 @Composable
                 fun entry(e: Library.Entry, title: String, sub: String, name: String, open: () -> Unit) = Tile(vm, e.doc, title, sub, TileMenu(
                     { exchange.export(Exchange.Label(name, page == 2, e.doc)) },
-                    { exchange.niimBlue(listOf(Exchange.Label(name, page == 2, e.doc))) }, { toDelete = e })) { open(); dismiss() }
+                    { toDelete = e })) { open(); dismiss() }
                 key(category, allSizes) {
                     LazyVerticalGrid(
                         GridCells.Adaptive(160.dp), Modifier.weight(1f), contentPadding = PaddingValues(12.dp),
@@ -140,7 +143,7 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
                                 if (category != OWN) for (z in sizes) {
                                     val list = vm.templates[z].orEmpty().filter { category == null || it.category == category }
                                     if (list.isEmpty()) continue
-                                    val label = "${z.first} × ${z.second} mm"
+                                    val label = sizeUnit(z.first, z.second)
                                     if (allSizes || own.isNotEmpty()) heading(label) { label }
                                     items(list, key = { "$label ${it.name}" }) { t ->
                                         Tile(vm, t.doc, t.name, if (allSizes) label else stringResource(t.category)) { vm.openTemplate(t); dismiss() }
@@ -165,21 +168,21 @@ private fun LazyGridScope.heading(key: String, text: @Composable () -> String) =
     Text(text(), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
 }
 
-class TileMenu(val export: () -> Unit, val niimBlue: () -> Unit, val delete: () -> Unit)
+class TileMenu(val export: () -> Unit, val delete: () -> Unit)
 
 @Composable
 fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMenu? = null, open: () -> Unit) {
     val bmp by produceState<Bitmap?>(null, doc) { value = withContext(Dispatchers.Default) { vm.renderer.render(doc) } }
     Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = open)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(320f / 112f).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(6.dp),
+            Modifier.fillMaxWidth().aspectRatio(if (doc.paperW < 2 * doc.paperH) 1.7f else 320f / 112f).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(6.dp),
             Alignment.Center,
         ) {
             bmp?.let {
                 // Das ganze Etikett: Breitere haben oben und unten einen Streifen, den der Druckkopf nicht erreicht.
-                Box(Modifier.aspectRatio(doc.w / doc.tapeDots.toFloat()).clip(RoundedCornerShape(3.dp)).background(Color.White)
-                    .border(0.5.dp, Color.Gray, RoundedCornerShape(3.dp)), Alignment.Center) {
-                    Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(doc.w / doc.h.toFloat()), contentScale = ContentScale.Fit)
+                Box(Modifier.aspectRatio(doc.paperW / doc.paperH.toFloat()).clip(if (doc.round) OvalShape else RoundedCornerShape(3.dp)).background(Color.White)
+                    .border(0.5.dp, Color.Gray, if (doc.round) OvalShape else RoundedCornerShape(3.dp)), Alignment.Center) {
+                    Image(it.asImageBitmap(), null, Modifier.fillMaxWidth(doc.w / doc.paperW.toFloat()).aspectRatio(doc.w / doc.h.toFloat()), contentScale = ContentScale.Fit)
                 }
             }
         }
@@ -193,7 +196,6 @@ fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMe
                 Action(Icons.Default.MoreVert, stringResource(R.string.menu_x, title)) { shown = true }
                 DropdownMenu(shown, { shown = false }) {
                     DropdownMenuItem({ Text(stringResource(R.string.export_open)) }, { shown = false; menu.export() })
-                    DropdownMenuItem({ Text(stringResource(R.string.export_niimblue)) }, { shown = false; menu.niimBlue() })
                     DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { shown = false; menu.delete() })
                 }
             }
@@ -254,23 +256,25 @@ fun SymbolDialog(close: () -> Unit, pick: (String) -> Unit) = FullScreen(stringR
 
 /** Rahmengalerie, gezeigt in der Größe des offenen Etiketts. */
 @Composable
-fun FrameDialog(vm: EditorViewModel, close: () -> Unit) = FullScreen(stringResource(R.string.kind_rect), close) {
+fun FrameDialog(vm: EditorViewModel, insert: Boolean, close: () -> Unit) = FullScreen(stringResource(R.string.kind_rect), close) {
     var group by rememberSaveable { mutableStateOf<Int?>(null) }
-    val current = vm.currentFrame?.takeIf { !it.filled }?.style
+    // Auf runden Etiketten stehen die passenden Rahmen vorn.
+    val groups = if (vm.doc.round) Decor.FRAME_GROUPS.sortedBy { it.first != R.string.shape_round } else Decor.FRAME_GROUPS
+    val current = vm.currentFrame(insert)?.takeIf { !it.filled }?.style
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
         FilterChip(group == null, { group = null }, { Text(stringResource(R.string.all)) })
-        for ((g, _) in Decor.FRAME_GROUPS) FilterChip(group == g, { group = g }, { Text(stringResource(g)) })
+        for ((g, _) in groups) FilterChip(group == g, { group = g }, { Text(stringResource(g)) })
     }
     key(group) {
         LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((g, frames) in Decor.FRAME_GROUPS) if (group == null || group == g) {
+            for ((g, frames) in groups) if (group == null || group == g) {
                 item(g, span = { GridItemSpan(maxLineSpan) }) {
                     Text(stringResource(g), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
                 }
                 items(frames, key = { it.first }) { (style, name) ->
                     val d = vm.doc.copy(elements = listOf(Decor.around(vm.doc, style)))
-                    Tile(vm, d, stringResource(name), if (style == current) stringResource(R.string.selected) else "") { vm.setFrame(style); close() }
+                    Tile(vm, d, stringResource(name), if (style == current) stringResource(R.string.selected) else "") { vm.setFrame(style, insert); close() }
                 }
             }
         }

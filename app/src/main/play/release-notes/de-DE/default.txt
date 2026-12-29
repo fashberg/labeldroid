@@ -1,1 +1,7 @@
-Erste Version bei Google Play.
+Neu in 1.16:
+• Versandlabel aus einem PDF drucken: Seite teilen oder LabelDroid als Drucker wählen
+• Tabellen mit verbundenen Zellen
+• Breite und runde Etiketten, viele neue Drucker (experimentell)
+• Aufgeräumter Editor mit Lineal, neuen Formen und 2D-Codes
+• Neue Vorlagen: Versand, Inventar, verzierte Etiketten
+• SVG und PDF importieren, PNG und SVG exportieren

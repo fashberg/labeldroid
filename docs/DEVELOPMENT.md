@@ -1,6 +1,6 @@
 # LabelDroid: Entwicklernotizen
 
-Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf dem Phomemo D30 und auf NIIMBOT-Druckern der D-Serie über Bluetooth LE.
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf Phomemo D30, M110 und M120 und auf NIIMBOT-Druckern der D- und B-Serie über Bluetooth LE.
 
 ## Bauen
 JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
@@ -18,7 +18,7 @@ Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://gi
 
 ## Bibliothek (ab 1.1)
 - `Library.kt`, `LibraryDialog.kt` Letzte (max. 50), Gespeichert, Vorlagen
-- `Templates.kt` 100 Vorlagen; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
+- `Templates.kt` Vorlagen für alle Größen, `TemplatesLarge.kt` 100 für breite und 50 für runde Etiketten; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
 - `Decor.kt` Zierrahmen und Zierlinien
 - Der D30 meldet Papier, Akku und Druckende, aber keine Etikettmaße. Die App merkt sich daher die eingelegte Rolle.
 - Gerätetests: `./gradlew connectedDebugAndroidTest`
@@ -105,6 +105,21 @@ Die App merkt sich alle gewählten Drucker (`printers` in den Einstellungen). Ve
 ## Zoom im Editor (ab 1.13)
 Zwei Finger vergrößern bis zum Zehnfachen (`LabelCanvas`). Kommt der zweite Finger innerhalb von 400 ms nach dem ersten, wird eine schon begonnene Verschiebung verworfen (`cancelDrag`). Die Einrastschwelle zählt in Bildschirmpunkten und wird beim Vergrößern entsprechend feiner.
 
+## Editor mit Reitern, Lineal und Unterstreichung (ab 1.14)
+- `EditorScreen.Panel`: Reiter Neu, Text, Format und Position; `useful` sagt, welcher zur Auswahl passt. Mit offener Tastatur entfällt die Reiterleiste.
+- Doppeltippen: `LabelCanvas` ruft `vm.editText`, das Eingabefeld reagiert auf `textRequest`, holt die Tastatur und blinkt.
+- Lineal: sichtbar, solange `vm.dragging` oder das Pfeilkreuz offen ist. Gemessen wird ab dem Rand des ganzen Etiketts, nicht ab der Druckfläche. `rulerSteps` wählt die Teilung nach der Vergrößerung.
+- `Element.underline` und `strike` sind Listen von `Span` (Zeichenbereiche, `Marks.kt`). Sie wandern beim Tippen mit, und Felder werden beim Einsetzen umgerechnet. `vm.marked` ist die Markierung im Eingabefeld.
+- `SizeDialog.kt`: Blatt für Größe, Leserichtung, Band und Rand. „Quer“ und „Hoch“ meinen das sichtbare Bild.
+
+## 48-mm-Drucker und Hochformat (ab 1.14)
+**Alles hier ist nur gegen simulierte Drucker und Vergleichsdaten geprüft, nicht mit echten Geräten.**
+- Etiketten über 16 mm Breite gelten als breit (`isWide`) und nutzen 384 Punkte (`Doc.head`), schmalere immer 96, auch auf einem breiten Drucker.
+- `Doc.upright`: Koordinaten in Leserichtung quer zum Band. `Doc.turned` dreht nur die Ansicht, das Druckbild bleibt gleich. Ebenso `Doc.overhead` (`flipped`, 180°); im Editor per dreimaligem Drücken von „Hoch/Quer“. `Doc.paperW`/`paperH` ist das ganze Etikett mit Streifen. Breite Größen heißen „Breite × Länge“ (`sizeText`).
+- NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B: Abläufe nach niimbluelib, Vergleichsdaten in `niimbot384.txt`. Die Pro-Modelle (300 dpi) fehlen.
+- Phomemo M110, M120: `PrintEncoder.m110` nach pyphomemo (MIT) und phomymo. Etikett mittig unter dem Kopf. Der M110S führt die Rolle rechts und meldet sich mit anderem Namen, er fehlt.
+- `WIDE_PRESETS` ist eine Auswahl gängiger Größen, keine Liste der Hersteller.
+
 ## Google Play (ab 1.12)
 Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/play` (Gradle Play Publisher). `./lint.sh` prüft wie Google vor jeder Veröffentlichung: Release-Lint, targetSdk, 16-KB-Speicherseiten und Barrierefreiheit mit der Bibliothek des Pre-Launch-Berichts (`AccessibilityTest`, braucht ein Gerät mit englischer Sprache). `./publish-play.sh` ruft es auf und lädt dann hoch: `--app` das Bundle in den internen Test, `--listing` Texte und Bilder.
 
@@ -118,3 +133,43 @@ Einmalig von Hand in der Play Console, das kann die Schnittstelle nicht:
 3. Erstes Bundle unter „Interner Test“ hochladen. Erst damit kennt Google den Paketnamen.
 4. Nutzer und Berechtigungen: dem Dienstkonto Zugriff auf LabelDroid geben.
 5. App-Inhalte: Datenschutz-URL `https://github.com/fashberg/labeldroid/blob/main/PRIVACY.md`, keine Werbung, kein Login nötig, Datensicherheit „keine Daten erhoben oder weitergegeben“, Altersfreigabe, Zielgruppe.
+
+## Runde Etiketten, Teilformate, Bilder und Zoll (ab 1.15)
+- `Doc.round`/`Paper.round`: Ellipse über das ganze Etikett, nur bei breiten Größen und nie endlos. `Renderer.render` lässt alles außerhalb weg, `Layout.inOval` prüft einen Punkt oder Kasten. Bei Ø 50 mm bleiben links und rechts 1 mm unbedruckt. Der Druckauftrag ist derselbe wie bei eckigen Etiketten; mit echten Rollen noch nicht getestet.
+- Eckiges auf rund: `Renderer.adapt` setzt den Inhalt in ein einbeschriebenes Rechteck (`Layout.innerSize`, `onOval`).
+- `Mark` nennt die sechs Merkmale. `Element.bold`/`italic` gelten für den ganzen Text, `boldIn`/`italicIn` für Teile; `marks`/`withMarks` verbergen den Unterschied. `Renderer.Typeset` zerlegt Zeilen in Stücke gleicher Schriftart; ohne Teilformate bleibt der Weg wie vorher. NiimBlue bekommt Teilformate als Bild.
+- Verschieben: `vm.moving` wechselt zum Reiter Position, `vm.overTrash` löscht beim Loslassen. Der Ausschnitt der Zeichenfläche bleibt dabei stehen.
+- Formen sind `Kind.RECT` mit den Stilen `circle`, `oval`, `triangle` (`Decor.shaped`), auch gefüllt.
+- `Pictures.kt` rastert SVG (AndroidSVG, Apache 2.0) und PDF (`PdfRenderer`) beim Einfügen mit 1600 Punkten und schneidet leere Ränder ab. Verweise nach außen werden nicht geladen.
+- `Drawing.kt` exportiert: PNG mit vierfacher Auflösung, SVG über eine `Canvas`, die alles als Pfade mitschreibt. Neue Zeichenbefehle im `Renderer` oder in `Decor` müssen dort überschrieben sein.
+- `Units` zeigt und liest Maße in mm oder Zoll; gespeichert wird immer in Millimetern. Texte mit Maßen haben Platzhalter statt „mm“.
+- Überdruck: `Renderer.raster` zieht gefüllte Rechtecke am Rand quer zum Band bis zu 2 mm über das Etikett hinaus und beschneidet runde Etiketten nicht, weil sie auf einem eckigen Träger sitzen. In Vorschubrichtung geht das nicht. Ist das Etikett breiter als der Kopf (50 mm), geben die Vorlagen schwarzen Flächen ringsum denselben weißen Rand (`Builder.edge`).
+- Phomemo M220 (`Found.broad`): Kommandos wie beim M110, aber 576 Punkte (72 Bytes je Zeile), höchstens 1200 Zeilen je Auftrag, Rolle rechts anliegend (`raster(right = true)`). Er meldet sich als „M220“ oder mit der Seriennummer (Q054…, Q155…, Q198…). Etiketten über 50 mm Breite nutzen 576 Punkte, schmalere wie bisher 384. Alles nach Angaben anderer Projekte, nicht mit einem echten Gerät geprüft.
+- 2D-Codes (`Codes.kt`): `Element.code` wählt QR, Data Matrix, Aztec, PDF417 oder ArUco, `Element.level` die Fehlerkorrektur (-1 = automatisch, bei ArUco das Wörterbuch). Data Matrix hat eine feste Fehlerkorrektur. `assets/aruco.bin` enthält die Bits von DICT_4X4_1000 bis DICT_7X7_1000 aus OpenCV hintereinander, je Marker auf ganze Bytes aufgefüllt. Geprüft mit zxing-cpp und OpenCV.
+- Bogenschrift: `Element.bend` in Grad, gezeichnet in `Renderer.arc`. NiimBlue kennt sie nicht, dort wird sie zum Bild.
+- `Doc.nextId` vergibt keine Nummer, auf die noch ein `{Feld:…}` zeigt. Beim Löschen ändern sich die übrigen Nummern nicht.
+- Inventarvorlagen (`Templates.STOCK`): Der Code verweist mit `{field:1,10}` auf den Text ab dem Zeichen hinter „Produkt: “. Wer die Bezeichnung ändert, muss die Zahl im Verweis anpassen. Schmuckvorlagen stehen in `Templates.ORNATE`.
+- Versanddrucker (`Found.ship`, 816 Punkte): PM-241-BT und D520-BT sprechen TSPL (`PrintEncoder.tspl`, 0 = Schwarz, Zeile in Etikettbreite), der M421 die Kommandos des M110 mit 864 Punkten je Zeile, Etikettmitte bei Punkt 448 (`Found.shift`). Pakete an ff02 gibt der Drucker auf ff03 frei (`Flow`: `01 n` = n Pakete, `02 lo hi` = Paketlänge, höchstens 244); bleibt das aus, wird mit Bestätigung gesendet. Fertig meldet TSPL als Text „SSSGETPRINTING:DONE“, der M421 als `1a 0f`. Alles nach Messungen anderer Projekte (nur Fakten, LabelPrint ist GPL), nicht mit eigenem Gerät geprüft. Ältere PM-241-BT sollen nur Bluetooth Classic haben.
+- Etiketten über 80 mm Breite nutzen 816 Punkte (`headDots`). Vorlagen `TemplatesLarge.shipping` gibt es nur im Hochformat; sie zeigen keine Marken von Paketdiensten.
+- PL50E (Phomemo, auch ETIKEZ, Original-App Labelnize): TSPL mit `GAP 3 mm` und BITMAP-Modus 0 laut brand-my-label. Bluetooth-Dienst unbekannt; ohne ff00/ff02 versucht `Printer.session` die Schreibkanäle verwandter Drucker (`OTHER_WRITE`), dann ohne Flusskontrolle und Fertigmeldung. Der verwandte PM290C verlangt dagegen eigene Freigaben (`f0 00 hi lo`, fertig = `63 00`) und ist nicht umgesetzt; verhält sich ein PL50E so, hier ansetzen.
+- D450BT (baugleich Omezizy, Original-App Labelife): TSPL wie der PM-241. Ein anderes Projekt druckt per Bluetooth LE (ff00/ff02) und sieht ihn unter der Seriennummer „Q356E…“; labelife führt ihn dagegen als reines Bluetooth-Classic-Gerät. Prüfen, sobald ein Gerät da ist.
+
+### Ausschnitt einer Seite drucken (1.16.0)
+- Drei Wege führen zu `CutDialog`: Datei wählen (Startseite), teilen oder öffnen (`MainActivity.receive`, nur `content:`-Adressen) und der Druckdialog anderer Apps (`LabelPrintService`). Der Zustand steckt in `Sheet`, das Ergebnis wird ein neues Etikett mit einem Bild in Druckauflösung.
+- `Cut` ist reines Kotlin: `suggest` sucht einen Rahmen (auch gestrichelt) mit den meisten Strichcodes, sonst deren Umgebung. `make` schneidet Ränder ab, dreht passend (Leserichtung der Strichcodes), verkleinert und setzt Code 128, ITF, Code 39 und EAN-13 mit ganzen Druckpunkten neu. Danach liest es das Ergebnis noch einmal und meldet, wie viele Codes lesbar sind. QR-Codes werden nur geprüft; Data Matrix, Aztec, PDF417 und MaxiCode werden weder geprüft noch neu gesetzt.
+- Druckdienst: Android bindet ihn beim Drucken. Aus dem Hintergrund darf er die App nicht öffnen, deshalb bleibt der Auftrag „blockiert“ (das zeigt das System an), dazu kommt eine eigene Meldung, falls erlaubt (`POST_NOTIFICATIONS`, gefragt beim ersten Auftrag). `Inbox.take` übernimmt die Seite und schließt den Auftrag ab. Die wartende Datei `print-*.pdf` liegt im Cache und übersteht ein Beenden der App.
+- `Rating`: Nach dem fünften fertigen Druckauftrag bittet die App um eine Bewertung, nur bei Installation über Google Play. „Ja“ öffnet die Play-Seite, beide Knöpfe beenden die Frage für immer.
+
+### Geschwindigkeit des Zuschnitts
+- `Cut.search` durchsucht einen Ausschnitt einmal, alle vier Lagen gleichzeitig; `Sheet` merkt sich das Ergebnis, Drehen und andere Größen rechnen nur noch `Cut.make`. Eine neue Änderung bricht die laufende Rechnung ab.
+- Die ZXing-Leser haben einen Zustand und dürfen nicht von mehreren Threads geteilt werden.
+
+### Tabellen (1.16.0)
+- `Kind.TABLE`: `Element.table` hält Anteile der Spalten und Zeilen, dazu je Zelle Lage, Verbund, Ausrichtung und Schrift. Die Texte stehen mit U+001F getrennt in `Element.text`; so wirken Felder, Zähler und Verweise ohne Sonderfall. Lesen über `Element.grid`, schreiben über `withGrid`.
+- `Table` ist reines Kotlin und deckt das Raster immer lückenlos ab (`valid`), auch beim Einlesen fremder Dateien.
+- Gezeichnet wird jede Zelle als Textkasten: Er bricht um und verkleinert die Schrift, bis der Text passt.
+- Bedienung in `LabelCanvas`: Tippen wählt eine Zelle; mit der Mehrfachauswahl oder durch Halten kommen weitere dazu. Linien lassen sich ziehen, die Pluszeichen fügen Zeilen und Spalten ein. Tab springt weiter, hinter der letzten Zelle entsteht eine Zeile.
+- Weiße Schrift bringt in Texten (`Element.back`) und Zellen (`Cell.back`) einen schwarzen Hintergrund mit; ohne ihn ist sie durchsichtig. Linien zwischen weißen Zellen sind weiß.
+- NiimBlue bekommt Tabellen als Bild. Ältere Versionen der App können Etiketten mit Tabellen nicht öffnen.
+
+Linien haben statt Größe und Winkel zwei Anfasser an den Enden (`dragLineEnd`): mit Einrasten nur waagrecht und senkrecht, ohne in jede Richtung.

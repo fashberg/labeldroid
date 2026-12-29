@@ -1,32 +1,45 @@
-Fina etiketter, utskrivna direkt från mobilen.
-Den inofficiella appen med öppen källkod för Phomemo D30 och NIIMBOT D110.
+Gratis. Öppen källkod. Helt offline. Full integritet.
+Den inofficiella appen med öppen källkod för etikettskrivare från Phomemo, NIIMBOT och Nelko.
 
-Med LabelDroid skapar du etiketter och skriver ut dem via Bluetooth. Välj en mall, skriv din text och skriv ut. Eller börja med en tom etikett och placera allt som du vill ha det.
-
-Över 100 mallar
-Kontor, nätverkskablar, födelsedag, jul, syltburkar. Varje mall sätts särskilt för din etikettstorlek, så utsmyckningarna förblir skarpa och inget töjs ut.
-
-En riktig redigerare
-• Element fäster mot kanter, mitten och varandra eller flyttas punkt för punkt
-• Över 60 typsnitt, och du kan läsa in egna
-• Ramar, prydnadslinjer, symboler, foton, QR-koder och streckkoder
-• Förhandsvisningen visar exakt de punkter som skrivs ut
-
-Smarta fält
-• Datum, tid och räknare: skriv ut tio exemplar och få 001 till 010
-• Länkade fält: skriv kabelnumret en gång så finns det även i QR-koden
+Välj en mall, skriv din text och skriv ut via Bluetooth. Eller börja med en tom etikett och utforma allt själv.
 
 Allt stannar hos dig
-Ingen reklam, ingen spårning, ingen registrering. Appen har inte ens behörighet att använda internet. Exportera etiketterna som filer eller låt Android säkerhetskopiera dem.
+Ingen reklam, ingen spårning, ingen registrering. Appen har inte ens behörighet att använda internet.
+
+Över 200 mallar
+Kontor, kablar, inventarier, frakt, födelsedag, jul, syltburkar. Varje mall anpassas till din etikett, även runda.
+
+En riktig redigerare
+• Texter, symboler, foton, former, ramar och linjer
+• Tabeller: slå ihop celler, dra kolumnbredder, lägg till rader och kolumner
+• QR-kod, Data Matrix, Aztec, PDF417 och streckkoder
+• Över 60 typsnitt, och du kan läsa in egna
+• Vit text på svart bakgrund
+• Fäst mot kanter och mitten eller flytta helt fritt, med linjal i mm eller tum
+• Förhandsvisningen visar exakt de punkter som skrivs ut
+
+Fraktsedlar från PDF
+Dela sidan eller välj LabelDroid som skrivare i andra appar, markera området och skriv ut. Streckkoder ritas om skarpt och kontrolleras så att de går att läsa.
+
+Smarta fält
+• Datum och tid fylls i vid utskrift
+• Löpnummer: 001, 002, 003 … nästa nummer på varje etikett
+• Länka text och QR-kod: ändra en gång så stämmer båda
 
 Och dessutom
+• Importera SVG och PDF, exportera PNG och SVG
+• Utbyte med NiimBlue (JSON)
 • Testetikett som rättar förskjutning och lutning
 • Flera skrivare, var och en med egen etikettstorlek
-• Import och export för NiimBlue (JSON)
 • 12 språk, ljust och mörkt tema
 
 Skrivare
-• Testade: Phomemo D30 och NIIMBOT D110
-• Inbyggda men ännu inte testade på riktiga enheter: NIIMBOT D11 och D101, Nelko P21
+Testade:
+• Phomemo D30, NIIMBOT D110
+Experimentella, ännu inte testade på riktiga enheter:
+• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm: Phomemo M220
+• 102 mm (fraktsedlar): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid har öppen källkod. Det är ingen officiell produkt från Phomemo, NIIMBOT eller Nelko; namnen tillhör sina ägare.
+LabelDroid är ingen officiell produkt från Phomemo, NIIMBOT eller Nelko; namnen tillhör sina ägare.

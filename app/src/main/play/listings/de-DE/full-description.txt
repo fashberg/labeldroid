@@ -1,32 +1,45 @@
-Schöne Etiketten, direkt vom Handy gedruckt.
-Die inoffizielle Open-Source-App für Phomemo D30 und NIIMBOT D110.
+Kostenlos. Open Source. Komplett offline. Volle Privatsphäre.
+Die inoffizielle Open-Source-App für Etikettendrucker von Phomemo, NIIMBOT und Nelko.
 
-LabelDroid gestaltet Etiketten und druckt sie über Bluetooth. Vorlage wählen, Text eintippen, drucken. Oder du fängst mit einem leeren Etikett an und ordnest alles so an, wie es dir gefällt.
-
-Mehr als 100 Vorlagen
-Büro, Netzwerkkabel, Geburtstag, Weihnachten, Marmeladengläser. Jede Vorlage wird für deine Etikettgröße eigens gesetzt: Ornamente bleiben scharf, nichts wird verzerrt.
-
-Ein richtiger Editor
-• Elemente rasten an Rändern, Mitte und aneinander ein oder lassen sich punktgenau verschieben
-• Mehr als 60 Schriften, eigene lassen sich laden
-• Rahmen, Zierlinien, Symbole, Fotos, QR-Codes und Barcodes
-• Die Vorschau zeigt genau die Punkte, die gedruckt werden
-
-Clevere Felder
-• Datum, Uhrzeit und Zähler: zehn Exemplare drucken und 001 bis 010 bekommen
-• Verknüpfte Felder: Kabelnummer einmal eintippen, sie steht auch im QR-Code
+Vorlage wählen, Text eintippen, über Bluetooth drucken. Oder mit einem leeren Etikett anfangen und alles selbst gestalten.
 
 Alles bleibt bei dir
-Keine Werbung, kein Tracking, keine Anmeldung. Die App hat nicht einmal die Berechtigung, ins Internet zu gehen. Etiketten lassen sich als Datei exportieren oder über die Android-Sicherung mitnehmen.
+Keine Werbung, kein Tracking, keine Anmeldung. Die App hat nicht einmal die Berechtigung, ins Internet zu gehen.
+
+Mehr als 200 Vorlagen
+Büro, Kabel, Inventar, Versand, Geburtstag, Weihnachten, Marmeladengläser. Jede Vorlage wird passend für dein Etikett gesetzt, auch für runde.
+
+Ein richtiger Editor
+• Texte, Symbole, Fotos, Formen, Rahmen und Linien
+• Tabellen: Zellen verbinden, Spalten breiter ziehen, Zeilen und Spalten einfügen
+• QR-Code, Data Matrix, Aztec, PDF417 und Barcodes
+• Mehr als 60 Schriften, eigene lassen sich laden
+• Weiße Schrift auf schwarzem Hintergrund
+• Einrasten an Rändern und Mitten oder ganz frei verschieben, mit Lineal in mm oder Zoll
+• Die Vorschau zeigt genau die Punkte, die gedruckt werden
+
+Versandlabel aus PDF
+Seite teilen oder LabelDroid in anderen Apps als Drucker wählen, Ausschnitt festlegen, drucken. Strichcodes werden scharf neu gesetzt und auf Lesbarkeit geprüft.
+
+Felder, die mitdenken
+• Datum und Uhrzeit trägt die App beim Drucken ein
+• Fortlaufende Nummern: 001, 002, 003 … auf jedem Etikett die nächste
+• Text und QR-Code verknüpfen: einmal ändern, beides stimmt
 
 Und außerdem
+• Import von SVG und PDF, Export als PNG und SVG
+• Austausch mit NiimBlue (JSON)
 • Testetikett, das Versatz und Schräge korrigiert
 • Mehrere Drucker, jeder mit eigenem Etikettenformat
-• Import und Export für NiimBlue (JSON)
 • 12 Sprachen, hell und dunkel
 
 Drucker
-• Getestet: Phomemo D30 und NIIMBOT D110
-• Eingebaut, aber noch nicht auf echten Geräten getestet: NIIMBOT D11 und D101, Nelko P21
+Getestet:
+• Phomemo D30, NIIMBOT D110
+Experimentell, noch nicht auf echten Geräten getestet:
+• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm: Phomemo M220
+• 102 mm (Versandlabel): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid ist Open Source. Es ist kein offizielles Produkt von Phomemo, NIIMBOT oder Nelko; die Namen gehören ihren Inhabern.
+LabelDroid ist kein offizielles Produkt von Phomemo, NIIMBOT oder Nelko; die Namen gehören ihren Inhabern.

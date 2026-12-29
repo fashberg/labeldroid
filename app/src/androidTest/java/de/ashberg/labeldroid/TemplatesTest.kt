@@ -44,7 +44,7 @@ class TemplatesTest {
 
     @Test fun templatesAreCompleteAndTidy() {
         val all = build("de", 40) + build("en", 40)
-        assertEquals(210, all.size)
+        assertEquals(284, all.size)
         assertEquals(emptySet<String>(), Templates.untranslated(renderer))
         assertEquals("", check(all, 14f).joinToString("\n"))
     }
@@ -61,13 +61,88 @@ class TemplatesTest {
         assertEquals("", problems.joinToString("\n"))
     }
 
+    /** Etiketten für 48-mm-Köpfe. */
+    @Test fun templatesFitWideSizes() {
+        val problems = mutableListOf<String>()
+        for (lang in listOf("de", "en")) for ((l, t) in listOf(30 to 50, 50 to 50, 80 to 50, 20 to 50, 30 to 40, 50 to 25, 20 to 20, 50 to 70, 100 to 80, 150 to 100)) {
+            val list = build(lang, l, t)
+            assertTrue(list.all { it.doc.upright && it.doc.tapeMm == t })
+            android.util.Log.i("LabelTest", "$lang $l×$t: ${list.size} Vorlagen")
+            if (list.size < (if (t == 20 || l == 20) 90 else 190)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
+            if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen ${list.groupBy { it.name }.filter { it.value.size > 1 }.keys}"
+            problems += check(list, Templates.MIN_SIZE)
+            val ship = setOf("Versandlabel", "Versandlabel mit QR", "Retourenlabel", "Versandlabel zerbrechlich", "Rosmarin", "Produkt mit QR, 3 Zeilen")
+            if (lang == "de") sheet("wide_${t}x$l.png", list.filter { t < 100 || it.name in ship }.map { it.name to it.doc }, 6)
+            if (lang == "de" && l >= 80 && l > 1.2 * t) assertEquals("$l×$t", 4, list.count { it.name in ship.take(4) })
+        }
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
+    /** Schwarze Flächen am Rand werden überdruckt; auf 50 mm Breite bleibt stattdessen ringsum ein weißer Rand. */
+    @Test fun blackRunsOverTheEdge() {
+        fun rows(r: ByteArray) = r.toList().chunked(48).map { row -> (0 until 384).filter { row[it / 8].toInt() and (0x80 shr it % 8) != 0 } }
+        fun dark(d: Int) = Templates.build(renderer, "de", d, d, true).single { it.name == "Ich liebe dich" }.doc
+        val small = rows(renderer.raster(dark(30), false, 0, 0, 0, head = WIDE_DOTS))
+        // 30 mm in der Mitte des Kopfes und 2 mm darüber hinaus, auch in den Ecken des Trägers.
+        for (y in listOf(0, 120, 239)) assertEquals("$y", 56 to 327, small[y].first() to small[y].last())
+        val seen = renderer.render(dark(30)); assertEquals(Color.WHITE, seen.getPixel(2, 2)); assertEquals(Color.BLACK, seen.getPixel(120, 2))
+        val big = rows(renderer.raster(dark(50), false, 0, 0, 0, head = WIDE_DOTS))
+        assertTrue(big[0].isEmpty() && big[8].isEmpty() && big[14].isNotEmpty()); assertEquals(4, big[200].first()); assertEquals(379, big[200].last())
+        // M220: rechts anliegend, links 2 mm Überdruck.
+        val m220 = renderer.raster(dark(30), false, 0, 0, 0, head = BROAD_DOTS, shift = null).toList().chunked(72)[120]
+        assertEquals(576 - 256 to 575, (0 until 576).filter { m220[it / 8].toInt() and (0x80 shr it % 8) != 0 }.let { it.first() to it.last() })
+        // M421: Die Mitte des Etiketts liegt bei Punkt 448 einer Zeile von 864.
+        val line = renderer.raster(dark(30), false, 0, 0, 0, head = 864, shift = 16).toList().chunked(108)[120]
+        assertEquals(448 - 136 to 448 + 135, (0 until 864).filter { line[it / 8].toInt() and (0x80 shr it % 8) != 0 }.let { it.first() to it.last() })
+        // TSPL: Zeile so breit wie das Etikett, oben links bleibt oben links.
+        val spot = Doc(150, 100, upright = true, elements = listOf(Element(1, Kind.RECT, 16f, 24f, 8f, 8f, filled = true)))
+        val t = renderer.raster(spot, false, 0, 0, 0, head = 800); assertEquals(100 * 1200, t.size); assertEquals(listOf(24 * 100 + 2), t.indices.filter { t[it] != 0.toByte() }.take(1)); assertEquals(8, t.count { it == 0xff.toByte() })
+        // Anderes endet am Etikett.
+        val text = Doc(30, 30, upright = true, elements = listOf(Element(1, Kind.RECT, -20f, 20f, 300f, 40f, stroke = 4f)))
+        assertEquals(72 to 311, rows(renderer.raster(text, false, 0, 0, 0, head = WIDE_DOTS))[21].let { it.first() to it.last() })
+    }
+
+    /** Inventar: Der Code nimmt nur, was hinter der Bezeichnung steht, in jeder Sprache. */
+    @Test fun inventoryCodesFollowTheNumber() {
+        for (lang in ctx.assets.list("templates")!!.map { it.removeSuffix(".txt") } + "de" + "en") for ((l, t) in listOf(40 to 12, 50 to 50, 30 to 50)) for (round in listOf(false, true)) {
+            if (round && l != t) continue
+            val d = Templates.build(renderer, lang, l, t, round).map { it.doc }.filter { x -> x.elements.any { it.kind == Kind.QR && "example.com" in it.text } }
+            assertEquals("$lang $l×$t", if (round) 4 else if (t == 12) 12 else 8, d.size)
+            // Auf schmalem Band nutzt der Code die ganze Höhe, die kleine Fassung nicht.
+            if (t == 12) assertEquals(listOf(87f, 87f, 58f), d.take(3).map { x -> x.elements.single { it.kind == Kind.QR }.h })
+            val codes = d.map { x -> x.elements.single { it.kind == Kind.QR }.expanded().substringAfterLast('/') }
+            assertEquals("$lang $l×$t", listOf("4711", "0001", "SN-12345", "A-01-03"), codes.distinct())
+        }
+    }
+
+    /** 50 Vorlagen für runde Etiketten: alles liegt innerhalb der Rundung. */
+    @Test fun templatesFitRoundLabels() {
+        val problems = mutableListOf<String>()
+        for (lang in ctx.assets.list("templates")!!.map { it.removeSuffix(".txt") } + "de" + "en") for (d in listOf(50, 40, 30, 20)) {
+            val list = Templates.build(renderer, lang, d, d, true)
+            android.util.Log.i("LabelTest", "$lang Ø $d: ${list.size} Vorlagen")
+            if (list.size < (if (d == 20) 25 else if (d == 30) 40 else if (d == 40) 47 else 50)) problems += "$lang Ø $d: nur ${list.size}"
+            if (list.map { it.name }.toSet().size != list.size) problems += "$lang Ø $d: doppelte Namen"
+            for (t in list) {
+                assertTrue(t.doc.round)
+                val c = t.doc.elements.filter { it.kind != Kind.RECT }
+                if (c.none { it.placeholder }) problems += "$lang Ø $d ${t.name}: kein Platzhalter"
+                for (e in c) if (!Layout.inOval(e.box, t.doc)) problems += "$lang Ø $d ${t.name}: „${e.text}“ ragt über den Rand"
+                problems += overlaps(t.doc).map { "$lang Ø $d ${t.name}: $it" }
+            }
+            if (lang == "de" || lang == "bg" && d == 50) sheet("round_$lang$d.png", list.map { it.name to it.doc }, 10)
+        }
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
     private fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8) {
         val p = Paint().apply { textSize = 13f }
+        val rh = docs.maxOf { it.second.h } + 26
         val cw = docs.maxOf { it.second.w } + 10
-        val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * 122, Bitmap.Config.ARGB_8888)
+        val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * rh, Bitmap.Config.ARGB_8888)
         val c = Canvas(b).apply { drawColor(Color.LTGRAY) }
         docs.forEachIndexed { i, (n, d) ->
-            val x = i % cols * cw + 5f; val y = i / cols * 122f
+            val x = i % cols * cw + 5f; val y = i / cols * rh.toFloat()
             c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), x, y + 20, null)
         }
         File(ctx.filesDir, name).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -82,7 +157,7 @@ class TemplatesTest {
             problems += Templates.untranslated(renderer, lang).map { "$lang: „$it“ fehlt" }
             val conf = android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(lang)) }
             assertEquals(lang, ctx.createConfigurationContext(conf).getString(R.string.lang))
-            for ((l, t) in listOf(40 to 12, 22 to 12, 75 to 14)) {
+            for ((l, t) in listOf(40 to 12, 22 to 12, 75 to 14, 30 to 50, 50 to 50)) {
                 val list = build(lang, l, t)
                 if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen ${list.groupBy { it.name }.filter { it.value.size > 1 }.keys}"
                 if (list.size < (if (l == 22) 60 else 95)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"

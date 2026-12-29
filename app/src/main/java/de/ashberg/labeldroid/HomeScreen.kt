@@ -4,11 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -24,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 
@@ -42,11 +46,17 @@ fun HomeScreen(vm: EditorViewModel) {
             ) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Bleibt einzeilig: Bei schmalem Bildschirm oder großer Schrift wird der Text kleiner.
+                Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(8.sp, 16.sp, 0.25.sp))
                 if (page != Page.SETTINGS && page != Page.PRINTER) PrinterCard(vm) { page = Page.PRINTER }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(Icons.Default.Add, R.string.new_label, true, Modifier.weight(1f)) { vm.newDoc() }
                     BigButton(Icons.Default.CollectionsBookmark, R.string.library, false, Modifier.weight(1f)) { page = Page.LIBRARY }
+                }
+                val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { vm.openSheet(it) } }
+                OutlinedButton({ pick.launch(arrayOf("application/pdf", "image/*")) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.Crop, null); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.cut_open))
                 }
                 if (vm.doc.elements.isNotEmpty()) {
                     Heading(R.string.continue_label)
@@ -79,7 +89,7 @@ fun HomeScreen(vm: EditorViewModel) {
     }
 }
 
-private fun size(d: Doc) = "${d.lengthMm} × ${d.tapeMm} mm"
+private fun size(d: Doc) = sizeUnit(d.lengthMm, d.tapeMm, d.round)
 
 @Composable
 private fun Heading(id: Int) =
@@ -157,7 +167,7 @@ private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
         }
     }
     if (sizeDialog) SizeDialog(
-        stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
+        vm, stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
     ) { p, _ -> vm.chooseRoll(p) }
 }
 
@@ -229,6 +239,15 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
                 Text(stringResource(R.string.snap_long), Modifier.weight(1f))
                 Switch(vm.snapping, { vm.toggleSnapping() }, Modifier.named(R.string.snap_long))
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.ruler_inches), Modifier.weight(1f))
+                Switch(vm.inches, { vm.chooseInches(it) }, Modifier.named(R.string.ruler_inches))
+            }
+            HorizontalDivider()
+
+            Heading(R.string.print_offer)
+            Text(stringResource(R.string.print_offer_info), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton({ runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) } }) { Text(stringResource(R.string.print_offer_open)) }
             HorizontalDivider()
 
             BackupSettings()
@@ -277,7 +296,7 @@ private fun AboutDialog(close: () -> Unit) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.tagline))
+            Text(stringResource(R.string.tagline), textAlign = TextAlign.Center)
             Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
             Text(stringResource(R.string.by, AUTHOR), style = MaterialTheme.typography.titleMedium)
             Button({ runCatching { uri.openUri("https://play.google.com/store/apps/details?id=de.ashberg.labeldroid") } }) { Text("Google Play") }

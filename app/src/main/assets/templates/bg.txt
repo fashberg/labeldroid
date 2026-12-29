@@ -212,3 +212,210 @@ Patchfeld A / 12	Пач панел A / 12
 Kabel zum Wickeln	Обвивка за кабел
 Kabelnummer mit QR	Номер на кабел с QR
 Port und VLAN	Порт и VLAN
+Dieses Buch gehört	Тази книга е на
+Dies gehört	Това е на
+Eigentum von	Собственост на
+Bitte zurück an	Моля, върнете на
+Handgemacht von	Ръчна изработка от
+Mit Liebe genäht	Ушито с любов
+Selbst gestrickt	Ръчно плетено
+Schulheft	Ученическа тетрадка
+Klasse	Клас
+Fach	Предмет
+Brotdose	Кутия за закуска
+Brotdose von	Закуската на
+Trinkflasche	Бутилка за вода
+Trinkflasche von	Бутилката на
+Kindergarten	Детска градина
+Gruppe	Група
+Kinderzimmer	Детска стая
+Hier wohnt	Тук живее
+Familie	Семейство
+Nachname	Фамилия
+Briefkasten	Пощенска кутия
+Bitte keine Werbung	Без реклами, моля
+Adressaufkleber	Стикер с адрес
+Reisegepäck	Багаж
+GEPÄCK	БАГАЖ
+Haustier	Домашен любимец
+Ich heiße	Казвам се
+Notfallkontakt	Контакт при спешност
+IM NOTFALL ANRUFEN	ПРИ СПЕШНОСТ
+Allergie	Алергия
+ALLERGIE	АЛЕРГИЯ
+wogegen?	към какво?
+Umzugskarton	Кашон за местене
+Sportbeutel	Спортна торба
+Sportsachen von	Спортен екип на
+Fahrrad	Велосипед
+Fahrrad von	Велосипедът на
+Spielzeugkiste	Кутия за играчки
+Spielzeug von	Играчките на
+Alles Liebe	С обич
+Valentinstag	Свети Валентин
+Alles Liebe zum Valentinstag	Честит Свети Валентин
+Ich liebe dich	Обичам те
+Großes Herz	Голямо сърце
+Für dich	За теб
+Für immer	Завинаги
+Name & Name	Име и име
+Lieblingsmensch	Любим човек
+Kuss	Целувка
+Küsse von	Целувки от
+Du & ich	Ти и аз
+In Liebe	От сърце
+Jahrestag	Годишнина
+Zum Jahrestag	Честита годишнина
+Silberhochzeit	Сребърна сватба
+Goldene Hochzeit	Златна сватба
+Zusammen seit	Заедно от
+Hochzeit	Сватба
+Wir heiraten	Ще се женим
+Gastgeschenk	Подарък за гости
+Danke, dass ihr da wart	Благодарим, че дойдохте
+Das Brautpaar	Младоженците
+Tischnummer	Номер на маса
+Tisch	Маса
+Menü	Меню
+Vorspeise	Предястие
+Hauptgang	Основно ястие
+Dessert	Десерт
+Sektempfang	Чаша шампанско
+Taufe	Кръщене
+Zur Taufe	За кръщенето
+Kommunion	Първо причастие
+Zur Kommunion	За причастието
+Konfirmation	Конфирмация
+Zur Konfirmation	За конфирмацията
+Geburt	Раждане
+Willkommen	Добре дошло
+Babyparty	Бебешко парти
+Babyparty für	Бебешко парти за
+Einschulung	Първи учебен ден
+Zum Schulanfang	Успех в училище
+Schulabschluss	Завършване
+GESCHAFFT!	УСПЕХ!
+Muttertag	Ден на майката
+Beste Mama	Най-добрата мама
+Vatertag	Ден на бащата
+Bester Papa	Най-добрият татко
+Runder Geburtstag	Кръгъл рожден ден
+Geburtstagstorte	Торта за рожден ден
+Party	Парти
+Dankeschön	Благодарност
+Danke!	Благодаря!
+Einzug	Нов дом
+Zum Einzug	Честит нов дом
+Weihnachtsgruß	Коледен поздрав
+Geschenkaufkleber	Стикер за подарък
+Weihnachtspost	Коледна поща
+WEIHNACHTSPOST	КОЛЕДНА ПОЩА
+Sternennacht	Звездна нощ
+Plätzchendose	Кутия за бисквити
+Wichtelgeschenk	Таен Дядо Коледа
+Wichtelgeschenk für	Таен подарък за
+Adventszahl	Адвентно число
+Silvester	Новогодишна нощ
+Neujahr	Нова година
+Viel Glück im neuen Jahr	Късмет през новата година
+Weihnachtsessen	Коледна вечеря
+Marmeladenglas	Буркан сладко
+Soße im Glas	Сос в буркан
+Honigglas	Буркан мед
+Kaffeedose	Кутия за кафе
+Kaffee	Кафе
+Teedose	Кутия за чай
+Gewürzglas	Бурканче за подправки
+Frisch gebacken	Прясно изпечено
+Kräuteröl	Билково масло
+Wein	Вино
+Selbst gebraut	Домашна бира
+Vorratsglas	Буркан за запаси
+Gefriergut	Замразена храна
+TIEFGEKÜHLT	ЗАМРАЗЕНО
+Kuchenschild	Табелка за торта
+Kuchen	Кекс
+Allergene	Алергени
+Vorgekocht	Готова храна
+Versandetikett	Етикет за пратка
+An	До
+Vorsicht Glas	Внимание, стъкло
+VORSICHT GLAS	ВНИМАНИЕ СТЪКЛО
+Diese Seite oben	Тази страна нагоре
+DIESE SEITE OBEN	ТАЗИ СТРАНА НАГОРЕ
+Nicht stapeln	Не подреждай едно върху друго
+NICHT STAPELN	НЕ ПОСТАВЯЙ ОТГОРЕ
+Ordner groß	Голяма папка
+Besucherausweis	Бадж за посетител
+BESUCHER	ПОСЕТИТЕЛ
+Mitarbeiterausweis	Служебен бадж
+Abteilung	Отдел
+WLAN groß	Голям Wi-Fi
+QR-Code groß	Голям QR код
+Preisschild	Етикет с цена
+Artikel	Артикул
+Angebot	Оферта
+ANGEBOT	ОФЕРТА
+Geprüft	Проверено
+Defekt	Повредено
+DEFEKT	ПОВРЕДЕНО
+Grund	Причина
+Regalfach	Рафт
+Sicherungskasten	Ел. табло
+Server	Сървър
+SERVER	СЪРВЪР
+Netzwerkdose	Мрежова розетка
+Hauptschalter	Не изключвай
+NICHT AUSSCHALTEN	НЕ ИЗКЛЮЧВАЙ
+Produkt mit QR	Продукт с QR
+Produkt:	Продукт:
+Bezeichnung	Описание
+Inventar mit QR	Инвентар с QR
+Inventar-Nr.:	Инвентарен №:
+Gerät mit QR	Устройство с QR
+Seriennr.:	Сериен №:
+Lagerplatz mit QR	Складово място с QR
+Lagerplatz:	Място:
+Feigensenf	Горчица със смокини
+Füllmenge	Нето тегло
+Rosmarin	Розмарин
+Getrocknete Kräuter	Сушени билки
+Olivenöl	Зехтин
+Kalt gepresst	Студено пресован
+Lavendelseife	Лавандулов сапун
+Handgemachte Seife	Ръчно изработен сапун
+Lavendel	Лавандула
+Duftkerze	Ароматна свещ
+Vanille & Zimt	Ванилия и канела
+Brenndauer	Време на горене
+Rosen-Badesalz	Соли за вана с роза
+Badesalz	Соли за вана
+Rosenblüten	Розови листенца
+Meersalz	Морска сол
+Grobes	Едра
+Trinkschokolade	Горещ шоколад
+Feine	Фин
+Hauslikör	Домашен ликьор
+Nach altem Rezept	По стара рецепта
+Aus eigener Ernte	Собствена реколта
+klein	малък
+3 Zeilen	3 реда
+Hersteller	Производител
+Standort	Местоположение
+Menge	Количество
+Versandlabel	Етикет за пратка, голям
+Versandlabel mit QR	Пратка с QR
+Versandlabel zerbrechlich	Чуплива пратка
+Retourenlabel	Етикет за връщане
+RETOURE	ВРЪЩАНЕ
+Straße, Hausnr.	Улица, номер
+PLZ Ort	ПК Град
+Land	Държава
+Referenz	Референция
+Gewicht	Тегло
+Sendungsnr.:	Пратка №:
+Retouren-Nr.:	Връщане №:
+Paket 1 von 1	Пакет 1 от 1
+Grund der Rücksendung	Причина за връщане
+Vorsicht, zerbrechlich!	Внимание, чупливо!
+EXPRESS	EXPRESS

@@ -1,32 +1,45 @@
-Lijepe naljepnice, ispisane izravno s mobitela.
-Neslužbena aplikacija otvorenog koda za Phomemo D30 i NIIMBOT D110.
+Besplatno. Otvoreni kod. Potpuno offline. Potpuna privatnost.
+Neslužbena aplikacija otvorenog koda za pisače naljepnica Phomemo, NIIMBOT i Nelko.
 
-LabelDroid izrađuje naljepnice i ispisuje ih putem Bluetootha. Odaberite predložak, upišite tekst i ispišite. Ili krenite od prazne naljepnice i sve rasporedite po želji.
-
-Više od 100 predložaka
-Ured, mrežni kabeli, rođendan, Božić, staklenke pekmeza. Svaki se predložak slaže posebno za veličinu vaše naljepnice, pa ukrasi ostaju oštri i ništa se ne rasteže.
-
-Pravi uređivač
-• Elementi prianjaju uz rubove, sredinu i jedni uz druge ili se pomiču točku po točku
-• Više od 60 fontova, a možete učitati i svoje
-• Okviri, ukrasne linije, simboli, fotografije, QR kodovi i crtični kodovi
-• Pregled prikazuje točno ono što će se ispisati
-
-Pametna polja
-• Datum, vrijeme i brojač: ispišite deset primjeraka i dobijte 001 do 010
-• Povezana polja: broj kabela upišite jednom i pojavit će se i u QR kodu
+Odaberite predložak, upišite tekst i ispišite putem Bluetootha. Ili krenite od prazne naljepnice i sve oblikujte sami.
 
 Sve ostaje kod vas
-Bez oglasa, bez praćenja, bez prijave. Aplikacija nema čak ni dopuštenje za pristup internetu. Izvezite naljepnice kao datoteke ili ih prepustite Androidovoj sigurnosnoj kopiji.
+Bez oglasa, bez praćenja, bez prijave. Aplikacija nema čak ni dopuštenje za pristup internetu.
+
+Više od 200 predložaka
+Ured, kabeli, inventar, dostava, rođendan, Božić, staklenke pekmeza. Svaki se predložak prilagođava vašoj naljepnici, i okrugloj.
+
+Pravi uređivač
+• Tekstovi, simboli, fotografije, oblici, okviri i linije
+• Tablice: spajanje ćelija, povlačenje širine stupaca, dodavanje redaka i stupaca
+• QR kod, Data Matrix, Aztec, PDF417 i crtični kodovi
+• Više od 60 fontova, a možete učitati i svoje
+• Bijeli tekst na crnoj pozadini
+• Prianjanje uz rubove i sredinu ili potpuno slobodno pomicanje, s ravnalom u mm ili inčima
+• Pregled prikazuje točno ono što će se ispisati
+
+Naljepnice za dostavu iz PDF-a
+Podijelite stranicu ili u drugim aplikacijama odaberite LabelDroid kao pisač, označite područje i ispišite. Crtični kodovi iscrtavaju se oštro i provjerava se njihova čitljivost.
+
+Pametna polja
+• Datum i vrijeme upisuju se pri ispisu
+• Redni brojevi: 001, 002, 003… sljedeći na svakoj naljepnici
+• Povežite tekst i QR kod: jedna izmjena i oboje je točno
 
 I još
+• Uvoz SVG-a i PDF-a, izvoz u PNG i SVG
+• Razmjena s NiimBlueom (JSON)
 • Probna naljepnica koja ispravlja pomak i nagib
 • Više pisača, svaki sa svojom veličinom naljepnice
-• Uvoz i izvoz za NiimBlue (JSON)
 • 12 jezika, svijetla i tamna tema
 
 Pisači
-• Isprobano: Phomemo D30 i NIIMBOT D110
-• Ugrađeno, ali još nije isprobano na stvarnim uređajima: NIIMBOT D11 i D101, Nelko P21
+Isprobano:
+• Phomemo D30, NIIMBOT D110
+Eksperimentalno, još nije isprobano na stvarnim uređajima:
+• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm: Phomemo M220
+• 102 mm (naljepnice za dostavu): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid je otvorenog koda. Nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko; nazivi pripadaju svojim vlasnicima.
+LabelDroid nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko; nazivi pripadaju svojim vlasnicima.

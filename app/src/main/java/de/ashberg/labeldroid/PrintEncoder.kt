@@ -3,47 +3,70 @@ package de.ashberg.labeldroid
 import kotlin.math.roundToInt
 
 /**
- * Druckbild für 96 Punkte breite Köpfe und die Kommandos des Phomemo D30: ESC @, GS v 0 (Rasterbild), ESC d 0.
+ * Druckbild und die Kommandos der Phomemo-Drucker. D30: ESC @, GS v 0 (Rasterbild), ESC d 0.
  * Das Etikett läuft längs durch den Drucker, daher wird das Bild um 90° im Uhrzeigersinn gedreht.
  */
 object PrintEncoder {
-    private const val ROW_BYTES = HEAD_DOTS / 8
-
     /**
      * [skew] gleicht einen schief stehenden Druckkopf aus: So viele Punkte rückt die obere Etikettkante gegenüber der
      * unteren nach rechts (negativ: nach links). Waagerechte Linien bleiben dabei waagerecht.
-     * [tail] hängt leere Zeilen an, damit Endlosband bis zur Abrisskante vorläuft.
+     * [tail] hängt leere Zeilen an, damit Endlosband bis zur Abrisskante vorläuft. [head]: Punkte je Zeile, das Etikett liegt mittig oder [top] Punkte vom Ende der Zeile.
      */
     fun raster(
-        w: Int, h: Int, rotate180: Boolean = false, offsetX: Int = 0, offsetY: Int = 0, skew: Int = 0, tail: Int = 0,
+        w: Int, h: Int, rotate180: Boolean = false, offsetX: Int = 0, offsetY: Int = 0, skew: Int = 0, tail: Int = 0, head: Int = HEAD_DOTS, top: Int = (head - h) / 2,
         black: (x: Int, y: Int) -> Boolean,
     ): ByteArray {
-        require(w in 1..0xFFFF && h in 1..HEAD_DOTS)
+        require(w in 1..0xFFFF && h in 1..head + 32 && head % 8 == 0)
+        val rowBytes = head / 8
         val rows = w + tail
-        val raster = ByteArray(rows * ROW_BYTES)
-        val top = (HEAD_DOTS - h) / 2
+        val raster = ByteArray(rows * rowBytes)
         for (y in 0 until h) for (x in 0 until w) {
             if (!black(x, y)) continue
             val across = top + (if (rotate180) h - 1 - y else y) + offsetY
-            val lean = (skew * (0.5f - (across + 0.5f) / HEAD_DOTS)).roundToInt()
+            val lean = (skew * (0.5f - (across + 0.5f) / head)).roundToInt()
             val row = (if (rotate180) w - 1 - x else x) + offsetX + lean
-            val col = HEAD_DOTS - 1 - across
-            if (row !in 0 until rows || col !in 0 until HEAD_DOTS) continue
-            val i = row * ROW_BYTES + col / 8
+            val col = head - 1 - across
+            if (row !in 0 until rows || col !in 0 until head) continue
+            val i = row * rowBytes + col / 8
             raster[i] = (raster[i].toInt() or (0x80 shr (col % 8))).toByte()
         }
         return raster
     }
 
-    /** Verpackt ein Raster in die Kommandos des D30. */
-    fun wrap(raster: ByteArray): ByteArray {
-        val rows = raster.size / ROW_BYTES
-        val header = byteArrayOf(
-            0x1b, 0x40, 0x1d, 0x76, 0x30, 0x00,
-            ROW_BYTES.toByte(), 0, (rows and 0xFF).toByte(), (rows shr 8).toByte(),
-        )
-        return header + raster + byteArrayOf(0x1b, 0x64, 0x00)
+    /** Ein Druckauftrag: [setup] geht in einzelnen Paketen mit kurzer Pause voraus, [end] folgt nach [pause] Millisekunden. */
+    class Job(val setup: List<ByteArray>, val header: ByteArray, val raster: ByteArray, val end: ByteArray, val pause: Long, val rows: Int) {
+        val size get() = header.size + raster.size + end.size
     }
 
-    const val HEADER_SIZE = 10
+    private fun image(raster: ByteArray, rowBytes: Int): ByteArray {
+        val rows = raster.size / rowBytes
+        return byteArrayOf(0x1d, 0x76, 0x30, 0x00, rowBytes.toByte(), 0, (rows and 0xFF).toByte(), (rows shr 8).toByte())
+    }
+
+    /** Kommandos des D30. */
+    fun d30(raster: ByteArray) =
+        Job(emptyList(), byteArrayOf(0x1b, 0x40) + image(raster, HEAD_DOTS / 8), raster, byteArrayOf(0x1b, 0x64, 0x00), 0, raster.size / (HEAD_DOTS / 8))
+
+    /**
+     * Kommandos von M110, M120 und M220: Tempo, Schwärzung, Papierart (0a = Lücken, 0b = endlos), Bild, Abschluss. Nach den Angaben von
+     * pyphomemo (MIT, https://github.com/mkuhlmann/pyphomemo). Ohne die Pausen verwirft der Drucker den Auftrag.
+     */
+    fun m110(raster: ByteArray, endless: Boolean, rowBytes: Int = WIDE_DOTS / 8) = Job(
+        listOf(byteArrayOf(0x1b, 0x4e, 0x0d, 5), byteArrayOf(0x1b, 0x4e, 0x04, 10), byteArrayOf(0x1f, 0x11, if (endless) 0x0b else 0x0a)),
+        image(raster, rowBytes), raster,
+        byteArrayOf(0x1f, 0xf0.toByte(), 0x05, 0x00, 0x1f, 0xf0.toByte(), 0x03, 0x00), 300, raster.size / rowBytes,
+    )
+
+    /**
+     * Auftrag in TSPL für PM-241, D450, D520 und PL50E: Maße, Lücke, Schwärzung, Tempo, Bild. Hier steht 0 für Schwarz. DIRECTION muss 0 bleiben,
+     * sonst bringt der PM-241 die Spalten durcheinander.
+     */
+    fun tspl(raster: ByteArray, endless: Boolean, rowBytes: Int, tapeMm: Int): Job {
+        val rows = raster.size / rowBytes
+        fun line(s: String) = "$s\r\n".toByteArray(Charsets.US_ASCII)
+        return Job(
+            listOf("SIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm", "GAP ${if (endless) 0 else 3} mm,0 mm", "DENSITY 10", "SPEED 4", "DIRECTION 0", "CLS").map(::line),
+            "BITMAP 0,0,$rowBytes,$rows,0,".toByteArray(Charsets.US_ASCII), ByteArray(raster.size) { raster[it].toInt().inv().toByte() }, line("\r\nPRINT 1"), 0, rows,
+        )
+    }
 }

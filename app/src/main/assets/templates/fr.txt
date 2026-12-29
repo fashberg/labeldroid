@@ -212,3 +212,210 @@ Patchfeld A / 12	Panneau A / 12
 Kabel zum Wickeln	Enroulé sur câble
 Kabelnummer mit QR	Numéro de câble avec QR
 Port und VLAN	Port et VLAN
+Dieses Buch gehört	Ce livre appartient à
+Dies gehört	Ceci appartient à
+Eigentum von	Propriété de
+Bitte zurück an	Merci de rendre à
+Handgemacht von	Fait main par
+Mit Liebe genäht	Cousu avec amour
+Selbst gestrickt	Tricoté main
+Schulheft	Cahier d’école
+Klasse	Classe
+Fach	Matière
+Brotdose	Boîte à goûter
+Brotdose von	Goûter de
+Trinkflasche	Gourde
+Trinkflasche von	Gourde de
+Kindergarten	École maternelle
+Gruppe	Groupe
+Kinderzimmer	Chambre d’enfant
+Hier wohnt	Ici habite
+Familie	Famille
+Nachname	Nom de famille
+Briefkasten	Boîte aux lettres
+Bitte keine Werbung	Pas de publicité, merci
+Adressaufkleber	Étiquette d’adresse
+Reisegepäck	Bagages
+GEPÄCK	BAGAGE
+Haustier	Animal de compagnie
+Ich heiße	Je m’appelle
+Notfallkontakt	Contact d’urgence
+IM NOTFALL ANRUFEN	EN CAS D’URGENCE
+Allergie	Allergie
+ALLERGIE	ALLERGIE
+wogegen?	à quoi ?
+Umzugskarton	Carton de déménagement
+Sportbeutel	Sac de sport
+Sportsachen von	Affaires de sport de
+Fahrrad	Vélo
+Fahrrad von	Vélo de
+Spielzeugkiste	Coffre à jouets
+Spielzeug von	Jouets de
+Alles Liebe	Avec amour
+Valentinstag	Saint-Valentin
+Alles Liebe zum Valentinstag	Joyeuse Saint-Valentin
+Ich liebe dich	Je t’aime
+Großes Herz	Grand cœur
+Für dich	Pour toi
+Für immer	Pour toujours
+Name & Name	Prénom & prénom
+Lieblingsmensch	Personne préférée
+Kuss	Bisou
+Küsse von	Bisous de
+Du & ich	Toi & moi
+In Liebe	Avec tout mon amour
+Jahrestag	Anniversaire de couple
+Zum Jahrestag	Joyeux anniversaire à nous
+Silberhochzeit	Noces d’argent
+Goldene Hochzeit	Noces d’or
+Zusammen seit	Ensemble depuis
+Hochzeit	Mariage
+Wir heiraten	Nous nous marions
+Gastgeschenk	Cadeau d’invité
+Danke, dass ihr da wart	Merci d’être venus
+Das Brautpaar	Les mariés
+Tischnummer	Numéro de table
+Tisch	Table
+Menü	Menu
+Vorspeise	Entrée
+Hauptgang	Plat
+Dessert	Dessert
+Sektempfang	Vin d’honneur
+Taufe	Baptême
+Zur Taufe	Pour ton baptême
+Kommunion	Première communion
+Zur Kommunion	Pour ta communion
+Konfirmation	Confirmation
+Zur Konfirmation	Pour ta confirmation
+Geburt	Naissance
+Willkommen	Bienvenue
+Babyparty	Fête de naissance
+Babyparty für	Fête de naissance pour
+Einschulung	Rentrée
+Zum Schulanfang	Bonne rentrée
+Schulabschluss	Diplôme
+GESCHAFFT!	BRAVO !
+Muttertag	Fête des Mères
+Beste Mama	Super maman
+Vatertag	Fête des Pères
+Bester Papa	Super papa
+Runder Geburtstag	Anniversaire rond
+Geburtstagstorte	Gâteau d’anniversaire
+Party	Fête
+Dankeschön	Remerciement
+Danke!	Merci !
+Einzug	Crémaillère
+Zum Einzug	Bienvenue chez vous
+Weihnachtsgruß	Vœux de Noël
+Geschenkaufkleber	Autocollant cadeau
+Weihnachtspost	Courrier de Noël
+WEIHNACHTSPOST	COURRIER DE NOËL
+Sternennacht	Nuit étoilée
+Plätzchendose	Boîte à biscuits
+Wichtelgeschenk	Père Noël secret
+Wichtelgeschenk für	Père Noël secret pour
+Adventszahl	Chiffre de l’Avent
+Silvester	Saint-Sylvestre
+Neujahr	Nouvel An
+Viel Glück im neuen Jahr	Bonne chance pour l’année
+Weihnachtsessen	Repas de Noël
+Marmeladenglas	Pot de confiture
+Soße im Glas	Sauce en bocal
+Honigglas	Pot de miel
+Kaffeedose	Boîte à café
+Kaffee	Café
+Teedose	Boîte à thé
+Gewürzglas	Pot à épices
+Frisch gebacken	Tout frais du four
+Kräuteröl	Huile aux herbes
+Wein	Vin
+Selbst gebraut	Bière maison
+Vorratsglas	Bocal
+Gefriergut	Surgelés
+TIEFGEKÜHLT	SURGELÉ
+Kuchenschild	Étiquette de gâteau
+Kuchen	Gâteau
+Allergene	Allergènes
+Vorgekocht	Repas préparé
+Versandetikett	Étiquette d’expédition
+An	À
+Vorsicht Glas	Attention, verre
+VORSICHT GLAS	ATTENTION VERRE
+Diese Seite oben	Haut
+DIESE SEITE OBEN	HAUT
+Nicht stapeln	Ne pas empiler
+NICHT STAPELN	NE PAS EMPILER
+Ordner groß	Grand classeur
+Besucherausweis	Badge visiteur
+BESUCHER	VISITEUR
+Mitarbeiterausweis	Badge du personnel
+Abteilung	Service
+WLAN groß	Grand Wi-Fi
+QR-Code groß	Grand code QR
+Preisschild	Étiquette de prix
+Artikel	Article
+Angebot	Promotion
+ANGEBOT	PROMO
+Geprüft	Contrôlé
+Defekt	En panne
+DEFEKT	EN PANNE
+Grund	Raison
+Regalfach	Étagère
+Sicherungskasten	Tableau électrique
+Server	Serveur
+SERVER	SERVEUR
+Netzwerkdose	Prise réseau
+Hauptschalter	Ne pas éteindre
+NICHT AUSSCHALTEN	NE PAS ÉTEINDRE
+Produkt mit QR	Produit avec QR
+Produkt:	Produit :
+Bezeichnung	Désignation
+Inventar mit QR	Inventaire avec QR
+Inventar-Nr.:	N° inventaire :
+Gerät mit QR	Appareil avec QR
+Seriennr.:	N° de série :
+Lagerplatz mit QR	Emplacement avec QR
+Lagerplatz:	Emplacement :
+Feigensenf	Moutarde aux figues
+Füllmenge	Poids net
+Rosmarin	Romarin
+Getrocknete Kräuter	Herbes séchées
+Olivenöl	Huile d’olive
+Kalt gepresst	Pressée à froid
+Lavendelseife	Savon à la lavande
+Handgemachte Seife	Savon artisanal
+Lavendel	Lavande
+Duftkerze	Bougie parfumée
+Vanille & Zimt	Vanille & cannelle
+Brenndauer	Durée de combustion
+Rosen-Badesalz	Sels de bain à la rose
+Badesalz	Sels de bain
+Rosenblüten	Pétales de rose
+Meersalz	Sel de mer
+Grobes	Gros
+Trinkschokolade	Chocolat chaud
+Feine	Fin
+Hauslikör	Liqueur maison
+Nach altem Rezept	Recette d’antan
+Aus eigener Ernte	Du jardin
+klein	petit
+3 Zeilen	3 lignes
+Hersteller	Fabricant
+Standort	Lieu
+Menge	Quantité
+Versandlabel	Étiquette d’expédition, grande
+Versandlabel mit QR	Expédition avec QR
+Versandlabel zerbrechlich	Expédition fragile
+Retourenlabel	Étiquette de retour
+RETOURE	RETOUR
+Straße, Hausnr.	N° et rue
+PLZ Ort	Code postal, ville
+Land	Pays
+Referenz	Référence
+Gewicht	Poids
+Sendungsnr.:	N° de suivi :
+Retouren-Nr.:	N° de retour :
+Paket 1 von 1	Colis 1 sur 1
+Grund der Rücksendung	Motif du retour
+Vorsicht, zerbrechlich!	Attention, fragile !
+EXPRESS	EXPRESS

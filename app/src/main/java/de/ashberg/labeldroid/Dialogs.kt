@@ -13,7 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -23,39 +22,34 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-
-val PRESETS = listOf(
-    22 to 12, 24 to 12, 30 to 12, 40 to 12, 50 to 12, 74 to 12, 35 to 13,
-    22 to 14, 25 to 14, 28 to 14, 30 to 14, 40 to 14, 50 to 14, 75 to 14, 30 to 15, 40 to 15, 50 to 15, 109 to 11,
-)
 
 /** Kurzname der Papiergröße. */
 @Composable
 fun paperName(p: Paper) =
-    if (p.endless) stringResource(R.string.endless_x, p.tapeMm) else "${p.lengthMm} × ${p.tapeMm} mm"
+    if (p.endless) stringResource(R.string.endless_x, Units.length(p.tapeMm)) else sizeUnit(p.lengthMm, p.tapeMm, p.round)
 
 @Composable
 fun LabelDialog(vm: EditorViewModel, close: () -> Unit) {
     var pending by remember { mutableStateOf<Pair<Paper, Int>?>(null) }
     val p = pending
     if (p == null) SizeDialog(
-        stringResource(R.string.label_size), vm.doc.paper, vm.doc.marginDots, { if (pending == null) close() },
+        vm, stringResource(R.string.label_size), vm.doc.paper, vm.doc.marginDots, { if (pending == null) close() },
     ) { paper, m ->
         val length = if (paper.autoLength) vm.doc.lengthMm else paper.lengthMm
-        if (vm.sizeAffectsContent(length, paper.tapeMm)) pending = paper.copy(lengthMm = length) to m!!
-        else vm.setLabel(paper.copy(lengthMm = length), m!!, false)
+        val wanted = paper.copy(lengthMm = length)
+        if (vm.sizeAffectsContent(wanted)) pending = wanted to m!! else vm.setLabel(wanted, m!!, false)
     } else {
         fun finish(adapt: Boolean) { vm.setLabel(p.first, p.second, adapt); close() }
         AlertDialog(
             onDismissRequest = close,
             title = { Text(stringResource(R.string.adapt_ask)) },
             text = {
-                Text(stringResource(R.string.adapt_text, "${vm.doc.lengthMm} × ${vm.doc.tapeMm}", "${p.first.lengthMm} × ${p.first.tapeMm}"))
+                Text(stringResource(R.string.adapt_text, sizeText(vm.doc.lengthMm, vm.doc.tapeMm, vm.doc.round), sizeUnit(p.first.lengthMm, p.first.tapeMm, p.first.round)))
             },
             confirmButton = { Button({ finish(true) }) { Text(stringResource(R.string.adapt_yes)) } },
             dismissButton = { TextButton({ finish(false) }) { Text(stringResource(R.string.adapt_no)) } },
@@ -67,8 +61,8 @@ fun LabelDialog(vm: EditorViewModel, close: () -> Unit) {
 @Composable
 fun OpeningDialog(vm: EditorViewModel) {
     val o = vm.opening ?: return
-    val own = "${o.doc.lengthMm} × ${o.doc.tapeMm}"
-    val now = "${o.size.first} × ${o.size.second}"
+    val own = sizeUnit(o.doc.lengthMm, o.doc.tapeMm, o.doc.round)
+    val now = sizeUnit(o.size.first, o.size.second, o.round)
     AlertDialog(
         onDismissRequest = { vm.finishOpening(null) },
         title = { Text(stringResource(R.string.open_ask)) },
@@ -142,7 +136,7 @@ fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
                     Icon(Icons.Default.Edit, stringResource(R.string.loaded_labels), Modifier.padding(start = 6.dp).size(16.dp))
                 }
                 // Die Schritte gelten für den D30.
-                if (d?.phomemo != false) TextButton({ help = true }, contentPadding = pad) { Text(stringResource(R.string.align_help)) }
+                if (d?.phomemo != false && d?.wide != true) TextButton({ help = true }, contentPadding = pad) { Text(stringResource(R.string.align_help)) }
                 if (d != null) TextButton(
                     { if (vm.roll == null) askSize = true else calibrate = true },
                     enabled = !vm.printing && (vm.roll?.first ?: Calibration.MIN_LENGTH) >= Calibration.MIN_LENGTH, contentPadding = pad,
@@ -153,73 +147,22 @@ fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
                     }
                 }
             }
-            if (changeSize) SizeDialog(stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { changeSize = false }) { p, _ ->
+            if (changeSize) SizeDialog(vm, stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { changeSize = false }) { p, _ ->
                 vm.chooseRoll(p)
             }
             // Ohne bekannte Etikettgröße lässt sich kein Testetikett zeichnen.
-            if (askSize) SizeDialog(stringResource(R.string.loaded_labels), vm.doc.paper, null, { askSize = false }) { p, _ ->
+            if (askSize) SizeDialog(vm, stringResource(R.string.loaded_labels), vm.doc.paper, null, { askSize = false }) { p, _ ->
                 vm.chooseRoll(p); calibrate = p.lengthMm >= Calibration.MIN_LENGTH
             }
             if (calibrate) CalibrationDialog(vm) { calibrate = false }
             if (help) AlertDialog(
                 onDismissRequest = { help = false },
                 title = { Text(stringResource(R.string.align_help)) },
-                text = { Text(stringResource(R.string.align_steps), Modifier.verticalScroll(rememberScrollState())) },
+                text = { Text(stringResource(R.string.align_steps, Units.length(5)), Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = { TextButton({ help = false }) { Text(stringResource(R.string.close)) } },
             )
         }
     }
-}
-
-/** Maße wählen; der Rand wird nur angeboten, wenn [marginDots] gesetzt ist. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SizeDialog(title: String, paper: Paper, marginDots: Int?, close: () -> Unit, apply: (Paper, Int?) -> Unit) {
-    var length by remember { mutableStateOf(paper.lengthMm.toString()) }
-    var tape by remember { mutableStateOf(paper.tapeMm.toString()) }
-    var endless by remember { mutableStateOf(paper.endless) }
-    var auto by remember { mutableStateOf(paper.autoLength || !paper.endless) }
-    var margin by remember { mutableStateOf(marginDots) }
-    val l = if (endless && auto) paper.lengthMm else length.toIntOrNull()?.takeIf { it in Layout.LENGTHS }
-    val t = tape.toIntOrNull()?.takeIf { it in Layout.TAPES }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(!endless, { endless = false }, { Text(stringResource(R.string.with_gaps)) })
-                    FilterChip(endless, { endless = true }, { Text(stringResource(R.string.endless)) })
-                }
-                if (endless) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.auto_length), Modifier.weight(1f))
-                    Switch(auto, { auto = it }, Modifier.named(R.string.auto_length))
-                } else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((pl, pt) in PRESETS) FilterChip(
-                        l == pl && t == pt, { length = "$pl"; tape = "$pt" }, { Text("$pl × $pt") })
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val num = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    if (!endless || !auto) OutlinedTextField(length, { length = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.length_mm)) },
-                        isError = l == null, supportingText = { Text(stringResource(R.string.range_length)) }, singleLine = true, keyboardOptions = num)
-                    OutlinedTextField(tape, { tape = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.width_mm)) },
-                        isError = t == null, supportingText = { Text(stringResource(R.string.range_width)) }, singleLine = true, keyboardOptions = num)
-                }
-                if (margin != null) Text(stringResource(R.string.margin))
-                if (margin != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (m in listOf(0, 4, 8, 16)) FilterChip(margin == m, { margin = m },
-                        { Text(if (m == 4) stringResource(R.string.half_mm) else "${m / 8} mm") })
-                }
-                if (t != null && t > 12) Text(
-                    stringResource(R.string.head_hint),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
-            TextButton({ apply(Paper(l!!, t!!, endless, endless && auto), margin); close() }, enabled = l != null && t != null) { Text(stringResource(R.string.apply)) }
-        },
-        dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable
@@ -271,10 +214,15 @@ class ExchangeActions(val export: (Exchange.Label) -> Unit, val niimBlue: (List<
 @Composable
 fun rememberExchange(vm: EditorViewModel): ExchangeActions {
     var picked by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        vm.exporting?.let { if (uri != null) vm.export(uri, it) }
+    var choosing by remember { mutableStateOf<Exchange.Label?>(null) }
+    @Composable
+    fun create(mime: String, write: (android.net.Uri, Exchange.Label) -> Unit) = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
+        vm.exporting?.let { if (uri != null) write(uri, it) }
         vm.exporting = null
     }
+    val label = create("application/octet-stream", vm::export)
+    val png = create("image/png", vm::exportPng)
+    val svg = create("image/svg+xml", vm::exportSvg)
     val createJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         vm.exportingJson?.let { if (uri != null) vm.exportNiimBlue(uri, it) }
         vm.exportingJson = null
@@ -286,12 +234,35 @@ fun rememberExchange(vm: EditorViewModel): ExchangeActions {
         if (uri != null) { vm.import(uri); picked?.invoke() }
         picked = null
     }
+    fun file(l: Exchange.Label) = Library.cleanName(l.name) ?: "Label"
+    fun niimBlue(l: List<Exchange.Label>) {
+        vm.exportingJson = l; vm.exchangeNote = null
+        createJson.launch((l.singleOrNull()?.let(::file) ?: "LabelDroid ${java.time.LocalDate.now()}") + ".json")
+    }
+    choosing?.let { l ->
+        AlertDialog(
+            onDismissRequest = { choosing = null },
+            title = { Text(stringResource(R.string.export_as)) },
+            text = {
+                Column {
+                    @Composable
+                    fun format(name: String, hint: Int, go: () -> Unit) = Column(
+                        Modifier.fillMaxWidth().clickable { choosing = null; vm.exchangeNote = null; go() }.padding(vertical = 10.dp)) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+                    }
+                    format("PNG", R.string.format_png) { vm.exporting = l; png.launch("${file(l)}.png") }
+                    format("SVG", R.string.format_svg) { vm.exporting = l; svg.launch("${file(l)}.svg") }
+                    format("LabelDroid", R.string.format_own) { vm.exporting = l; label.launch("${file(l)}.${Exchange.EXTENSION}") }
+                    format("NiimBlue (JSON)", R.string.format_niimblue) { niimBlue(listOf(l)) }
+                }
+            },
+            confirmButton = { TextButton({ choosing = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     return ExchangeActions(
-        { l -> vm.exporting = l; vm.exchangeNote = null; create.launch("${Library.cleanName(l.name) ?: "Label"}.${Exchange.EXTENSION}") },
-        { l ->
-            vm.exportingJson = l; vm.exchangeNote = null
-            createJson.launch((l.singleOrNull()?.let { Library.cleanName(it.name) ?: "Label" } ?: "LabelDroid ${java.time.LocalDate.now()}") + ".json")
-        },
+        { l -> choosing = l },
+        ::niimBlue,
         { vm.exchangeNote = null; createAll.launch("LabelDroid ${java.time.LocalDate.now()}.zip") },
         { done -> picked = done; vm.exchangeNote = null; pick.launch(arrayOf("*/*")) },
     )
@@ -398,14 +369,14 @@ fun PrintTuning(vm: EditorViewModel) {
         Text(stringResource(R.string.rotate_180), Modifier.weight(1f))
         Switch(vm.rotate180, { vm.setPrintOptions(rot = it) }, Modifier.named(R.string.rotate_180))
     }
-    Text(stringResource(R.string.offset_hint), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.offset_hint, Units.length(0.125f, 3)), style = MaterialTheme.typography.bodySmall)
     // Die Pfeile gelten in Leserichtung; gespeichert wird der Versatz am Druckkopf.
     val f = if (vm.rotate180) -1 else 1
     Nudge(stringResource(R.string.offset_x), vm.offsetX * f, 40, false) { vm.setPrintOptions(x = it * f) }
     Nudge(stringResource(R.string.offset_y), vm.offsetY * f, 40, true) { vm.setPrintOptions(y = it * f) }
     Nudge(stringResource(R.string.skew), vm.skew, 12, false) { vm.setPrintOptions(lean = it) }
     Text(stringResource(R.string.skew_hint), style = MaterialTheme.typography.bodySmall)
-    if (vm.rollEndless) Stepper(stringResource(R.string.feed), vm.feed, 0..20) { vm.chooseFeed(it) }
+    if (vm.rollEndless) Stepper(stringResource(R.string.feed, Units.sign), vm.feed, 0..20, Units::number) { vm.chooseFeed(it) }
 }
 
 /** Verschiebung mit Pfeilen: negativ = links/hoch, positiv = rechts/runter. */
@@ -455,7 +426,7 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
             }
         },
         confirmButton = {
-            Button({ withBluetooth { vm.print(copies) } }, enabled = vm.device != null && !vm.printing && vm.rollMatches &&
+            Button({ withBluetooth { vm.print(copies) } }, enabled = vm.device != null && !vm.printing && vm.rollMatches && vm.fitsPrinter &&
                 vm.openPlaceholders.isEmpty() && vm.doc.elements.isNotEmpty()) {
                 Text(if (vm.printing) stringResource(R.string.printing) else stringResource(R.string.print))
             }
@@ -476,6 +447,8 @@ private fun PrintChecks(vm: EditorViewModel) {
     if (open.isNotEmpty()) Text(
         stringResource(R.string.not_filled, open.joinToString { "“${it.text}”" }),
         color = MaterialTheme.colorScheme.error)
+    if (vm.cutCode) Text(stringResource(R.string.code_cut), color = MaterialTheme.colorScheme.error)
+    if (!vm.fitsPrinter) return Text(stringResource(R.string.too_wide, Units.length(vm.doc.tapeMm), Units.length(vm.device!!.head / DOTS_PER_MM)), color = MaterialTheme.colorScheme.error)
     val roll = vm.rollPaper?.let { paperName(it) }
     val size = paperName(vm.doc.paper)
     if (vm.rollMatches) Text(stringResource(R.string.loaded_is, size), style = MaterialTheme.typography.bodySmall)
@@ -491,10 +464,10 @@ private fun PrintChecks(vm: EditorViewModel) {
 }
 
 @Composable
-private fun Stepper(label: String, value: Int, range: IntRange, set: (Int) -> Unit) =
+private fun Stepper(label: String, value: Int, range: IntRange, show: (Int) -> String = { "$it" }, set: (Int) -> Unit) =
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
         Action(Icons.Default.Remove, stringResource(R.string.decrease, label), value > range.first) { set(value - 1) }
-        Text("$value")
+        Text(show(value))
         Action(Icons.Default.Add, stringResource(R.string.increase, label), value < range.last) { set(value + 1) }
     }

@@ -1,32 +1,45 @@
-Kauniita tarroja suoraan puhelimesta.
-Epävirallinen avoimen lähdekoodin sovellus: Phomemo D30 ja NIIMBOT D110.
+Ilmainen. Avointa lähdekoodia. Täysin offline. Täysi yksityisyys.
+Epävirallinen avoimen lähdekoodin sovellus Phomemo-, NIIMBOT- ja Nelko-tarratulostimille.
 
-LabelDroidilla suunnittelet tarroja ja tulostat ne Bluetoothin kautta. Valitse pohja, kirjoita teksti ja tulosta. Tai aloita tyhjästä tarrasta ja asettele kaikki mielesi mukaan.
-
-Yli 100 pohjaa
-Toimisto, verkkokaapelit, syntymäpäivät, joulu, hillopurkit. Jokainen pohja ladotaan erikseen tarrasi koolle, joten koristeet pysyvät terävinä eikä mikään veny.
-
-Kunnon editori
-• Elementit tarttuvat reunoihin, keskelle ja toisiinsa tai siirtyvät piste kerrallaan
-• Yli 60 fonttia, ja voit ladata omiasi
-• Kehykset, koristeviivat, symbolit, kuvat, QR-koodit ja viivakoodit
-• Esikatselu näyttää täsmälleen tulostuvat pisteet
-
-Näppärät kentät
-• Päivämäärä, aika ja laskuri: tulosta kymmenen kappaletta ja saat numerot 001–010
-• Linkitetyt kentät: kirjoita kaapelin numero kerran, niin se tulee myös QR-koodiin
+Valitse pohja, kirjoita teksti ja tulosta Bluetoothin kautta. Tai aloita tyhjästä tarrasta ja suunnittele kaikki itse.
 
 Kaikki pysyy sinulla
-Ei mainoksia, ei seurantaa, ei rekisteröitymistä. Sovelluksella ei ole edes lupaa käyttää internetiä. Vie tarrat tiedostoina tai anna Androidin varmuuskopioida ne.
+Ei mainoksia, ei seurantaa, ei rekisteröitymistä. Sovelluksella ei ole edes lupaa käyttää internetiä.
+
+Yli 200 pohjaa
+Toimisto, kaapelit, inventaario, lähetykset, syntymäpäivät, joulu, hillopurkit. Jokainen pohja sovitetaan tarraasi, myös pyöreään.
+
+Kunnon editori
+• Tekstit, symbolit, kuvat, muodot, kehykset ja viivat
+• Taulukot: yhdistä soluja, säädä sarakkeiden leveyttä, lisää rivejä ja sarakkeita
+• QR-koodi, Data Matrix, Aztec, PDF417 ja viivakoodit
+• Yli 60 fonttia, ja voit ladata omiasi
+• Valkoinen teksti mustalla taustalla
+• Kohdistus reunoihin ja keskelle tai täysin vapaa siirtäminen, viivain millimetreinä tai tuumina
+• Esikatselu näyttää täsmälleen tulostuvat pisteet
+
+Lähetystarrat PDF:stä
+Jaa sivu tai valitse LabelDroid tulostimeksi muissa sovelluksissa, rajaa alue ja tulosta. Viivakoodit piirretään terävinä uudelleen ja niiden luettavuus tarkistetaan.
+
+Näppärät kentät
+• Päivämäärä ja aika lisätään tulostettaessa
+• Juokseva numerointi: 001, 002, 003 … joka tarraan seuraava
+• Linkitä teksti ja QR-koodi: muuta kerran, molemmat ovat oikein
 
 Lisäksi
+• Tuo SVG ja PDF, vie PNG ja SVG
+• Tiedonsiirto NiimBluen kanssa (JSON)
 • Testitarra, joka korjaa siirtymän ja vinouden
 • Useita tulostimia, jokaisella oma tarrakoko
-• Tuonti ja vienti NiimBlueta varten (JSON)
 • 12 kieltä, vaalea ja tumma teema
 
 Tulostimet
-• Testattu: Phomemo D30 ja NIIMBOT D110
-• Mukana, mutta ei vielä testattu oikeilla laitteilla: NIIMBOT D11 ja D101, Nelko P21
+Testattu:
+• Phomemo D30, NIIMBOT D110
+Kokeellinen, ei vielä testattu oikeilla laitteilla:
+• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm: Phomemo M220
+• 102 mm (lähetystarrat): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid on avointa lähdekoodia. Se ei ole Phomemon, NIIMBOTin tai Nelkon virallinen tuote; nimet kuuluvat omistajilleen.
+LabelDroid ei ole Phomemon, NIIMBOTin tai Nelkon virallinen tuote; nimet kuuluvat omistajilleen.

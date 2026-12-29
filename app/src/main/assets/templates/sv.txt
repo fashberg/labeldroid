@@ -212,3 +212,210 @@ Patchfeld A / 12	Patchpanel A / 12
 Kabel zum Wickeln	Runt kabeln
 Kabelnummer mit QR	Kabelnummer med QR
 Port und VLAN	Port och VLAN
+Dieses Buch gehört	Den här boken tillhör
+Dies gehört	Det här tillhör
+Eigentum von	Tillhör
+Bitte zurück an	Lämnas åter till
+Handgemacht von	Handgjort av
+Mit Liebe genäht	Sytt med kärlek
+Selbst gestrickt	Handstickat
+Schulheft	Skolhäfte
+Klasse	Klass
+Fach	Ämne
+Brotdose	Matlåda
+Brotdose von	Matlåda:
+Trinkflasche	Vattenflaska
+Trinkflasche von	Vattenflaska:
+Kindergarten	Förskola
+Gruppe	Avdelning
+Kinderzimmer	Barnrum
+Hier wohnt	Här bor
+Familie	Familjen
+Nachname	Efternamn
+Briefkasten	Brevlåda
+Bitte keine Werbung	Ingen reklam, tack
+Adressaufkleber	Adressetikett
+Reisegepäck	Resväska
+GEPÄCK	BAGAGE
+Haustier	Husdjur
+Ich heiße	Jag heter
+Notfallkontakt	Nödkontakt
+IM NOTFALL ANRUFEN	RING I NÖDFALL
+Allergie	Allergi
+ALLERGIE	ALLERGI
+wogegen?	mot vad?
+Umzugskarton	Flyttkartong
+Sportbeutel	Gympapåse
+Sportsachen von	Idrottskläder:
+Fahrrad	Cykel
+Fahrrad von	Cykel:
+Spielzeugkiste	Leksakslåda
+Spielzeug von	Leksaker:
+Alles Liebe	Med kärlek
+Valentinstag	Alla hjärtans dag
+Alles Liebe zum Valentinstag	Glad alla hjärtans dag
+Ich liebe dich	Jag älskar dig
+Großes Herz	Stort hjärta
+Für dich	Till dig
+Für immer	För alltid
+Name & Name	Namn & namn
+Lieblingsmensch	Favoritmänniska
+Kuss	Kyss
+Küsse von	Kyssar från
+Du & ich	Du & jag
+In Liebe	Av hela mitt hjärta
+Jahrestag	Årsdag
+Zum Jahrestag	Grattis på årsdagen
+Silberhochzeit	Silverbröllop
+Goldene Hochzeit	Guldbröllop
+Zusammen seit	Tillsammans sedan
+Hochzeit	Bröllop
+Wir heiraten	Vi gifter oss
+Gastgeschenk	Gästgåva
+Danke, dass ihr da wart	Tack för att ni kom
+Das Brautpaar	Brudparet
+Tischnummer	Bordsnummer
+Tisch	Bord
+Menü	Meny
+Vorspeise	Förrätt
+Hauptgang	Varmrätt
+Dessert	Dessert
+Sektempfang	Välkomstbubbel
+Taufe	Dop
+Zur Taufe	Till dopet
+Kommunion	Första kommunionen
+Zur Kommunion	Till kommunionen
+Konfirmation	Konfirmation
+Zur Konfirmation	Till konfirmationen
+Geburt	Födelse
+Willkommen	Välkommen
+Babyparty	Babyshower
+Babyparty für	Babyshower för
+Einschulung	Skolstart
+Zum Schulanfang	Lycka till i skolan
+Schulabschluss	Examen
+GESCHAFFT!	DU KLARADE DET!
+Muttertag	Mors dag
+Beste Mama	Bästa mamman
+Vatertag	Fars dag
+Bester Papa	Bästa pappan
+Runder Geburtstag	Jämn födelsedag
+Geburtstagstorte	Födelsedagstårta
+Party	Fest
+Dankeschön	Tackkort
+Danke!	Tack!
+Einzug	Inflyttning
+Zum Einzug	Grattis till nya hemmet
+Weihnachtsgruß	Julhälsning
+Geschenkaufkleber	Presentklistermärke
+Weihnachtspost	Julpost
+WEIHNACHTSPOST	JULPOST
+Sternennacht	Stjärnnatt
+Plätzchendose	Kakburk
+Wichtelgeschenk	Hemlig tomte
+Wichtelgeschenk für	Tomtegåva till
+Adventszahl	Adventssiffra
+Silvester	Nyårsafton
+Neujahr	Nyår
+Viel Glück im neuen Jahr	Lycka till på nya året
+Weihnachtsessen	Julmiddag
+Marmeladenglas	Syltburk
+Soße im Glas	Sås på burk
+Honigglas	Honungsburk
+Kaffeedose	Kaffeburk
+Kaffee	Kaffe
+Teedose	Teburk
+Gewürzglas	Kryddburk
+Frisch gebacken	Nybakat
+Kräuteröl	Örtolja
+Wein	Vin
+Selbst gebraut	Hembryggt
+Vorratsglas	Förvaringsburk
+Gefriergut	Fryst mat
+TIEFGEKÜHLT	FRYST
+Kuchenschild	Tårtskylt
+Kuchen	Kaka
+Allergene	Allergener
+Vorgekocht	Förlagat
+Versandetikett	Fraktetikett
+An	Till
+Vorsicht Glas	Varning, glas
+VORSICHT GLAS	VARNING GLAS
+Diese Seite oben	Denna sida upp
+DIESE SEITE OBEN	DENNA SIDA UPP
+Nicht stapeln	Får ej staplas
+NICHT STAPELN	FÅR EJ STAPLAS
+Ordner groß	Stor pärm
+Besucherausweis	Besöksbricka
+BESUCHER	BESÖKARE
+Mitarbeiterausweis	Personalbricka
+Abteilung	Avdelning
+WLAN groß	Stort wifi
+QR-Code groß	Stor QR-kod
+Preisschild	Prislapp
+Artikel	Artikel
+Angebot	Erbjudande
+ANGEBOT	ERBJUDANDE
+Geprüft	Kontrollerad
+Defekt	Trasig
+DEFEKT	TRASIG
+Grund	Orsak
+Regalfach	Hyllfack
+Sicherungskasten	Elcentral
+Server	Server
+SERVER	SERVER
+Netzwerkdose	Nätverksuttag
+Hauptschalter	Stäng inte av
+NICHT AUSSCHALTEN	STÄNG INTE AV
+Produkt mit QR	Produkt med QR
+Produkt:	Produkt:
+Bezeichnung	Benämning
+Inventar mit QR	Inventarie med QR
+Inventar-Nr.:	Inventarienr:
+Gerät mit QR	Enhet med QR
+Seriennr.:	Serienr:
+Lagerplatz mit QR	Lagerplats med QR
+Lagerplatz:	Lagerplats:
+Feigensenf	Fikonsenap
+Füllmenge	Nettovikt
+Rosmarin	Rosmarin
+Getrocknete Kräuter	Torkade örter
+Olivenöl	Olivolja
+Kalt gepresst	Kallpressad
+Lavendelseife	Lavendeltvål
+Handgemachte Seife	Handgjord tvål
+Lavendel	Lavendel
+Duftkerze	Doftljus
+Vanille & Zimt	Vanilj & kanel
+Brenndauer	Brinntid
+Rosen-Badesalz	Badsalt med rosor
+Badesalz	Badsalt
+Rosenblüten	Rosenblad
+Meersalz	Havssalt
+Grobes	Grovt
+Trinkschokolade	Drickchoklad
+Feine	Fin
+Hauslikör	Husets likör
+Nach altem Rezept	Efter gammalt recept
+Aus eigener Ernte	Egen skörd
+klein	liten
+3 Zeilen	3 rader
+Hersteller	Tillverkare
+Standort	Plats
+Menge	Antal
+Versandlabel	Fraktsedel
+Versandlabel mit QR	Fraktsedel med QR
+Versandlabel zerbrechlich	Fraktsedel ömtåligt
+Retourenlabel	Returetikett
+RETOURE	RETUR
+Straße, Hausnr.	Gatuadress
+PLZ Ort	Postnr ort
+Land	Land
+Referenz	Referens
+Gewicht	Vikt
+Sendungsnr.:	Kollinr:
+Retouren-Nr.:	Returnr:
+Paket 1 von 1	Paket 1 av 1
+Grund der Rücksendung	Orsak till retur
+Vorsicht, zerbrechlich!	Varning, ömtåligt!
+EXPRESS	EXPRESS

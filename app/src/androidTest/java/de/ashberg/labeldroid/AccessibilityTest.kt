@@ -23,7 +23,7 @@ class AccessibilityTest {
     private val findings = mutableListOf<String>()
 
     private fun root(): AccessibilityNodeInfo {
-        repeat(50) { ins.uiAutomation.rootInActiveWindow?.takeIf { it.packageName == ctx.packageName }?.let { return it }; Thread.sleep(200) }
+        repeat(50) { ins.uiAutomation.clearCache(); ins.uiAutomation.rootInActiveWindow?.takeIf { it.packageName == ctx.packageName }?.let { return it }; Thread.sleep(200) }
         throw AssertionError("App nicht im Vordergrund")
     }
 
@@ -66,7 +66,9 @@ class AccessibilityTest {
         tap(s(R.string.close)); tap(s(R.string.close))
         tap(s(R.string.library)); tap(s(R.string.templates)); Thread.sleep(2000); check("Vorlagen")
         tap(s(R.string.cat_cable)); tap("Cable number with QR"); check("Editor")
-        tap(s(R.string.kind_rect)); check("Rahmen")
+        tap(s(R.string.field_format)); check("Reiter Format")
+        tap(s(R.string.position)); check("Reiter Position")
+        tap(s(R.string.new_short)); tap(s(R.string.kind_rect)); check("Rahmen")
         File(ctx.filesDir, "a11y.txt").writeText(findings.joinToString("\n"))
         assertEquals("", findings.filter { " ERROR " in it }.joinToString("\n"))
     }

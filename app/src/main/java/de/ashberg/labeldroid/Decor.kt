@@ -8,6 +8,7 @@ import android.graphics.RectF
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -28,7 +29,18 @@ object Decor {
             "dash" to R.string.style_stitch,
             "dots" to R.string.style_dots,
         ),
+        R.string.shape_round to listOf(
+            "circle" to R.string.style_circle,
+            "circle2" to R.string.style_circle2,
+            "circledash" to R.string.style_circledash,
+            "seal" to R.string.style_seal,
+            "wreath" to R.string.style_wreath,
+            "oval" to R.string.style_oval,
+        ),
         R.string.frames_ornate to listOf(
+            "filigree" to R.string.style_filigree,
+            "acanthus" to R.string.style_acanthus,
+            "victorian" to R.string.style_victorian,
             "ticket" to R.string.style_ticket,
             "vintage" to R.string.style_vintage,
             "deco" to R.string.style_deco,
@@ -56,6 +68,7 @@ object Decor {
             "paws" to R.string.style_paws,
         ),
         R.string.frames_shapes to listOf(
+            "triangle" to R.string.style_triangle,
             "arrowl" to R.string.style_arrowl,
             "arrowr" to R.string.style_arrowr,
             "tag" to R.string.style_tag,
@@ -72,15 +85,36 @@ object Decor {
     val LINES = listOf(
         "" to R.string.style_plain, "dash" to R.string.style_dashed, "dots" to R.string.style_dots, "wave" to R.string.style_wave,
         "diamond" to R.string.style_diamond, "swirl" to R.string.style_swirl,
+        "knot" to R.string.style_knot, "leaf" to R.string.style_leaves,
     )
 
     /** Rahmen um das ganze Etikett, seitlich mit etwas mehr Abstand. */
-    fun around(d: Doc, style: String) = Element(1, Kind.RECT, 12f, 4f, d.w - 24f, d.h - 8f, style = style)
+    fun around(d: Doc, style: String): Element {
+        if (!d.round) return Element(1, Kind.RECT, 12f, 4f, d.w - 24f, d.h - 8f, style = style)
+        val oval = style in ROUND || style == "oval"
+        val w = if (oval) minOf(d.paperW - 24f, d.w.toFloat()) else d.paperW * 0.68f
+        val h = if (oval) minOf(d.paperH - 24f, d.h.toFloat()) else d.paperH * 0.68f
+        return Element(1, Kind.RECT, (d.w - w) / 2, (d.h - h) / 2, w, h, style = style)
+    }
+
+    /** Rahmen, die einem runden Etikett folgen; sie behalten beim Vergrößern ihr Seitenverhältnis. */
+    val ROUND = setOf("circle", "circle2", "circledash", "seal", "wreath")
+
+    /** Formen, die sich auch füllen lassen; alle übrigen Rahmen werden gefüllt zum Rechteck. */
+    fun shaped(style: String) = style in ROUND || style == "oval" || style == "triangle"
+
+    fun fill(c: Canvas, w: Float, h: Float, style: String, p: Paint) = when {
+        style == "triangle" -> c.drawPath(poly(w / 2, 0f, w, h, 0f, h), p)
+        shaped(style) -> c.drawOval(0f, 0f, w, h, p)
+        else -> c.drawRect(0f, 0f, w, h, p)
+    }
 
     fun lineHeight(style: String, s: Float) = when (style) {
         "wave" -> 3 * s + 4
         "diamond" -> 3 * s + 5
         "swirl" -> 4 * s + 6
+        "knot" -> 7 * s + 6
+        "leaf" -> 9 * s + 6
         else -> s
     }
 
@@ -123,6 +157,18 @@ object Decor {
         close()
     }
 
+    /** Zeichnet eine Hälfte einer Eckverzierung und ihr Spiegelbild an der Diagonalen. */
+    private fun twice(c: Canvas, f: () -> Unit) { f(); c.save(); c.rotate(90f); c.scale(1f, -1f); f(); c.restore() }
+
+    /** Spitzes Blatt der Länge [len] ab ([x], [y]) in Richtung [deg]; [bend] biegt die Spitze zur Seite. */
+    private fun leaf(x: Float, y: Float, deg: Float, len: Float, bend: Float = 0f, wide: Float = 0.38f): Path {
+        val a = Math.toRadians(deg.toDouble())
+        val dx = cos(a).toFloat() * len; val dy = sin(a).toFloat() * len
+        fun Path.go(t: Float, side: Float, tx: Float, ty: Float) = quadTo(x + dx * t - dy * side, y + dy * t + dx * side, tx, ty)
+        val tx = x + dx - dy * bend; val ty = y + dy + dx * bend
+        return Path().apply { moveTo(x, y); go(0.5f, -wide, tx, ty); go(0.45f, wide, x, y); close() }
+    }
+
     /** Kleines Motiv für die Ecken, r ist der halbe Durchmesser. */
     private fun motif(style: String, x: Float, y: Float, r: Float) = Path().apply {
         when (style) {
@@ -163,6 +209,32 @@ object Decor {
         when (style) {
             "double" -> { plain(c, w, h, 0f, s, p); plain(c, w, h, s * 2 + 1, max(1f, (s / 2).roundToInt().toFloat()), p) }
             "round" -> c.drawRoundRect(i, i, w - i, h - i, r, r, line)
+            "circle", "oval" -> c.drawOval(i, i, w - i, h - i, line)
+            "triangle" -> {
+                // Doppelt breit und außen abgeschnitten, so bleiben die Ecken spitz.
+                val path = poly(w / 2, 0f, w, h, 0f, h)
+                c.save(); c.clipPath(path); c.drawPath(path, line.apply { strokeWidth = 2 * s; strokeJoin = Paint.Join.MITER }); c.restore()
+            }
+            "circle2" -> { c.drawOval(i, i, w - i, h - i, line); (2 * s + 3).let { c.drawOval(it, it, w - it, h - it, thin) } }
+            "circledash" -> {
+                // Die Striche gehen auf dem Umfang genau auf.
+                val step = PI.toFloat() * (w + h) / 2 / side(PI.toFloat() * (w + h) / 2, 13f + 2 * s).first
+                c.drawOval(i, i, w - i, h - i, line.apply { pathEffect = DashPathEffect(floatArrayOf(step * 0.6f, step * 0.4f), 0f) })
+            }
+            "seal" -> {
+                val n = side(PI.toFloat() * (w + h) / 2, 16f).first
+                val deep = 3f + 1.5f * s
+                c.drawPath(Path().apply {
+                    for (k in 0 until 2 * n) {
+                        val a = PI * k / n
+                        val d = if (k % 2 == 0) i else i + deep
+                        val px = w / 2 + (w / 2 - d) * cos(a).toFloat(); val py = h / 2 + (h / 2 - d) * sin(a).toFloat()
+                        if (k == 0) moveTo(px, py) else lineTo(px, py)
+                    }
+                    close()
+                }, line)
+                (deep + 2 * s + 3).let { c.drawOval(it, it, w - it, h - it, thin) }
+            }
             "dash" -> c.drawRoundRect(i, i, w - i, h - i, r, r, line.apply { pathEffect = DashPathEffect(floatArrayOf(9f, 4f + 2 * s), 0f) })
             "ticket" -> c.drawPath(ticket(w, h, i, r), line)
             "vintage" -> {
@@ -187,6 +259,95 @@ object Decor {
                 }
                 c.drawPath(path, line)
                 corners(c, w, h) { c.drawRect(0f, 0f, a * 0.8f, a * 0.8f, p) }
+            }
+            "filigree" -> {
+                // Rechteck außen, Bogenfeld innen; in den Zwickeln wachsen Ranken aus der Ecke.
+                plain(c, w, h, 0f, max(2f, s * 0.8f), p)
+                val at = s + 3
+                val ih = h - 2 * at; val iw = w - 2 * at
+                val round = min(iw, ih) * if (max(w, h) > 1.5f * min(w, h)) 0.5f else 0.3f
+                c.drawRoundRect(at, at, w - at, h - at, round, round, thin)
+                // Bis zum Bogen bleibt auf der Diagonalen dieser Platz.
+                val k = at + round * 0.62f
+                val vine = stroke(p, max(1.5f, k / 20))
+                corners(c, w, h) {
+                    c.drawCircle(at + k * 0.06f, at + k * 0.06f, k * 0.07f, solid)
+                    twice(c) {
+                        c.drawPath(Path().apply {
+                            moveTo(at + k * 0.08f, at + k * 0.08f)
+                            cubicTo(k * 0.42f, k * 0.36f, k * 0.62f, k * 0.3f, k * 0.6f, k * 0.2f)
+                            cubicTo(k * 0.58f, k * 0.12f, k * 0.44f, k * 0.14f, k * 0.46f, k * 0.23f)
+                        }, vine)
+                        c.drawCircle(k * 0.47f, k * 0.23f, vine.strokeWidth, solid)
+                        c.drawPath(leaf(k * 0.6f, k * 0.2f, -8f, k * 0.34f, 0.12f), solid)
+                        c.drawPath(leaf(k * 0.56f, k * 0.27f, 12f, k * 0.26f, -0.1f), solid)
+                    }
+                }
+            }
+            "acanthus" -> {
+                val k = min(56f, min(w, h) * 0.36f)
+                val edge = max(3f, k * 0.09f)
+                val vine = stroke(p, max(1.5f, k / 24))
+                c.drawRect(k * 1.32f, edge - 1, w - k * 1.32f, edge + 1, p); c.drawRect(k * 1.32f, h - edge - 1, w - k * 1.32f, h - edge + 1, p)
+                if (h > 2.7f * k) { c.drawRect(edge - 1, k * 1.32f, edge + 1, h - k * 1.32f, p); c.drawRect(w - edge - 1, k * 1.32f, w - edge + 1, h - k * 1.32f, p) }
+                corners(c, w, h) {
+                    // Blüte in der Ecke, daraus zwei geschwungene Blattranken entlang der Seiten.
+                    for (n in 0..5) c.drawPath(leaf(k * 0.2f, k * 0.2f, 60f * n + 15, k * 0.2f), solid)
+                    c.drawCircle(k * 0.2f, k * 0.2f, k * 0.06f, Paint(solid).apply { color = if (p.color == android.graphics.Color.WHITE) android.graphics.Color.BLACK else android.graphics.Color.WHITE })
+                    c.drawPath(leaf(k * 0.34f, k * 0.34f, 45f, k * 0.26f), solid)
+                    twice(c) {
+                        c.drawPath(Path().apply {
+                            moveTo(k * 0.36f, k * 0.24f)
+                            cubicTo(k * 0.6f, k * 0.34f, k * 0.8f, k * 0.24f, k * 0.92f, edge + k * 0.04f)
+                            cubicTo(k * 1.0f, edge - k * 0.05f, k * 1.2f, edge - k * 0.02f, k * 1.18f, edge + k * 0.1f)
+                            cubicTo(k * 1.16f, edge + k * 0.17f, k * 1.06f, edge + k * 0.14f, k * 1.09f, edge + k * 0.07f)
+                        }, vine)
+                        c.drawPath(leaf(k * 0.46f, k * 0.27f, -52f, k * 0.24f, 0.25f), solid)
+                        c.drawPath(leaf(k * 0.6f, k * 0.28f, -45f, k * 0.24f, 0.25f), solid)
+                        c.drawPath(leaf(k * 0.5f, k * 0.28f, 48f, k * 0.24f, -0.25f), solid)
+                        c.drawPath(leaf(k * 0.66f, k * 0.27f, 38f, k * 0.24f, -0.25f), solid)
+                        c.drawPath(leaf(k * 0.8f, k * 0.2f, 24f, k * 0.2f, -0.25f), solid)
+                    }
+                }
+            }
+            "victorian" -> {
+                val k = min(26f, min(w, h) * 0.2f)
+                c.drawPath(ticket(w, h, i, k * 0.55f), line)
+                val at = s + 4
+                c.drawPath(ticket(w, h, at, k), thin)
+                corners(c, w, h) {
+                    c.drawPath(poly(k * 0.62f, k * 0.3f, k * 0.94f, k * 0.62f, k * 0.62f, k * 0.94f, k * 0.3f, k * 0.62f), solid)
+                }
+                // Zierde in der Mitte der langen Seiten, dort weicht die innere Linie. Auf schmalen Etiketten stünde sie im Text.
+                val r2 = k * 0.62f
+                val gap = Paint(solid).apply { color = if (p.color == android.graphics.Color.WHITE) android.graphics.Color.BLACK else android.graphics.Color.WHITE }
+                if (h >= 130) for (flip in listOf(false, true)) {
+                    c.save(); if (flip) { c.translate(0f, h); c.scale(1f, -1f) }
+                    c.drawRect(w / 2 - r2 * 1.5f, s, w / 2 + r2 * 1.5f, at + 2, gap)
+                    for (a in listOf(16f, 164f)) c.drawPath(leaf(w / 2 + if (a < 90) 2f else -2f, s, a, r2 * 1.35f, wide = 0.45f), solid)
+                    c.drawPath(poly(w / 2, s, w / 2 + r2 * 0.4f, s + r2 * 0.55f, w / 2, s + r2 * 1.1f, w / 2 - r2 * 0.4f, s + r2 * 0.55f), solid)
+                    c.restore()
+                }
+            }
+            "wreath" -> {
+                // Zwei Zweige von unten nach oben, Blätter abwechselnd innen und außen.
+                val k = min(w, h) * 0.085f
+                val rx = w / 2 - k; val ry = h / 2 - k
+                val open = 14
+                c.drawPath(Path().apply { addArc(RectF(k, k, w - k, h - k), -90f + open, 360f - 2 * open) }, stroke(p, max(1.5f, k / 9)))
+                val n = max(8, side(PI.toFloat() * (rx + ry) / 2, k * 1.05f).first)
+                for (sx in listOf(-1f, 1f)) {
+                    c.save(); c.translate(w / 2, h / 2); c.scale(sx, 1f)
+                    for (j in 0..n) {
+                        val a = 90f - 6f - (180f - 6f - open) * j / n
+                        val t = Math.toRadians(a.toDouble())
+                        val x = rx * cos(t).toFloat(); val y = ry * sin(t).toFloat()
+                        // Wuchsrichtung entlang des Kreises, die Blätter stehen schräg davon ab.
+                        c.drawPath(leaf(x, y, a - 90 + if (j == n) 0f else if (j % 2 == 0) 38f else -38f, k * 1.2f), solid)
+                        if (j % 3 == 1) (if (j % 2 == 0) -0.5f else 0.5f).let { o -> c.drawCircle(x * (1 + o * k / rx), y * (1 + o * k / ry), k * 0.14f, solid) }
+                    }
+                    c.restore()
+                }
             }
             "corners" -> corners(c, w, h) {
                 val l = minOf(28f, w / 3, h / 3)
@@ -488,6 +649,27 @@ object Decor {
                 c.drawPath(Path().apply { moveTo(w / 2 - d, y); lineTo(w / 2, 0f); lineTo(w / 2 + d, y); lineTo(w / 2, h); close() },
                     Paint(p).apply { isAntiAlias = true })
                 c.drawRect(0f, y - s / 2, w / 2 - d - 5, y + s / 2, p); c.drawRect(w / 2 + d + 5, y - s / 2, w, y + s / 2, p)
+            }
+            "knot" -> {
+                // Drei verschlungene Rauten, daneben ein kurzer und ein langer Strich.
+                val d = (h - s) / 2
+                for (x in listOf(-0.75f, 0f, 0.75f)) c.drawPath(poly(w / 2 + x * d - d, y, w / 2 + x * d, y - d, w / 2 + x * d + d, y, w / 2 + x * d, y + d), stroke(p, max(1.5f, s * 0.8f)).apply { strokeJoin = Paint.Join.MITER })
+                val from = 1.75f * d + 2 * s + 3
+                for (dir in listOf(-1f, 1f)) for ((a, b) in listOf(from to from + d, from + d + 5 to w / 2)) if (b > a)
+                    c.drawRect(min(w / 2 + dir * a, w / 2 + dir * b), y - s / 2, max(w / 2 + dir * a, w / 2 + dir * b), y + s / 2, p)
+            }
+            "leaf" -> {
+                val solid = Paint(p).apply { isAntiAlias = true }
+                val len = h * 0.62f
+                val foot = h * 0.68f
+                // Drei breite Blätter wie bei Minze, darunter zwei Beeren.
+                c.drawPath(leaf(w / 2, foot - 2, -90f, len, wide = 0.6f), solid)
+                for (x in listOf(-1f, 1f)) {
+                    c.drawPath(leaf(w / 2 + x * 2, foot, if (x < 0) 188f else -8f, len * 1.1f, wide = 0.5f), solid)
+                    c.drawCircle(w / 2 + x * 1.3f * s, h - 1.2f * s, 1.1f * s, solid)
+                }
+                val from = len * 1.1f + 8
+                for (dir in listOf(-1f, 1f)) c.drawPath(poly(w / 2 + dir * from, y - s / 2, w / 2 + dir * w / 2, y - 0.5f, w / 2 + dir * w / 2, y + 0.5f, w / 2 + dir * from, y + s / 2), solid)
             }
             "swirl" -> {
                 val a = (h - s) / 2

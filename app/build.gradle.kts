@@ -29,8 +29,8 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "1.13.1"
+        versionCode = 33
+        versionName = "1.16.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -66,6 +66,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("com.caverock:androidsvg-aar:1.4")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1")

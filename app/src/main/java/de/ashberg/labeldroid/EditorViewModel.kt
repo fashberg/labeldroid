@@ -2,11 +2,8 @@ package de.ashberg.labeldroid
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
 import android.os.SystemClock
-import android.provider.MediaStore
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -58,7 +55,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         if (!pad || dragStart != null || selected.isEmpty()) return dragGuides
         val (moving, others) = doc.elements.partition { it.id in selection }
         return Layout.touching(Layout.bounds(moving.map { it.box }), others.map { it.box },
-            doc.w.toFloat(), doc.h.toFloat(), doc.marginX.toFloat(), doc.marginDots.toFloat())
+            doc.w.toFloat(), doc.h.toFloat(), doc.marginX.toFloat(), doc.marginY.toFloat())
     }
     /** Pfeilkreuz aufgeklappt. */
     var pad by mutableStateOf(false)
@@ -75,6 +72,70 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun save() {
         runCatching { autosave.writeText(doc.toJson()) }
         prefs.edit { putString("docName", name); putBoolean("dirty", dirty) }
+    }
+
+    /** Lineal und Positionsangaben in Zoll statt Millimetern. */
+    init { Units.inches = prefs.getBoolean("inches", java.util.Locale.getDefault().country in setOf("US", "LR", "MM")) }
+    val inches get() = Units.inches
+
+    fun chooseInches(on: Boolean) { Units.inches = on; prefs.edit { putBoolean("inches", on) } }
+
+    /** Läuft gerade ein Ziehen mit dem Finger? */
+    val dragging get() = dragStart != null
+
+    /** Zählt hoch, wenn das Textfeld den Fokus bekommen und aufblinken soll. */
+    var textRequest by mutableStateOf(0)
+        private set
+
+    /** Die letzte erledigte Anforderung. */
+    var textSeen = 0
+
+    fun editText(id: Long) {
+        val e = doc.elements.find { it.id == id } ?: return
+        if (e.isSymbol || e.kind != Kind.TEXT && e.kind != Kind.TABLE && e.kind != Kind.QR && e.kind != Kind.BARCODE) return
+        select(id)
+        textRequest++
+    }
+
+    /** Im Textfeld markierte Zeichen des einzelnen gewählten Textes. */
+    var marked by mutableStateOf<Span?>(null)
+
+    private fun range(e: Element) = marked?.takeIf { selection.size == 1 && it.from < it.to && it.to <= e.text.length && !e.placeholder } ?: Span(0, e.text.length)
+
+    fun isMarked(e: Element, m: Mark) = if (e.text.isEmpty()) m == Mark.BOLD && e.bold || m == Mark.ITALIC && e.italic
+        else range(e).let { Marks.covers(e.marks(m), it.from, it.to) }
+
+    /** Schaltet ein Merkmal um: für die Markierung im Textfeld, sonst für den ganzen Text. */
+    fun mark(m: Mark) {
+        val on = !isMarked(selected.firstOrNull() ?: return, m)
+        edit { e ->
+            if (e.text.isEmpty()) return@edit when (m) { Mark.BOLD -> e.copy(bold = on); Mark.ITALIC -> e.copy(italic = on); else -> e }
+            val r = range(e)
+            fun Element.put(m: Mark, on: Boolean) = withMarks(m, Marks.set(marks(m), r.from, r.to, text.length, on))
+            val other = when (m) { Mark.SUPER -> Mark.SUB; Mark.SUB -> Mark.SUPER; else -> null }
+            e.put(m, on).let { if (on && other != null) it.put(other, false) else it }
+        }
+    }
+
+    private var turns = 0
+    private var turnedAt = 0L
+    private var turnedDoc: Doc? = null
+    private var touched = 0
+
+    /** Jede Berührung und Taste, auch die auf dem Drehknopf selbst. */
+    fun onUserInteraction() { touched++ }
+
+    /**
+     * Quer oder hoch: dreht nur die Ansicht, der Ausdruck bleibt gleich. Hintereinander zeigen der dritte und vierte Aufruf
+     * beide Lagen auf dem Kopf (180° und 270°). Nach 4 Sekunden oder einer anderen Eingabe beginnt es von vorn, richtig herum.
+     */
+    fun turnView() {
+        val now = SystemClock.uptimeMillis()
+        val on = now - turnedAt < 4000 && touched <= 1 && doc === turnedDoc
+        turns = if (on) turns % 4 + 1 else 1
+        if (!on) lastKey = null
+        change("turn", (if (turns == 3) doc else doc.turned(!doc.upright)).overhead(turns > 2))
+        turnedAt = now; touched = 0; turnedDoc = doc
     }
 
     fun toggleSnapping() { snapping = !snapping; prefs.edit { putBoolean("snap", snapping) } }
@@ -117,7 +178,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Auswahl ------------------------------------------------------------------------------
 
-    fun select(id: Long?) { selection = listOfNotNull(id) }
+    fun select(id: Long?) { if (id == null || id !in selection) cells = CellRange(0, 0); selection = listOfNotNull(id) }
     fun toggle(id: Long) { selection = if (id in selection) selection - id else selection + id }
     fun selectAll() { selection = selection + doc.elements.map { it.id }.filter { it !in selection } }
 
@@ -141,6 +202,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun edit(key: String? = null, f: (Element) -> Element) =
         change(key?.let { "$it$selection" }, mapSelected { old ->
             var n = f(old)
+            if (n.text != old.text && n.sameMarks(old)) n = n.mapMarks { Marks.shift(it, old.text, n.text) }
             if (n.text != old.text) n = n.copy(placeholder = false, refs = Fields.links(n.text, doc.elements.associate { it.id to if (it.id == n.id) n.text else it.text }))
             // Eine von Hand gewählte Größe beendet das automatische Einpassen.
             if (n.size != old.size) n = if (n.boxed) n.copy(maxSize = n.size) else n.copy(maxW = 0f, maxH = 0f)
@@ -148,40 +210,74 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             Layout.refit(old, renderer.fitSize(n), doc)
         })
 
-    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null, text: String = "Text") {
-        val margin = doc.marginDots
-        val availH = (doc.h - 2 * margin).toFloat()
-        val availW = (doc.w - 2 * doc.marginX).toFloat()
-        val base = Element((doc.elements.maxOfOrNull { it.id } ?: 0) + 1, kind)
+    /** Platz für einen Code in seiner Art: PDF417 darf die ganze Breite nutzen, die übrigen sind quadratisch. */
+    private fun room(e: Element, d: Doc): Element {
+        val part = if (d.round) 0.7f else 1f
+        val h = (d.h - 2 * d.marginY) * part
+        val w = (d.w - 2 * d.marginX) * part
+        val k = if (d.wide || d.upright) minOf(w, h, 200f) else if (d.round) h else d.h - 8f // auf schmalem Band fast die ganze Höhe
+        return if (e.code == Code2D.PDF417) (if (e.rot % 2 == 0) w to h else h to w).let { (l, t) -> e.copy(w = l, h = l, maxW = l, maxH = t) }
+            else e.copy(w = k, h = k, maxW = k, maxH = 0f)
+    }
+
+    fun setCode(type: Code2D) = edit {
+        val number = it.text.trim().toIntOrNull()
+        val n = it.copy(code = type, level = -1, text = if (type == Code2D.ARUCO && !it.placeholder && Fields.find(it.text).isEmpty() && number == null) "0" else it.text)
+        if ((type == Code2D.PDF417) == (it.code == Code2D.PDF417)) n else room(n, doc)
+    }
+
+    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null, text: String = "Text", shape: String? = null, type: Code2D = Code2D.QR, dither: Boolean = true) {
+        // In einer Rundung ist nur das Quadrat in der Mitte überall frei.
+        val part = if (doc.round) 0.7f else 1f
+        val availH = (doc.h - 2 * doc.marginY) * part
+        val availW = (doc.w - 2 * doc.marginX) * part
+        val base = Element(doc.nextId(), kind)
+        // Auf großen Etiketten soll ein Code nicht gleich alles füllen.
+        val roomy = doc.wide || doc.upright
+        val code = if (roomy) minOf(availW, availH, 200f) else availH
         val e = renderer.fitSize(when (kind) {
             Kind.TEXT -> if (symbol != null) base.copy(text = symbol, font = SYMBOL_FONT, size = 64f, bold = true)
                 else base.copy(text = text, size = 40f)
-            Kind.QR -> base.copy(text = "https://", w = availH, h = availH, maxW = availH)
-            Kind.BARCODE -> base.copy(text = "12345678", w = availW, h = availH, maxW = availW)
+            Kind.QR -> room(base.copy(text = if (type == Code2D.ARUCO) "0" else "https://", code = type), doc)
+            Kind.BARCODE -> base.copy(text = "12345678", w = availW, h = if (roomy) minOf(availH, 100f) else availH, maxW = availW)
             Kind.IMAGE -> {
                 val h = minOf(availH, availW / aspect)
-                base.copy(image = image, w = h * aspect, h = h)
+                base.copy(image = image, w = h * aspect, h = h, dither = dither)
             }
             Kind.LINE -> base.copy(w = availW, h = 3f)
-            Kind.RECT -> base.copy(w = availW, h = availH)
+            Kind.TABLE -> {
+                val h = if (roomy) minOf(availH, 160f) else availH
+                val rows = if (h >= 120) 3 else 2
+                base.copy(w = availW, h = h, stroke = 2f).withGrid(Table.of(rows, 3, (h / rows * 0.55f).coerceIn(10f, 32f)))
+            }
+            Kind.RECT -> if (shape == null) base.copy(w = availW, h = availH) else {
+                val h = minOf(availH, availW) * if (roomy) 0.5f else 0.9f
+                base.copy(style = shape, h = h, w = if (shape == "" || shape == "oval") minOf(availW, h * 1.6f) else h)
+            }
         })
         // Mitwachsendes Band hat keinen freien Platz, dort kommt Neues ans Ende.
-        val x = if (doc.endless && doc.autoLength && doc.elements.isNotEmpty() && kind != Kind.LINE)
-            Layout.bounds(doc.elements.filter { it.kind != Kind.RECT }.ifEmpty { doc.elements }.map { it.box }).r + 8
-        else Layout.freeStart(e.w, doc.elements.map { it.box.x to it.box.r }, doc.w.toFloat(), doc.marginX.toFloat())
-        change(null, doc.copy(elements = doc.elements + e.copy(x = x, y = (doc.h - e.h) / 2)))
+        val end = if (doc.endless && doc.autoLength && doc.elements.isNotEmpty() && (kind != Kind.LINE || doc.upright))
+            Layout.bounds(doc.elements.filter { it.kind != Kind.RECT }.ifEmpty { doc.elements }.map { it.box }) else null
+        // Hohe Etiketten füllen sich von oben nach unten, schmale von links nach rechts.
+        val placed = if (roomy && (kind != Kind.RECT || shape != null)) {
+            val taken = doc.elements.filter { it.kind != Kind.RECT }.map { it.box.y to it.box.b }
+            e.copy(x = if (end != null && !doc.upright) end.r + 8 else (doc.w - e.w) / 2,
+                y = if (end != null && doc.upright) end.b + 8 else Layout.freeStart(e.h, taken, doc.h.toFloat(), doc.marginY.toFloat()))
+        } else e.copy(x = if (end != null) end.r + 8 else Layout.freeStart(e.w, doc.elements.map { it.box.x to it.box.r }, doc.w.toFloat(), doc.marginX.toFloat()),
+            y = (doc.h - e.h) / 2)
+        change(null, doc.copy(elements = doc.elements + placed))
         select(e.id)
     }
 
     /** Der Rahmen, den die Rahmengalerie ersetzt: der ausgewählte, sonst einer, der das ganze Etikett umfasst. */
-    val currentFrame get() = selected.singleOrNull()?.takeIf { it.kind == Kind.RECT }
-        ?: doc.elements.find { it.kind == Kind.RECT && !it.filled && it.w >= 0.8f * doc.w && it.h >= 0.8f * doc.h }
+    fun currentFrame(insert: Boolean) = selected.singleOrNull()?.takeIf { it.kind == Kind.RECT && !insert }
+        ?: (if (doc.round) 0.6f else 0.8f).let { p -> doc.elements.find { it.kind == Kind.RECT && !it.filled && it.w >= p * doc.w && it.h >= p * doc.h } }
 
     /** Tauscht den vorhandenen Rahmen oder legt einen neuen um das ganze Etikett, hinter alle anderen Elemente. */
-    fun setFrame(style: String) {
-        val old = currentFrame
+    fun setFrame(style: String, insert: Boolean) {
+        val old = currentFrame(insert)
         val e = old?.copy(style = style, filled = false) ?: Decor.around(doc, style)
-            .copy(id = (doc.elements.maxOfOrNull { it.id } ?: 0) + 1)
+            .copy(id = doc.nextId())
         change(null, doc.copy(elements = if (old == null) listOf(e) + doc.elements else doc.elements.map { if (it.id == e.id) e else it }))
         select(e.id)
     }
@@ -192,7 +288,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun duplicate() {
-        var id = doc.elements.maxOfOrNull { it.id } ?: 0
+        var id = doc.nextId() - 1
         val copies = doc.elements.filter { it.id in selection }.map { it.copy(id = ++id, x = it.x + 8, y = it.y + 8) }
             .let { list ->
                 val ids = doc.elements.filter { it.id in selection }.map { it.id }.zip(list.map { it.id }).toMap()
@@ -214,10 +310,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Größte Schrift, die in den Rand passt, danach zentriert. */
     fun fitText() = change(null, mapSelected { e ->
         if (e.kind != Kind.TEXT) return@mapSelected e
-        val maxW = doc.w - 2f * doc.marginX
-        val maxH = doc.h - 2f * doc.marginDots
+        val part = if (doc.round && e.boxed) 0.7f else 1f
+        val maxW = (doc.w - 2f * doc.marginX) * part
+        val maxH = (doc.h - 2f * doc.marginY) * part
         if (e.boxed) return@mapSelected renderer.fitSize(e.copy(x = (doc.w - maxW) / 2, y = (doc.h - maxH) / 2, w = maxW, h = maxH, tilt = 0f, maxSize = 400f))
-        renderer.fitInto(e, maxW, maxH, 400f).copy(maxW = 0f, maxH = 0f)
+        // In einer Rundung zählt das Rechteck, in dem dieser Text am größten wird.
+        val best = if (!doc.round) renderer.fitInto(e, maxW, maxH, 400f) else (8..19).map { k ->
+            val a = k / 20f
+            renderer.fitInto(e, minOf(maxW, (doc.paperW - 2f * doc.marginDots) * a), minOf(maxH, (doc.paperH - 2f * doc.marginDots) * kotlin.math.sqrt(1 - a * a)), 400f)
+        }.maxBy { it.size }
+        best.copy(maxW = 0f, maxH = 0f)
             .let { it.copy(x = (doc.w - it.w) / 2, y = (doc.h - it.h) / 2) }
     })
 
@@ -230,14 +332,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             // Platz für eine zweite Zeile, soweit das Etikett ihn hergibt.
             val b = renderer.toBox(e, doc)
             if (e.rot % 2 != 0) return@mapSelected renderer.fitSize(Layout.pin(b, b.copy(w = b.w * 2.2f), 0.5f, 0.5f))
-            val n = Layout.pin(b, b.copy(h = max(b.h, min(b.h * 2.2f, doc.h - 2f * doc.marginDots))), 0.5f, 0.5f)
-            renderer.fitSize(if (n.tilt != 0f) n else n.copy(y = max(doc.marginDots.toFloat(), min(n.y, doc.h - doc.marginDots - n.h))))
+            val n = Layout.pin(b, b.copy(h = max(b.h, min(b.h * 2.2f, doc.h - 2f * doc.marginY))), 0.5f, 0.5f)
+            renderer.fitSize(if (n.tilt != 0f) n else n.copy(y = max(doc.marginY.toFloat(), min(n.y, doc.h - doc.marginY - n.h))))
         })
     }
 
     /** Am Etikett (mit Rand) oder am zuerst gewählten Element ausrichten. */
     fun align(to: AlignTo, toLabel: Boolean) {
-        val m = doc.marginDots.toFloat()
+        val m = doc.marginY.toFloat()
         val label = Box(doc.marginX.toFloat(), m, doc.w - 2f * doc.marginX, doc.h - 2 * m)
         val ref = selected.firstOrNull() ?: return
         change(null, mapSelected {
@@ -254,15 +356,22 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Ob ein Größenwechsel Inhalte betrifft; 12, 14 und 15 mm Breite haben dieselbe Druckfläche. */
-    fun sizeAffectsContent(lengthMm: Int, tapeMm: Int) =
-        doc.elements.isNotEmpty() && Doc(lengthMm, tapeMm).let { it.w != doc.w || it.h != doc.h }
+    fun sizeAffectsContent(p: Paper) =
+        doc.elements.isNotEmpty() && (p.round != doc.round || read(p).let { o -> Doc(p.lengthMm, p.tapeMm, upright = p.upright).let { it.w != o.w || it.h != o.h } })
+
+    /**
+     * Das Etikett in der Leserichtung von [p]. Zwischen schmalen und breiten Etiketten behält der Inhalt seine Lage in
+     * Leserichtung, sonst dreht sich nur die Ansicht.
+     */
+    private fun read(p: Paper) = if (isWide(p.tapeMm) == doc.wide) doc.turned(p.upright) else doc
 
     fun setLabel(p: Paper, marginDots: Int, adapt: Boolean) {
-        val o = doc.copy(endless = p.endless, autoLength = p.endless && p.autoLength)
+        rememberSize(p)
+        val o = read(p).copy(endless = p.endless, autoLength = p.endless && p.autoLength)
         val (lengthMm, tapeMm) = p
-        if (adapt) return change(null, renderer.adapt(o, lengthMm, tapeMm).copy(marginDots = marginDots))
-        val n = o.copy(lengthMm = lengthMm, tapeMm = tapeMm, marginDots = marginDots)
-        val m = o.marginDots.toFloat()
+        if (adapt) return change(null, renderer.adapt(o, lengthMm, tapeMm, p.upright, p.round).copy(marginDots = marginDots))
+        val n = o.copy(lengthMm = lengthMm, tapeMm = tapeMm, marginDots = marginDots, upright = p.upright, round = p.round)
+        val m = o.marginY.toFloat()
         change(null, n.copy(elements = o.elements.map {
             val b = it.box
             it.copy(
@@ -270,6 +379,105 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 y = it.y - b.y + Layout.reanchor(b.y, b.h, b.h, o.h.toFloat(), n.h.toFloat(), m, 0f),
             )
         }))
+    }
+
+    // ---- Tabelle ------------------------------------------------------------------------------
+
+    /** Gewählte Zellen der einzelnen gewählten Tabelle; vor Gebrauch über [Table.whole] auf ganze Zellen bringen. */
+    var cells by mutableStateOf(CellRange(0, 0))
+        private set
+    /** Zelle, von der aus die Auswahl wächst. */
+    private var cellStart = 0 to 0
+    val table get() = selected.singleOrNull()?.takeIf { it.kind == Kind.TABLE && it.table != null }
+
+    /** Punkt des Etiketts in der ungedrehten Tabelle. */
+    private fun inTable(e: Element, x: Float, y: Float): Pair<Float, Float> {
+        val (dx, dy) = Layout.turn(x - e.frame.cx, y - e.frame.cy, -e.rot * 90 - e.tilt)
+        return if (e.rot % 2 == 0) dx + e.w / 2 to dy + e.h / 2 else dx + e.h / 2 to dy + e.w / 2
+    }
+
+    private fun Element.across(row: Boolean) = if (row == (rot % 2 == 0)) h else w
+    private fun Element.stops(row: Boolean) = table!!.let { it.stops(if (row) it.rows else it.cols, across(row)) }
+
+    private fun cellAt(e: Element, x: Float, y: Float): Pair<Int, Int> {
+        val (lx, ly) = inTable(e, x, y)
+        fun find(stops: List<Float>, v: Float) = (stops.indexOfLast { it <= v }).coerceIn(0, stops.size - 2)
+        return find(e.stops(true), ly) to find(e.stops(false), lx)
+    }
+
+    /** Wählt die Zelle unter dem Punkt; mit [extend] alles von der ersten bis dorthin. */
+    fun pickCell(x: Float, y: Float, extend: Boolean = false) {
+        val at = cellAt(table ?: return, x, y)
+        if (!extend) cellStart = at else if (cells == CellRange(cells.top, cells.left)) cellStart = cells.top to cells.left
+        cells = CellRange(minOf(cellStart.first, at.first), minOf(cellStart.second, at.second), maxOf(cellStart.first, at.first), maxOf(cellStart.second, at.second))
+    }
+
+    fun allCells() { table?.table?.let { cells = CellRange(0, 0, it.rows.size - 1, it.cols.size - 1) } }
+
+    /** Trennlinie nahe am Punkt: ob sie zwischen Zeilen liegt und hinter der wievielten. */
+    fun borderAt(x: Float, y: Float, slop: Float): Pair<Boolean, Int>? {
+        val e = table ?: return null
+        val t = e.table!!
+        val (lx, ly) = inTable(e, x, y)
+        val (r, c) = cellAt(e, x, y)
+        return listOf(true, false).flatMap { row ->
+            val s = e.stops(row)
+            (1 until s.size - 1).filter { t.border(row, it - 1, if (row) c else r) }.map { i ->
+                val d = abs((if (row) ly else lx) - s[i])
+                // Auch in kleinen Zellen bleibt die Mitte zum Antippen und Verschieben frei.
+                Triple(row, i - 1, if (d <= minOf(slop, 0.3f * minOf(s[i] - s[i - 1], s[i + 1] - s[i]))) d else Float.MAX_VALUE)
+            }
+        }.minByOrNull { it.third }?.takeIf { it.third < Float.MAX_VALUE }?.let { it.first to it.second }
+    }
+
+    fun dragBorder(line: Pair<Boolean, Int>, dx: Float, dy: Float) {
+        val s = dragStart ?: return
+        val e = s.elements.find { it.id == selection.singleOrNull() } ?: return
+        val (row, i) = line
+        val by = Layout.turn(dx, dy, -e.rot * 90 - e.tilt).let { if (row) it.second else it.first }
+        doc = s.copy(elements = s.elements.map { if (it.id == e.id) it.copy(table = it.table?.drag(row, i, by, it.across(row))) else it })
+    }
+
+    /** Ändert die gewählten Zellen. */
+    fun editCells(key: String? = null, f: (Cell) -> Cell) = editTable(key) { it.edit(it.whole(cells), f) }
+    fun editTable(key: String? = null, f: (Table) -> Table) = edit(key?.let { "$it$cells" }) { e -> e.grid?.let { e.withGrid(f(it)) } ?: e }
+
+    /** Neue Größe nach dem Einfügen oder Löschen; auf dem Etikett bleibt die Tabelle dabei innerhalb des Rands. */
+    private fun reshape(row: Boolean, change: (Table) -> Pair<Table, Float>) {
+        val e = table ?: return
+        val (t, by) = change(e.grid ?: return)
+        if (by == 1f) return
+        val n = e.withGrid(t)
+        val high = row == (e.rot % 2 == 0)
+        val room = if (high) doc.h - 2f * doc.marginY else doc.w - 2f * doc.marginX
+        val old = e.across(row)
+        val size = minOf(old * by, maxOf(old, room))
+        fun start(at: Float, margin: Float) = if (at + size > margin + room) minOf(at, maxOf(margin, margin + room - size)) else at
+        val placed = when {
+            e.tilt != 0f -> Layout.pinFrame(e, if (high) n.copy(h = size) else n.copy(w = size), 0.5f, 0.5f)
+            high -> n.copy(h = size, y = start(e.y, doc.marginY.toFloat()))
+            else -> n.copy(w = size, x = start(e.x, doc.marginX.toFloat()))
+        }
+        change(null, mapSelected { renderer.fitSize(placed) })
+    }
+
+    /** Fügt vor Zeile oder Spalte [at] eine leere ein und wählt darin eine Zelle. */
+    fun insertCells(row: Boolean, at: Int) {
+        reshape(row) { it.insert(row, at) }
+        cells = if (row) CellRange(at, cells.left) else CellRange(cells.top, at)
+    }
+
+    fun removeCells(row: Boolean) {
+        reshape(row) { it.remove(row, it.whole(cells)) }
+        cells = CellRange(cells.top, cells.left)
+    }
+
+    /** Springt zur nächsten Zelle; hinter der letzten entsteht eine neue Zeile. */
+    fun nextCell(back: Boolean = false) {
+        val t = table?.table ?: return
+        val i = t.cells.indexOf(t.at(cells.top, cells.left)) + if (back) -1 else 1
+        if (i > t.cells.lastIndex) { if (t.rows.size < Table.MAX) { insertCells(true, t.rows.size); cells = CellRange(t.rows.size, 0) } }
+        else if (i >= 0) t.cells[i].let { cells = CellRange(it.row, it.col) }
     }
 
     // ---- Ziehen -------------------------------------------------------------------------------
@@ -292,17 +500,24 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun beginDrag() { dragStart = doc }
 
+    /** Wird gerade verschoben (nicht vergrößert oder gedreht)? */
+    var moving by mutableStateOf(false)
+        private set
+    /** Der Finger ist beim Verschieben über dem Papierkorb. */
+    var overTrash by mutableStateOf(false)
+
     /** dx/dy zählen ab Beginn der Geste, so löst sich ein eingerastetes Element beim Weiterziehen. */
     fun dragMove(dx: Float, dy: Float, threshold: Float) {
         val s = dragStart ?: return
         val (moving, others) = s.elements.partition { it.id in selection }
         if (moving.isEmpty()) return
+        this.moving = true
         val b = Layout.bounds(moving.map { it.box })
         // Mindestens 1 mm bleibt sichtbar, damit nichts verloren geht.
         val nx = (b.x + dx).coerceIn(8 - b.w, s.w - 8f)
         val ny = (b.y + dy).coerceIn(8 - b.h, s.h - 8f)
         val snap = if (snapping) Layout.snapMove(
-            b.copy(x = nx, y = ny), others.map { it.box }, s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+            b.copy(x = nx, y = ny), others.map { it.box }, s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginY.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
         dragGuides = snap.guides.filter { if (it.vertical) !lockX else !lockY }
         val mx = if (lockX) 0f else nx - b.x + snap.dx
@@ -318,15 +533,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         var h = max(4f, e.h + ly)
         val snap = if (snapping && e.tilt == 0f) Layout.snapResize(
             Box(e.x, e.y, w, h), s.elements.filter { it.id != e.id }.map { it.box },
-            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginY.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
         w += snap.dx; h += snap.dy
         val factor = max(w / e.w, h / e.h)
         val odd = e.rot % 2 != 0
         val n = renderer.fitSize(when (e.kind) {
             Kind.TEXT -> if (e.boxed) e.copy(w = max(16f, w), h = max(10f, h)) else e.copy(size = (e.size * factor).coerceIn(6f, 400f), maxW = 0f, maxH = 0f)
-            Kind.QR -> e.copy(maxW = e.w * factor)
+            Kind.QR -> e.copy(maxW = (if (odd) e.h else e.w) * factor, maxH = 0f)
             Kind.IMAGE -> e.copy(w = e.w * factor, h = e.h * factor)
+            Kind.RECT -> if (e.style in Decor.ROUND) e.copy(w = e.w * factor, h = e.h * factor) else e.copy(w = w, h = h)
             Kind.BARCODE -> e.copy(w = w, h = h, maxW = if (odd) h else w)
             Kind.LINE -> if (odd) e.copy(h = h) else e.copy(w = w)
             else -> e.copy(w = w, h = h)
@@ -344,7 +560,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         var h = max(10f, (if (odd) e.w else e.h) + down)
         val snap = if (snapping && e.rot == 0 && e.tilt == 0f) Layout.snapResize(
             Box(e.x, e.y, e.w, h), s.elements.filter { it.id != e.id }.map { it.box },
-            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginY.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
         h = max(10f, h + snap.dy)
         val n = renderer.fitSize(Layout.pin(e, if (odd) e.copy(w = h) else e.copy(h = h), 0.5f, 0f))
@@ -365,7 +581,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         var w = max(16f, (if (odd) e.h else e.w) + Layout.turn(dx, dy, -e.rot * 90 - e.tilt).first)
         val snap = if (snapping && upright) Layout.snapResize(
             Box(e.x, e.y, w, e.h), s.elements.filter { it.id != e.id }.map { it.box },
-            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginDots.toFloat(), threshold,
+            s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginY.toFloat(), threshold,
         ) else Snap(0f, 0f, emptyList())
         w = max(16f, w + snap.dx)
         var n = if (odd) e.copy(h = w) else e.copy(w = w)
@@ -389,18 +605,54 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         doc = s.copy(elements = s.elements.map { if (it.id == e.id) Layout.rotated(it, deg) else it })
     }
 
+    /**
+     * Bewegt ein Ende einer Linie, das andere bleibt liegen. Mit Einrasten verläuft sie waagrecht oder senkrecht und das Ende
+     * hält an Kanten und Mitten an, ohne geht jede Richtung.
+     */
+    fun dragLineEnd(first: Boolean, dx: Float, dy: Float, threshold: Float) {
+        val s = dragStart ?: return
+        val e = s.elements.find { it.id == selection.singleOrNull() } ?: return
+        val half = Layout.turn((if (e.rot % 2 == 0) e.w else e.h) / 2, 0f, e.rot * 90 + e.tilt)
+        val side = if (first) -1 else 1
+        val fx = e.frame.cx - side * half.first; val fy = e.frame.cy - side * half.second
+        // Etwas über den Rand hinaus, damit auch schräge dicke Linien bis an die Kante reichen.
+        var x = (e.frame.cx + side * half.first + dx).coerceIn(-24f, s.w + 24f)
+        var y = (e.frame.cy + side * half.second + dy).coerceIn(-24f, s.h + 24f)
+        var guides = emptyList<Guide>()
+        if (snapping) {
+            val level = abs(x - fx) >= abs(y - fy)
+            if (level) y = fy else x = fx
+            val snap = Layout.snapMove(Box(x, y, 0f, 0f), s.elements.filter { it.id != e.id }.map { it.box }, s.w.toFloat(), s.h.toFloat(), s.marginX.toFloat(), s.marginY.toFloat(), threshold)
+            if (level) x += snap.dx else y += snap.dy
+            guides = snap.guides.filter { it.vertical == level }
+        }
+        val length = kotlin.math.hypot(x - fx, y - fy)
+        if (length < 4) return
+        val angle = Math.toDegrees(kotlin.math.atan2((y - fy) * side, (x - fx) * side).toDouble()).toFloat()
+        val n = renderer.fitSize(e.copy(rot = 0, tilt = 0f, w = length))
+        dragGuides = guides
+        doc = s.copy(elements = s.elements.map {
+            if (it.id == e.id) Layout.rotated(n.copy(x = (x + fx - n.w) / 2, y = (y + fy - n.h) / 2), if (snapping) (angle / 90).roundToInt() * 90f else angle) else it
+        })
+    }
+
     /** Verwirft die laufende Geste. */
     fun cancelDrag() {
         doc = dragStart ?: return
         dragStart = null
+        moving = false
+        overTrash = false
         dragGuides = emptyList()
     }
 
-    fun endDrag() {
+    /** [dropped]: Der Finger wurde losgelassen; über dem Papierkorb löscht das die Auswahl. */
+    fun endDrag(dropped: Boolean = true) {
         val s = dragStart ?: return
-        dragStart = null
-        dragGuides = emptyList()
         val d = doc
+        val trash = dropped && overTrash
+        cancelDrag()
+        // „Rückgängig“ bringt das Element an seinen alten Platz zurück.
+        if (trash) return delete()
         doc = s
         change(null, d)
     }
@@ -460,18 +712,26 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Größe für den Vorlagenfilter: die eingelegte Rolle, sonst die des aktuellen Etiketts. */
-    val templateSize get() = roll ?: (doc.lengthMm to doc.tapeMm)
+    private val templatePaper get() = if (screen == Screen.EDITOR) doc.paper else rollPaper ?: doc.paper
+    val templateSize get() = templatePaper.let { it.lengthMm to it.tapeMm }
+
+    /** Ob Vorlagen für ein rundes Etikett gebraucht werden. */
+    val templateRound get() = templatePaper.round
+    private var roundTemplates: Pair<Int, Int>? = null
 
     fun loadTemplates(sizes: List<Pair<Int, Int>>) {
         val lang = str(R.string.lang)
-        if (lang != templateLang) { templateLang = lang; templates = emptyMap() }
+        val mine = templateSize
+        // Nur die eigene Größe wird rund gesetzt; wechselt sie, gelten die alten Entwürfe nicht mehr.
+        val round = mine.takeIf { templateRound }
+        if (lang != templateLang || round != roundTemplates) { templateLang = lang; roundTemplates = round; templates = emptyMap() }
         val before = templateJob
         templateJob = viewModelScope.launch {
             before?.join()
             for (s in sizes) {
-                if (s in templates || lang != templateLang) continue
-                val list = withContext(Dispatchers.Default) { Templates.build(renderer, lang, s.first, s.second) }
-                if (lang == templateLang) templates = templates + (s to list)
+                if (s in templates || lang != templateLang || round != roundTemplates) continue
+                val list = withContext(Dispatchers.Default) { Templates.build(renderer, lang, s.first, s.second, s == round) }
+                if (lang == templateLang && round == roundTemplates) templates = templates + (s to list)
             }
         }
     }
@@ -497,12 +757,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Reiter, den die Bibliothek nach einem Import zeigen soll. */
     var showTab by mutableStateOf<Int?>(null)
 
-    fun export(uri: Uri, label: Exchange.Label) {
+    fun export(uri: Uri, label: Exchange.Label) = write(uri, label) { Exchange.write(it, label, renderer.imageDir, fonts) }
+    fun exportPng(uri: Uri, label: Exchange.Label) = write(uri, label) { Drawing.png(renderer, label.doc).compress(Bitmap.CompressFormat.PNG, 100, it) }
+    fun exportSvg(uri: Uri, label: Exchange.Label) = write(uri, label) { it.write(Drawing.svg(renderer, label.doc).toByteArray()) }
+
+    private fun write(uri: Uri, label: Exchange.Label, body: (java.io.OutputStream) -> Unit) {
         viewModelScope.launch {
             val r = runCatching {
-                withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { Exchange.write(it, label, renderer.imageDir, fonts) }
-                }
+                withContext(Dispatchers.IO) { getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use(body) }
             }
             val text = if (r.isSuccess) str(R.string.exported, label.name) else str(R.string.export_failed)
             exchangeNote = text to r.isFailure
@@ -613,16 +875,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Etikett, dessen Maße nicht zur aktuellen Größe passen; wartet auf die Antwort im Dialog. */
-    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>)
+    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>, val round: Boolean)
 
     var opening by mutableStateOf<Opening?>(null)
         private set
 
     private fun open(d: Doc, name: String?) {
         val r = onRoll(d)
-        val length = if (roll != null && rollEndless) d.lengthMm else templateSize.first
-        if (r.lengthMm == length && r.tapeMm == templateSize.second || d.elements.isEmpty()) load(r, name)
-        else opening = Opening(d, name, length to templateSize.second)
+        val length = if (templatePaper.endless) d.lengthMm else templateSize.first
+        if (fitsRoll(d) && d.round == (rollPaper?.round == true) || r.lengthMm == length && r.tapeMm == templateSize.second && (r.round || !templateRound) || d.elements.isEmpty()) load(r, name)
+        else opening = Opening(d, name, length to templateSize.second, templateRound)
     }
 
     /** [adapt] = null bricht ab. Angepasstes gilt als geändert, das Original bleibt bis zum Speichern erhalten. */
@@ -631,7 +893,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         opening = null
         if (adapt == null) return
         load(o.doc, o.name)
-        if (adapt) change(null, onRoll(renderer.adapt(o.doc, o.size.first, o.size.second)))
+        if (adapt) change(null, onRoll(renderer.adapt(o.doc, o.size.first, o.size.second, round = o.round)))
     }
 
     fun openRecent(d: Doc) = open(d, null)
@@ -641,8 +903,11 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Leeres Etikett in der Größe der eingelegten Rolle. */
     fun newDoc() = load(
-        if (roll == null) Doc(doc.lengthMm, doc.tapeMm, doc.marginDots, endless = doc.endless, autoLength = doc.autoLength)
-        else Doc(roll!!.first, roll!!.second, doc.marginDots, endless = rollEndless, autoLength = rollAuto), null)
+        rollPaper.let { r ->
+            if (r == null) doc.copy(elements = emptyList())
+            else Doc(r.lengthMm, r.tapeMm, doc.marginDots, endless = r.endless, autoLength = r.autoLength,
+                upright = if (r.tapeMm == doc.tapeMm) doc.upright else r.upright, round = r.round)
+        }, null)
 
     fun goHome() { selection = emptyList(); screen = Screen.HOME; save() }
 
@@ -671,7 +936,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Übernimmt, was ohne Drucker eingestellt wurde. */
     private fun inheritRoll(d: Found) = prefs.edit {
         for (k in listOf("rollL", "rollT", "feed")) if (prefs.contains(k)) putInt(own(k, d), prefs.getInt(k, 0))
-        for (k in listOf("rollE", "rollA", "wasEndless")) if (prefs.contains(k)) putBoolean(own(k, d), prefs.getBoolean(k, false))
+        for (k in listOf("rollE", "rollA", "rollR", "wasEndless")) if (prefs.contains(k)) putBoolean(own(k, d), prefs.getBoolean(k, false))
     }
 
     /** Baugleiche Drucker melden denselben Namen, dann hilft das Ende der Adresse. */
@@ -680,7 +945,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Zuletzt eingelegtes Papier eines Druckers. */
     fun paperOf(d: Found?): Paper? = prefs.getInt(own("rollL", d), 0).takeIf { it > 0 }?.let {
-        Paper(it, prefs.getInt(own("rollT", d), 12), prefs.getBoolean(own("rollE", d), false), prefs.getBoolean(own("rollA", d), false))
+        Paper(it, prefs.getInt(own("rollT", d), 12), prefs.getBoolean(own("rollE", d), false), prefs.getBoolean(own("rollA", d), false),
+            round = prefs.getBoolean(own("rollR", d), false))
     }
 
     // ---- Eingelegte Rolle ---------------------------------------------------------------------
@@ -690,7 +956,21 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         private set
     val roll get() = rollPaper?.let { it.lengthMm to it.tapeMm }
     val rollEndless get() = rollPaper?.endless == true
-    private val rollAuto get() = rollPaper?.autoLength == true
+
+    /** Zuletzt gewählte Größen, neueste zuerst. */
+    var recentSizes by mutableStateOf(prefs.getString("sizes", null).orEmpty().split(' ').mapNotNull { s ->
+        s.split('x').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 && it[0] in Layout.LENGTHS && it[1] in Layout.TAPES }?.let { it[0] to it[1] }
+    })
+        private set
+
+    private fun rememberSize(p: Paper) {
+        if (p.endless) return
+        recentSizes = (listOf(p.lengthMm to p.tapeMm) + recentSizes).distinct().take(6)
+        prefs.edit { putString("sizes", recentSizes.joinToString(" ") { "${it.first}x${it.second}" }) }
+    }
+
+    /** Ob das Etikett überhaupt in den gewählten Drucker passt. */
+    val fitsPrinter get() = device.let { it == null || doc.tapeMm <= it.tapes.last }
 
     private fun fitsRoll(d: Doc) = roll?.let { (l, t) -> d.tapeMm == t && (rollEndless || d.lengthMm == l) } == true
     val rollMatches get() = doc.endless == rollEndless && fitsRoll(doc)
@@ -711,32 +991,35 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     private fun onRollReported(r: Niimbot.Roll) {
         val key = r.barcode to r.size
         if (reported.put(device?.address, key) == key) return
-        val known = r.barcode?.let { prefs.getString("label@$it", null) }?.split("x")?.mapNotNull { it.toIntOrNull() }
+        val stored = r.barcode?.let { prefs.getString("label@$it", null) }
+        val known = stored?.split("x")?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == 2 }?.let { (l, t) -> l to t }
         val size = known ?: r.size
-        if (size != null) applyRoll(Paper(size.first, size.second))
+        if (size != null) applyRoll(Paper(size.first, size.second, round = stored?.endsWith("xr") == true))
         else if (r.barcode != null) { rollPaper = null; prefs.edit { remove(own("rollL")) } }
     }
 
     fun refreshRoll() { if (!printing) viewModelScope.launch { printer.refreshRoll() } }
 
     fun chooseRoll(p: Paper) {
+        rememberSize(p)
         applyRoll(p)
         val barcode = printer.info.value.roll?.barcode
-        if (barcode != null && !p.endless) prefs.edit { putString("label@$barcode", "${p.lengthMm}x${p.tapeMm}") }
+        if (barcode != null && !p.endless) prefs.edit { putString("label@$barcode", "${p.lengthMm}x${p.tapeMm}" + if (p.round) "xr" else "") }
     }
 
     private fun applyRoll(p: Paper) {
-        rollPaper = p.copy(autoLength = p.endless && p.autoLength)
+        rollPaper = p.copy(autoLength = p.endless && p.autoLength, upright = isWide(p.tapeMm))
         prefs.edit {
             putInt(own("rollL"), p.lengthMm); putInt(own("rollT"), p.tapeMm)
             putBoolean(own("rollE"), p.endless); putBoolean(own("rollA"), p.endless && p.autoLength)
+            putBoolean(own("rollR"), p.round)
         }
     }
 
     fun adaptToRoll() {
         val (l, t) = roll ?: return
-        change(null, onRoll(renderer.adapt(doc.copy(autoLength = false), if (rollEndless) doc.lengthMm else l, t)))
+        change(null, onRoll(renderer.adapt(doc.copy(autoLength = false), if (rollEndless) doc.lengthMm else l, t, round = rollPaper?.round == true)))
     }
 
     /** Leerer Vorschub nach dem Druck auf Endlosband in mm. */
@@ -745,28 +1028,89 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun chooseFeed(mm: Int) { feed = mm; prefs.edit { putInt(own("feed"), mm) } }
 
+    /** Ein Code ragt über den Rand des runden Etiketts und wäre nicht lesbar. */
+    val cutCode get() = doc.round && doc.elements.any { (it.kind == Kind.QR || it.kind == Kind.BARCODE) && !Layout.inOval(it.box, doc) }
+
     val openPlaceholders get() = doc.elements.filter { it.placeholder }
 
-    fun importImage(uri: Uri) {
+    init {
+        // Reste, falls die App während einer Seitenauswahl beendet wurde.
+        app.cacheDir.listFiles { f -> f.name.startsWith("import") && f.name.endsWith(".tmp") }?.forEach { it.delete() }
+    }
+
+    /** PDF mit mehreren Seiten, aus dem noch eine gewählt werden muss. */
+    var pdf by mutableStateOf<Pictures.Pdf?>(null)
+        private set
+
+    /** Fügt ein Foto, eine SVG- oder eine PDF-Datei als Bild ein. */
+    fun importImage(uri: Uri) = picture {
+        when (val p = Pictures.open(getApplication(), uri)) {
+            is Pictures.Pdf -> if (p.pages == 1) p.use { it.page(0) } else { withContext(Dispatchers.Main) { pdf?.close(); pdf = p }; null }
+            is Pictures.Ready -> p
+        }
+    }
+
+    /** Seite, aus der gerade ein Etikett geschnitten wird. */
+    var sheet by mutableStateOf<Sheet?>(null)
+        private set
+    /** Ob [sheet] aus dem Druckdialog einer anderen App kommt. */
+    var sheetPrinted = false
+        private set
+    private var visible = false
+
+    init { viewModelScope.launch { Inbox.file.collect { if (it != null && visible) takePrint() } } }
+
+    private fun takePrint() { Inbox.take(getApplication())?.let { openSheet(Uri.fromFile(it), it) } }
+
+    /** Öffnet eine PDF- oder Bilddatei zum Zuschneiden; [temp] wird danach gelöscht. */
+    fun openSheet(uri: Uri, temp: File? = null) {
+        viewModelScope.launch {
+            try {
+                val s = withContext(Dispatchers.IO) { try { Pictures.open(getApplication(), uri, 3200) } finally { temp?.delete() } }
+                closeSheet()
+                sheetPrinted = temp != null
+                sheet = Sheet(s, rollPaper?.takeIf { it.tapeMm >= 40 } ?: Paper(150, 100))
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { sheetFailed() } catch (_: OutOfMemoryError) { sheetFailed() }
+        }
+    }
+
+    private fun sheetFailed() { closeSheet(); android.widget.Toast.makeText(getApplication(), R.string.cut_failed, android.widget.Toast.LENGTH_LONG).show() }
+
+    /** Führt einen Schritt des Zuschnitts aus; eine kaputte Datei schließt ihn. */
+    suspend fun guard(step: suspend () -> Unit) {
+        try { step() } catch (e: CancellationException) { throw e } catch (_: Exception) { sheetFailed() } catch (_: OutOfMemoryError) { sheetFailed() }
+    }
+
+    fun closeSheet() { val s = sheet ?: return; sheet = null; viewModelScope.launch(Dispatchers.IO) { s.close() } }
+
+    /** Übernimmt den Ausschnitt als neues Etikett. */
+    fun finishSheet() {
+        val s = sheet ?: return
+        val image = s.result?.image ?: return
+        viewModelScope.launch {
+            val name = "${UUID.randomUUID()}.png"
+            runCatching { withContext(Dispatchers.IO) { File(renderer.imageDir, name).outputStream().use { Sheet.bitmap(image).compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+                .onSuccess { s.doc(name)?.let { d -> closeSheet(); load(d, null); select(null as Long?) } }.onFailure { sheetFailed() }
+        }
+    }
+
+    /** null bricht die Auswahl ab. */
+    fun pickPage(page: Int?) {
+        val p = pdf ?: return
+        pdf = null
+        if (page == null) viewModelScope.launch(Dispatchers.IO) { p.close() } else picture { p.use { it.page(page) } }
+    }
+
+    private fun picture(read: suspend () -> Pictures.Ready?) {
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    val cr = getApplication<Application>().contentResolver
-                    var bmp = if (Build.VERSION.SDK_INT >= 28) {
-                        ImageDecoder.decodeBitmap(ImageDecoder.createSource(cr, uri)) { d, info, _ ->
-                            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                            val f = max(1f, max(info.size.width, info.size.height) / 1000f)
-                            d.setTargetSize(max(1, (info.size.width / f).toInt()), max(1, (info.size.height / f).toInt()))
-                        }
-                    } else @Suppress("DEPRECATION") MediaStore.Images.Media.getBitmap(cr, uri)
-                    val f = max(bmp.width, bmp.height) / 1000f
-                    if (f > 1) bmp = Bitmap.createScaledBitmap(
-                        bmp, max(1, (bmp.width / f).toInt()), max(1, (bmp.height / f).toInt()), true)
+                    val r = read() ?: return@withContext null
                     val name = "${UUID.randomUUID()}.png"
-                    File(renderer.imageDir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    name to bmp.width.toFloat() / bmp.height
+                    File(renderer.imageDir, name).outputStream().use { r.bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    name to r
                 }
-            }.onSuccess { (name, aspect) -> add(Kind.IMAGE, name, aspect) }
+            }.onSuccess { it?.let { (name, r) -> add(Kind.IMAGE, name, r.bitmap.width.toFloat() / r.bitmap.height, dither = r.dither) } }
                 .onFailure { message = str(R.string.image_failed) }
         }
     }
@@ -865,11 +1209,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Im Hintergrund nach zwei Minuten trennen, damit andere Geräte den Drucker nutzen können. */
     fun onBackground() {
+        visible = false
         save()
         idleJob = viewModelScope.launch { delay(120_000); if (!printing) disconnect() }
     }
 
-    fun onForeground() { idleJob?.cancel() }
+    fun onForeground() { idleJob?.cancel(); visible = true; takePrint() }
 
     override fun onCleared() { printer.disconnect() }
 
@@ -907,7 +1252,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun stopScan() { scanJob?.cancel(); scanJob = null; scanning = false }
 
     fun print(copies: Int) {
-        if (!rollMatches || openPlaceholders.isNotEmpty() || doc.elements.isEmpty()) return
+        if (!rollMatches || !fitsPrinter || openPlaceholders.isNotEmpty() || doc.elements.isEmpty()) return
         val label = doc
         val now = ZonedDateTime.now()
         // Zählt das Etikett, ist jedes Exemplar ein eigenes Druckbild.
@@ -916,8 +1261,21 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             printError = str(R.string.field_unprintable)
             return
         }
-        send(pages, if (hasCounter) 1 else copies) { countPrint() }
+        send(pages, if (hasCounter) 1 else copies, { countJob() }) { countPrint() }
     }
+
+    var askRating by mutableStateOf(false)
+        private set
+
+    /** Zählt fertige Druckaufträge für die Bitte um eine Bewertung. */
+    fun countJob(store: String? = Rating.store(getApplication())) {
+        val n = prefs.getInt("prints", 0) + 1
+        prefs.edit { putInt("prints", n) }
+        if (Rating.due(n, store, prefs.getBoolean("rated", false))) askRating = true
+    }
+
+    /** [done]: nie wieder fragen. */
+    fun closeRating(done: Boolean) { askRating = false; if (done) prefs.edit { putBoolean("rated", true) } }
 
     val hasFields get() = doc.elements.any { Fields.find(it.text).isNotEmpty() }
     val hasCounter get() = doc.elements.any { e -> Fields.find(e.text).any { it.type == Fields.Type.COUNTER } }
@@ -965,8 +1323,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         setPrintOptions(x = offsetX + r.x * f, y = offsetY + r.y * f, lean = skew + r.skew)
     }
 
-    /** [onDone] folgt nach jeder fertig gedruckten Seite. */
-    private fun send(pages: List<Doc>, copies: Int, onDone: () -> Unit) {
+    /** [onDone] folgt nach jeder fertig gedruckten Seite, [onEnd] nach dem ganzen Auftrag. */
+    private fun send(pages: List<Doc>, copies: Int, onEnd: () -> Unit = {}, onDone: () -> Unit) {
         val d = device ?: return
         if (printing) return
         stopScan()
@@ -978,12 +1336,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 val mode = if (!d.phomemo) printed.endless else if (printed.endless) true else if (prefs.getBoolean(own("wasEndless"), false)) false else null
                 if (mode == true && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), true) }
                 pages.forEachIndexed { i, page ->
-                    val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0)
+                    // NIIMBOT und TSPL bekommen das Bild in Etikettbreite, die anderen immer in Kopfbreite.
+                    val head = d.row(page.tapeMm)
+                    val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0, head, d.shift)
+                    if (data.size / (head / 8) > d.maxRows) throw java.io.IOException(str(R.string.too_long, Units.length(d.maxRows / DOTS_PER_MM)))
                     printer.print(d, data, copies, mode, page.tapeMm) { progress = (i + it) / pages.size }
                     if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), false) }
                     onDone()
                 }
                 message = str(R.string.printed)
+                onEnd()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -1,5 +1,7 @@
 package de.ashberg.labeldroid
 
+import kotlin.math.max
+
 /** Eingebaute Vorlage. */
 class Template(val name: String, val category: Int, val doc: Doc)
 
@@ -10,18 +12,19 @@ class Template(val name: String, val category: Int, val doc: Doc)
  */
 object Templates {
     val OFFICE = R.string.cat_office
-    val BIRTHDAY = R.string.cat_birthday
+    val PARTY = R.string.cat_party
+    val PERSONAL = R.string.cat_personal
     val XMAS = R.string.cat_xmas
     val JAR = R.string.cat_jar
     val CABLE = R.string.cat_cable
-    val CATEGORIES = listOf(OFFICE, CABLE, BIRTHDAY, XMAS, JAR)
+    val CATEGORIES = listOf(OFFICE, CABLE, PERSONAL, PARTY, XMAS, JAR)
 
-    fun build(r: Renderer, lang: String, lengthMm: Int, tapeMm: Int): List<Template> =
-        Builder(r, lang, Doc(lengthMm, tapeMm)).apply { office(); cables(); birthday(); xmas(); jars() }.out
+    fun build(r: Renderer, lang: String, lengthMm: Int, tapeMm: Int, round: Boolean = false): List<Template> =
+        Builder(r, lang, Doc(lengthMm, tapeMm, upright = isWide(tapeMm), round = round)).apply { all() }.out
 
     /** Vorlagentexte ohne Übersetzung; der Gerätetest erwartet eine leere Liste. */
     fun untranslated(r: Renderer, lang: String = "en"): Set<String> =
-        Builder(r, lang, Doc()).apply { office(); cables(); birthday(); xmas(); jars() }.missing
+        listOf(Doc(), Doc(50, 50, upright = true), Doc(50, 50, upright = true, round = true)).flatMapTo(mutableSetOf()) { d -> Builder(r, lang, d).apply { all() }.missing }
 
     /** Englisch steht im Programm, die übrigen Sprachen in assets/templates: je Zeile der deutsche Text, ein Tabulator, die Übersetzung. */
     private fun texts(r: Renderer, lang: String): Map<String, String> = if (lang == "en") TemplatesEn.TEXTS else
@@ -52,7 +55,33 @@ object Templates {
     /** Kleinste Schrift in Punkten, die gedruckt noch gut lesbar ist (gut 1,3 mm). */
     const val MIN_SIZE = 11f
 
-    private class Builder(val r: Renderer, val lang: String, val base: Doc) {
+    /** Inventarvorlage: „[label] [value]“ steht als Text da, der Code hängt den Wert an [address]. */
+    internal class Stock(val name: String, val label: String, val value: String, val below: String, val third: String, val address: String)
+    internal val STOCK = listOf(
+        Stock("Produkt mit QR", "Produkt:", "4711", "~Bezeichnung", "~Hersteller", "https://example.com/product/"),
+        Stock("Inventar mit QR", "Inventar-Nr.:", "{counter:0001}", "~Eigentum von …", "~Standort", "https://example.com/inventory/"),
+        Stock("Gerät mit QR", "Seriennr.:", "SN-12345", "~Gerät", "~Standort", "https://example.com/device/"),
+        Stock("Lagerplatz mit QR", "Lagerplatz:", "A-01-03", "~Inhalt", "~Menge", "https://example.com/storage/"),
+    )
+
+    /** Kunstvolle Etiketten; [bend] und [line] gelten nur, wo genug Platz ist. */
+    internal class Ornate(val name: String, val frame: String, val top: String, val main: String, val last: String, val font: String, val small: String,
+        val line: String, val bend: Float = 0f, val bold: Boolean = false)
+    internal val ORNATE = listOf(
+        Ornate("Feigensenf", "filigree", "Hausgemacht", "Feigensenf", "~Füllmenge", "berkshireswash", "zillaslab", "knot"),
+        Ornate("Rosmarin", "acanthus", "Getrocknete Kräuter", "Rosmarin", "~Füllmenge", "cinzel", "josefinsans", "leaf", 70f, true),
+        Ornate("Olivenöl", "victorian", "Kalt gepresst", "Olivenöl", "~Füllmenge", "limelight", "poiretone", "leaf", 55f),
+        Ornate("Lavendelseife", "acanthus", "Handgemachte Seife", "Lavendel", "~Datum", "greatvibes", "cinzel", "swirl"),
+        Ornate("Duftkerze", "filigree", "Duftkerze", "Vanille & Zimt", "~Brenndauer", "cinzeldecorative", "josefinsans", "diamond", 0f, true),
+        Ornate("Rosen-Badesalz", "victorian", "Badesalz", "Rosenblüten", "~Füllmenge", "parisienne", "playfairdisplay", "knot"),
+        Ornate("Meersalz", "filigree", "Grobes", "Meersalz", "~Füllmenge", "uncialantiqua", "zillaslab", "knot", 45f),
+        Ornate("Trinkschokolade", "acanthus", "Feine", "Trinkschokolade", "~Füllmenge", "lobster", "raleway", "swirl"),
+        Ornate("Hauslikör", "victorian", "Nach altem Rezept", "Hauslikör", "~Jahrgang", "rye", "specialelite", "diamond", 50f),
+        Ornate("Aus eigener Ernte", "acanthus", "Aus eigener Ernte", "~Sorte", "~Jahrgang", "abrilfatface", "courgette", "leaf"),
+    )
+    private const val INSET = 4f
+
+    internal class Builder(val r: Renderer, val lang: String, val base: Doc) {
         /** Seitlicher Rand; alle x-Werte zählen ab dort. */
         private val side = if (base.w < 220) 5 else 9
         private val W = base.w - 2 * side
@@ -84,7 +113,7 @@ object Templates {
                 if (e.x <= 0f) { x = 0f; w += side }
                 if (e.x + e.w >= W) w += side
             }
-            els += e.copy(id = els.size + 1L, x = x, w = w)
+            els += framed(e.copy(id = els.size + 1L, x = x, w = w))
         }
 
         fun t(name: String, frame: String? = null, stroke: Float = 3f, f: () -> Unit) {
@@ -108,11 +137,119 @@ object Templates {
             val text = tr(s.removePrefix("~"))
             val e = r.fitInto(
                 Element(0, Kind.TEXT, text = text, refs = links(text), rot = rot, font = letters[font] ?: font, bold = bold, white = white, align = align),
-                w.toFloat(), bh, 90f)
+                w.toFloat(), bh, max(90f, 90 * v))
             add(e.copy(
                 x = when (align) { HAlign.LEFT -> x.toFloat(); HAlign.CENTER -> x + (w - e.w) / 2; HAlign.RIGHT -> x + w - e.w },
                 y = y * v + (bh - e.h) / 2,
                 placeholder = s.startsWith("~"), maxW = w.toFloat(), maxH = bh, maxSize = e.size))
+        }
+
+        /** Bausteine für [TemplatesLarge]: Text und Code in passender Größe, noch ohne Platz. */
+        fun fit(s: String, font: String, bold: Boolean, white: Boolean, w: Float, h: Float, bend: Float = 0f): Element {
+            val text = tr(s.removePrefix("~"))
+            val e = r.fitInto(Element(0, Kind.TEXT, text = text, bend = bend, font = letters[font] ?: font, bold = bold, white = white), w, h, h * 1.6f)
+            return e.copy(placeholder = s.startsWith("~"), maxW = w, maxH = h, maxSize = e.size)
+        }
+        /** Text aus übersetzter Bezeichnung und Beispielwert: „Produkt: 4711“. */
+        fun labelled(label: String, value: String, font: String, w: Float, h: Float): Element {
+            val e = r.fitInto(Element(0, Kind.TEXT, text = "${tr(label)} $value", font = letters[font] ?: font, bold = true), w, h, h * 1.6f)
+            return e.copy(maxW = w, maxH = h, maxSize = e.size)
+        }
+        /** Code mit einer Adresse, die das hinter der Bezeichnung [label] Stehende aus dem Element [id] übernimmt. */
+        fun lookup(address: String, id: Long, label: String, k: Float): Element {
+            val text = address + "{field:$id,${tr(label).length + 2}}"
+            return r.fitSize(Element(0, Kind.QR, w = k, h = k, text = text, refs = links(text), maxW = k))
+        }
+        /** Strichcode mit der Nummer, die im Element [id] hinter [label] steht. */
+        fun number(id: Long, label: String, w: Float, h: Float): Element {
+            val text = "{field:$id,${tr(label).length + 2}}"
+            return r.fitSize(Element(0, Kind.BARCODE, w = w, h = h, text = text, refs = links(text), maxW = w, caption = false))
+        }
+        val next get() = els.size + 1L
+        fun fitLine(style: String, w: Float, stroke: Float) = r.fitSize(Element(0, Kind.LINE, w = w, style = style, stroke = stroke))
+
+        fun code(content: String, k: Float) = r.fitSize(Element(0, Kind.QR, w = k, h = k, text = content, placeholder = true, maxW = k))
+        fun put(e: Element) { els += framed(e.copy(id = els.size + 1L)) }
+
+        /** Erreicht der Kopf die Seitenränder nicht, bekommen schwarze Flächen ringsum denselben weißen Rand. */
+        val edge = if (base.wide && base.paperW > base.w) INSET + (base.paperW - base.w) / 2f else 0f
+        private fun framed(e: Element): Element {
+            if (edge == 0f || e.kind != Kind.RECT || !e.filled || e.style != "") return e
+            var (x, y, r, b) = listOf(max(e.x, INSET), max(e.y, edge), minOf(e.x + e.w, base.w - INSET), minOf(e.y + e.h, base.h - edge))
+            if (base.round) {
+                // Ein Band endet dort, wo es den weißen Ring erreicht.
+                val d = max(kotlin.math.abs(y - base.h / 2f), kotlin.math.abs(b - base.h / 2f)) / (base.h / 2f - edge)
+                val half = (base.paperW / 2f - edge) * kotlin.math.sqrt(max(0f, 1 - d * d))
+                x = max(x, base.w / 2f - half); r = minOf(r, base.w / 2f + half)
+            }
+            return e.copy(x = x, y = y, w = r - x, h = b - y)
+        }
+        fun template(name: String, f: () -> Unit) = t(name, null, f = f)
+
+        fun all() {
+            if (base.round) return TemplatesLarge(this).circular()
+            if (base.wide) TemplatesLarge(this).rectangular() else small()
+            if (!base.wide) { inventory(); ornate() }
+            office(); cables(); party(); xmas(); jars()
+        }
+
+        /** Inventar für schmale Etiketten: Der Code öffnet die Adresse mit der Nummer, die daneben steht. */
+        private fun inventory() {
+            cat = OFFICE
+            for (i in STOCK) {
+                t(i.name) { stock(i, full, listOf(i.below)) }
+                t(variant(i.name, "3 Zeilen")) { stock(i, full, listOf(i.below, i.third)) }
+                t(variant(i.name, "klein")) { stock(i, 78 * v, listOf(i.below)) }
+            }
+        }
+
+        /** Seitenlänge eines Codes, der die ganze Höhe des Etiketts nutzt. */
+        private val full = base.h - 8f
+        fun variant(name: String, kind: String) = "#${tr(name)}, ${tr(kind)}"
+
+        private fun stock(i: Stock, k: Float, more: List<String>) {
+            val big = k == full
+            val x = k + if (narrow) 6 else if (big) 14 else 20
+            val tw = W - x - if (narrow) 0 else 4
+            val rows = if (more.size == 1) listOf(10f to 38f, 56f to 28f) else listOf(6f to 32f, 41f to 23f, 68f to 22f)
+            val (y, h) = rows[0]
+            val e = labelled(i.label, i.value, "archivonarrow", tw, h * v)
+            add(e.copy(x = x, y = y * v + (h * v - e.h) / 2, align = HAlign.LEFT))
+            val id = els.size.toLong()
+            for ((n, s) in more.withIndex()) txt(s, "archivonarrow", x.toInt(), rows[n + 1].first.toInt(), tw.toInt(), rows[n + 1].second.toInt(), HAlign.LEFT)
+            val q = lookup(i.address, id, i.label, k)
+            add(q.copy(x = (if (big) 0 else 4) + (k - q.w) / 2, y = (base.h - q.h) / 2))
+        }
+
+        /** Schmuckrahmen für schmale Etiketten. */
+        private fun ornate() {
+            cat = JAR
+            for (o in ORNATE) t(o.name, o.frame, 2f) {
+                val m = if (o.frame == "filigree") 38 else 46
+                if (narrow) { ptxt(o.main, o.font, 48, 22, 224, 32, bold = o.bold); ptxt(o.last, o.small, 60, 60, 200, 17) }
+                else { ptxt(o.top, o.small, m + 12, 13, 296 - 2 * m, 16); ptxt(o.main, o.font, m, 33, 320 - 2 * m, 30, bold = o.bold); ptxt(o.last, o.small, m + 12, 67, 296 - 2 * m, 16) }
+            }
+        }
+
+        /** Persönliches und Herzliches für schmale Etiketten; breite haben dafür eigene Entwürfe. */
+        private fun small() {
+            cat = PERSONAL
+            t("Dieses Buch gehört", "curls") { left("📚", "Dieses Buch gehört", "~Name", "dancingscript", "playfairdisplay") }
+            t("Dies gehört", "round") { left("⭐", "Dies gehört", "~Name", "fredoka") }
+            t("Eigentum von") { band("Eigentum von", "~Name", "oswald") }
+            t("Handgemacht von", "scallop") { left("🧶", "Handgemacht von", "~Name", "satisfy") }
+            t("Schulheft", "round") { split("~Name", "~Fach", "", "patrickhand") }
+            t("Brotdose", "dots") { left("🍎", "Brotdose von", "~Name", "sniglet") }
+            t("Fahrrad", "corners") { left("🚲", "Fahrrad von", "~Name", "righteous") }
+            t("Haustier", "round") { both("🐾", "🐾", "~Name", "~Telefon", "fredoka") }
+            cat = PARTY
+            t("Valentinstag", "dots") { both("❤", "❤", "Alles Liebe", "~Name", "dancingscript") }
+            t("Ich liebe dich") { block("❤", "Ich liebe dich", "~Name", "pacifico") }
+            t("Jahrestag", "deco") { both("🥂", "❤", "Zum Jahrestag", "~Name & Name", "limelight", "poiretone") }
+            t("Hochzeit", "curls") { both("💍", "💍", "~Name & Name", "~Datum", "greatvibes", "cinzel") }
+            t("Geburt", "scallop") { left("👶", "Willkommen", "~Name", "bubblegumsans") }
+            t("Taufe", "vintage") { split("Zur Taufe", "~Name", "swirl", "petitformalscript") }
+            t("Dankeschön", "scallop") { left("🌸", "Danke!", "~Name", "pacifico") }
         }
 
         private fun links(text: String) = Fields.links(text, els.associate { it.id to it.text })
@@ -187,10 +324,10 @@ object Templates {
         }
 
         fun qr(content: String, a: String, b: String, f1: String) {
-            val k = 78 * v
+            val k = full
             val e = r.fitSize(Element(0, Kind.QR, w = k, h = k, text = content, placeholder = true, maxW = k))
-            add(e.copy(x = 10 + (k - e.w) / 2, y = (base.h - e.h) / 2))
-            val x = (k + if (narrow) 10 else 26).toInt()
+            add(e.copy(x = 2 + (k - e.w) / 2, y = (base.h - e.h) / 2))
+            val x = (k + if (narrow) 10 else 20).toInt()
             txt(a, f1, x, 16, W - x - 8, 26, HAlign.LEFT, bold = true); txt(b, f1, x, 52, W - x - 8, 26, HAlign.LEFT)
         }
 
@@ -219,11 +356,11 @@ object Templates {
 
         /** Der Code enthält die Nummer daneben; davor lässt sich eine Adresse setzen. */
         fun coded(a: String, b: String, f1: String, f2: String) {
-            val k = 78 * v
-            val x = (k + if (narrow) 10 else 24).toInt()
+            val k = full
+            val x = (k + if (narrow) 8 else 18).toInt()
             txt(a, f1, x, 8, W - x - 6, 44, HAlign.LEFT, bold = true); txt(b, f2, x, 60, W - x - 6, 26, HAlign.LEFT)
             val e = r.fitSize(Element(0, Kind.QR, w = k, h = k, text = "{field:1}", refs = links("{field:1}"), maxW = k))
-            add(e.copy(x = 4 + (k - e.w) / 2, y = (base.h - e.h) / 2))
+            add(e.copy(x = (k - e.w) / 2, y = (base.h - e.h) / 2))
         }
 
         fun port(a: String, b: String, c: String, f1: String, f2: String, f3: String) {
@@ -273,8 +410,8 @@ object Templates {
             t("Nächste Prüfung", "double") { left("🔧", "Nächste Prüfung", "~MM / JJJJ", "oswald") }
         }
 
-        fun birthday() {
-            cat = BIRTHDAY
+        fun party() {
+            cat = PARTY
             t("Alles Gute", "scallop") { both("🎂", "🎁", "Alles Gute", "~Name", "lobster") }
             t("Happy Birthday", "dots") { both("🎈", "🎈", "Happy Birthday", "~Name", "pacifico", "fredoka") }
             t("Zahl groß", "round") { psym("🎉", 16, 20, 56, 56); ptxt("~30", "chewy", 82, 14, 100, 68); ptxt("Alles Gute!", "chewy", 192, 32, 110, 32, HAlign.LEFT) }

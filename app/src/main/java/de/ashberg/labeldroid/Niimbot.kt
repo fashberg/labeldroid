@@ -10,7 +10,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 
 /**
- * Protokoll der NIIMBOT-Drucker der D-Serie, nach niimbluelib (MIT, https://github.com/MultiMote/niimbluelib).
+ * Protokoll der NIIMBOT-Drucker der D-Serie sowie von B1 und B21, nach niimbluelib (MIT, https://github.com/MultiMote/niimbluelib).
  * Die Klasse kennt kein Bluetooth: [send] verschickt ein Paket, [receive] bekommt alles, was der Drucker meldet.
  */
 class Niimbot(private val send: suspend (ByteArray) -> Unit) {
@@ -23,7 +23,7 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     class Packet(val cmd: Int, val data: ByteArray, val chunk: Int = 0)
 
     /** Die Modelle unterscheiden sich im Ablauf des Drucks; Namen wie in niimbluelib. */
-    enum class Task { D11_V1, D110, B1, D110M_V4 }
+    enum class Task { D11_V1, D110, B1, D110M_V4, B21_V1, B21_L2B }
 
     data class Model(val name: String, val dpi: Int, val density: Int)
 
@@ -127,7 +127,8 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     /** null, wenn der Drucker nichts über die Rolle weiß. */
     suspend fun roll(): Roll? {
         val tag = tag()
-        val size = optional { ask(0x59, bytes(1), setOf(0x69)) }?.let(::paperSize)
+        val tapes = if (details?.let { isB(it.id) } == true) Layout.WIDE else Layout.NARROW
+        val size = optional { ask(0x59, bytes(1), setOf(0x69)) }?.let { paperSize(it, tapes) }
         return if (tag == null && size == null) null else (tag ?: Roll()).copy(size = size)
     }
 
@@ -155,24 +156,54 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
 
     // ---- Drucken ------------------------------------------------------------------------------
 
-    /** [raster]: Zeilen zu 96 Punkten bei 203 dpi, siehe [PrintEncoder.raster]. */
-    suspend fun print(raster: ByteArray, copies: Int, onProgress: (Float) -> Unit) {
+    /** [raster]: Zeilen zu [dots] Punkten bei 203 dpi, siehe [PrintEncoder.raster]. */
+    suspend fun print(raster: ByteArray, copies: Int, dots: Int = HEAD_DOTS, onProgress: (Float) -> Unit) {
         val d = details ?: throw Failure(Failure.TIMEOUT)
-        val image = image(raster, d.model.dpi)
-        val rows = rowPackets(image, d.headDots)
+        val image = image(raster, d.model.dpi, dots)
+        val b21 = d.task == Task.B21_V1 || d.task == Task.B21_L2B
+        val rows = rowPackets(image, if (b21) 0 else d.headDots, check = b21)
         pageIndex.value = 0
         try {
             val density = suspend { ask(0x21, bytes(d.model.density), setOf(0x31)) }
             val label = suspend { ask(0x23, bytes(LABEL_WITH_GAPS), setOf(0x33)) }
             if (d.task == Task.D110M_V4) { label(); density() } else { density(); label() }
             ask(0x01, when (d.task) {
-                Task.D11_V1, Task.D110 -> bytes(1)
+                Task.D11_V1, Task.D110, Task.B21_V1, Task.B21_L2B -> bytes(1)
                 Task.B1 -> w(copies) + bytes(0, 0, 0, 0, 0)
                 Task.D110M_V4 -> w(copies) + bytes(0, 0, 0, 0, 0, 1, 0)
             }, setOf(0x02))
 
             val size = w(image.rows) + w(image.cols)
             suspend fun page(cmd: Int, data: ByteArray, answer: Int) = ask(cmd, data, setOf(answer), PAGE_TIMEOUT)
+            /** Fragt, bis der Drucker zustimmt. */
+            suspend fun until(cmd: Int, answer: Int, tries: Int): Boolean {
+                repeat(tries) { if (page(cmd, bytes(1), answer).firstOrNull()?.toInt() == 1) return true; delay(500) }
+                return false
+            }
+            if (b21) {
+                // Der B21 kennt keine Kopien, jedes Exemplar wird ganz übertragen.
+                for (copy in 0 until copies) {
+                    if (d.task == Task.B21_V1) page(0x03, bytes(1), 0x04)
+                    else if (!until(0x03, 0x04, 5)) throw Failure(Failure.TIMEOUT, "03")
+                    page(0x13, size, 0x14)
+                    rows.forEachIndexed { i, p ->
+                        if (p[2] == CHECK.toByte()) page(CHECK, p.copyOfRange(4, 7), 0xd3) else send(p)
+                        onProgress((copy + 0.9f * (i + 1) / rows.size) / copies)
+                    }
+                    page(0xe3, bytes(1), 0xe4)
+                    if (d.task == Task.B21_L2B && !until(0xe3, 0xe4, 40)) throw Failure(Failure.TIMEOUT, "e3")
+                }
+                // Der B21 bestätigt das Ende erst, wenn alles gedruckt ist.
+                if (d.task == Task.B21_V1) {
+                    var waited = 0L
+                    while (end(d).firstOrNull()?.toInt() != 1) {
+                        if (waited > STALL * copies) throw Failure(Failure.TIMEOUT, "f3")
+                        delay(500); waited += 500
+                    }
+                } else optional { end(d) }
+                onProgress(1f)
+                return
+            }
             when (d.task) {
                 Task.D11_V1, Task.D110 -> {
                     page(0x20, bytes(1), 0x30)
@@ -189,6 +220,7 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
                     send(packet(0xa3, bytes(1)))
                     page(0x13, size + w(copies) + bytes(0, 0, 0, 0, 0, 0, 0), 0x14)
                 }
+                Task.B21_V1, Task.B21_L2B -> Unit
             }
             rows.forEachIndexed { i, p -> send(p); onProgress(0.5f * (i + 1) / rows.size) }
             page(0xe3, bytes(1), 0xe4)
@@ -201,7 +233,7 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         optional { end(d) }
     }
 
-    private suspend fun end(d: Details): ByteArray = ask(0xf3, bytes(1), setOf(0xf4)).also {
+    private suspend fun end(d: Details): ByteArray = ask(0xf3, bytes(1), setOf(0xf4), if (d.task == Task.B21_V1) 5000 else 1000).also {
         // Das erste Paket nach dem Ende geht bei diesen Modellen verloren.
         if (d.task == Task.D110M_V4) send(packet(0xdc, bytes(1)))
     }
@@ -283,13 +315,22 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         private const val FLASH_CHUNK = 200
         private val FLASH_REPLIES = setOf(0x90, 0x9a, 0x9d, 0x9e)
         private const val STALL = 15_000L
+        private const val CHECK = 0x86
 
         private val MODELS = mapOf(
             512 to Model("D11", 203, 2), 514 to Model("D11S", 203, 2),
             528 to Model("D11_H", 300, 3), 531 to Model("D11_PRO", 300, 3),
             2304 to Model("D110", 203, 2), 2305 to Model("D110", 203, 2), 2320 to Model("D110_M", 203, 3),
             2560 to Model("D101", 203, 2),
+            4096 to Model("B1", 203, 3), 4098 to Model("B1_SE", 203, 3),
+            768 to Model("B21", 203, 3), 769 to Model("B21_L2B", 203, 3), 771 to Model("B21_C2B", 203, 3), 775 to Model("B21_C2B", 203, 3),
+            776 to Model("B21S_C2B", 203, 3), 777 to Model("B21S", 203, 3),
         )
+
+        private fun isB(id: Int) = MODELS[id]?.name?.startsWith("B") == true
+
+        /** Breite des Druckbilds: Schmale Etiketten bekommen wie bei der D-Serie 96 Punkte, breite ihre eigene Breite. */
+        fun columns(tapeMm: Int) = if (isWide(tapeMm)) minOf(tapeMm * DOTS_PER_MM, WIDE_DOTS) else HEAD_DOTS
 
         /** null: Für diese Kombination ist kein Ablauf bekannt. */
         fun task(id: Int, protocol: Int): Task? = when (id) {
@@ -299,6 +340,10 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
             2320 -> if (protocol == 4) Task.D110M_V4 else Task.B1
             2560 -> Task.B1
             528 -> Task.D110M_V4
+            4096, 771, 775 -> Task.B1
+            768 -> Task.B21_V1
+            769 -> Task.B21_L2B
+            776, 777 -> Task.D110
             else -> if (protocol >= 4) Task.D110M_V4 else null
         }
 
@@ -320,11 +365,11 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         }
 
         /** Vollständig ist nur die Antwort mit 18 Bytes; Angaben in Zehntelmillimetern. */
-        fun paperSize(d: ByteArray): Pair<Int, Int>? {
+        fun paperSize(d: ByteArray, tapes: IntRange = Layout.NARROW): Pair<Int, Int>? {
             if (d.size != 18) return null
             val length = (u16(d, 7) + 5) / 10
             val width = (u16(d, 11) + 5) / 10
-            return if (length in Layout.LENGTHS && width in Layout.TAPES) length to width else null
+            return if (length in Layout.LENGTHS && width in tapes) length to width else null
         }
 
         fun packet(cmd: Int, data: ByteArray): ByteArray {
@@ -346,16 +391,16 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
         private fun u16(b: ByteArray, i: Int) = u8(b, i) shl 8 or u8(b, i + 1)
 
         /** Rechnet das Druckbild auf Köpfe mit 300 dpi um. */
-        fun image(raster: ByteArray, dpi: Int): Image {
-            val stride = HEAD_DOTS / 8
+        fun image(raster: ByteArray, dpi: Int, dots: Int = HEAD_DOTS): Image {
+            val stride = dots / 8
             val rows = raster.size / stride
-            if (dpi == 203) return Image(HEAD_DOTS, rows, raster)
-            val cols = (HEAD_DOTS * dpi / 203 + 7) / 8 * 8
+            if (dpi == 203) return Image(dots, rows, raster)
+            val cols = (dots * dpi / 203 + 7) / 8 * 8
             val outRows = rows * dpi / 203
             val out = ByteArray(outRows * cols / 8)
             for (y in 0 until outRows) for (x in 0 until cols) {
                 val sx = x * 203 / dpi
-                if (sx < HEAD_DOTS && u8(raster, y * 203 / dpi * stride + sx / 8) and (0x80 shr sx % 8) != 0) {
+                if (sx < dots && u8(raster, y * 203 / dpi * stride + sx / 8) and (0x80 shr sx % 8) != 0) {
                     val i = y * cols / 8 + x / 8
                     out[i] = (u8(out, i) or (0x80 shr x % 8)).toByte()
                 }
@@ -363,8 +408,8 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
             return Image(cols, outRows, out)
         }
 
-        /** Gleiche Zeilen werden zusammengefasst, höchstens bis zur nächsten durch 200 teilbaren Zeile. */
-        fun rowPackets(image: Image, headDots: Int): List<ByteArray> {
+        /** Gleiche Zeilen werden zusammengefasst, höchstens bis zur nächsten durch 200 teilbaren Zeile. [check] fragt dort nach. */
+        fun rowPackets(image: Image, headDots: Int, check: Boolean = false): List<ByteArray> {
             val stride = image.cols / 8
             val out = ArrayList<ByteArray>()
             fun row(y: Int) = image.data.copyOfRange(y * stride, (y + 1) * stride)
@@ -380,6 +425,7 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
                     else -> packet(0x85, w(y) + counts(black, stride, headDots) + bytes(n) + r)
                 }
                 y += n
+                if (check && y % 200 == 0) out += packet(CHECK, w(y - 1) + bytes(1))
             }
             return out
         }

@@ -150,14 +150,17 @@ object Layout {
         val fallback = if (n.kind == Kind.TEXT && n.rot == 0 || n.kind == Kind.QR) 0.5f else 0f
         val moved = n.copy(
             x = reanchor(old.x, old.w, n.w, d.w.toFloat(), d.w.toFloat(), d.marginX.toFloat(), fallback),
-            y = reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), d.marginDots.toFloat(), if (n.kind == Kind.QR) 0.5f else 0f),
+            y = reanchor(old.y, old.h, n.h, d.h.toFloat(), d.h.toFloat(), d.marginY.toFloat(), if (n.kind == Kind.QR) 0.5f else 0f),
         )
         return if (n.kind == Kind.QR) inside(moved, d) else moved
     }
 
-    /** Schiebt ein Element in die Druckhöhe, sofern es hineinpasst; ein angeschnittener QR-Code ist nicht lesbar. */
+    /** Schiebt ein Element quer zum Band auf die Druckfläche, sofern es hineinpasst; ein angeschnittener QR-Code ist nicht lesbar. */
     fun inside(e: Element, d: Doc): Element =
-        if (e.tilt != 0f || e.h > d.h) e else e.copy(y = e.y.coerceIn(0f, d.h - e.h))
+        if (d.round && e.kind == Kind.QR) (0..20).map { k -> e.copy(x = e.x + (d.w / 2f - e.box.cx) * k / 20, y = e.y + (d.h / 2f - e.box.cy) * k / 20) }.let { l -> l.find { inOval(it.box, d) } ?: l.last() }
+        else if (e.tilt != 0f) e
+        else if (d.upright) { if (e.w > d.w) e else e.copy(x = e.x.coerceIn(0f, d.w - e.w)) }
+        else if (e.h > d.h) e else e.copy(y = e.y.coerceIn(0f, d.h - e.h))
 
     fun align(b: Box, to: AlignTo, ref: Box): Box = when (to) {
         AlignTo.LEFT -> b.copy(x = ref.x)
@@ -191,20 +194,62 @@ object Layout {
     }
 
     val LENGTHS = 10..200
-    val TAPES = 6..16
+    /** Durchmesser runder Etiketten. */
+    val ROUND = 20..100
+    /** Bandbreiten für 12-mm-Köpfe. */
+    val NARROW = 6..16
+    val TAPES = 6..104
+    /** Bandbreiten, die in Drucker mit 48-mm-Kopf passen. */
+    val WIDE = 15..50
+    /** Dasselbe für den 72-mm-Kopf des M220. */
+    val BROAD = 15..80
+    /** Dasselbe für Versanddrucker. */
+    val SHIP = 25..104
+
+    /** Ob ein Punkt der Druckfläche auf dem runden Etikett liegt. */
+    fun inOval(x: Float, y: Float, d: Doc): Boolean {
+        val a = (x - d.w / 2f) / (d.paperW / 2f)
+        val b = (y - d.h / 2f) / (d.paperH / 2f)
+        return a * a + b * b <= 1f
+    }
+
+    fun inOval(b: Box, d: Doc) = listOf(b.x, b.r).all { x -> listOf(b.y, b.b).all { y -> inOval(x, y, d) } }
+
+    /** Maße (Länge, Breite) eines Rechtecks in der Rundung, das in Leserichtung breiter ist als hoch. */
+    fun innerSize(lengthMm: Int, tapeMm: Int, upright: Boolean): Pair<Int, Int> {
+        val t = Math.round(tapeMm * if (upright) 0.8f else 0.58f).coerceAtLeast(if (isWide(tapeMm)) NARROW.last + 1 else NARROW.first)
+        val rest = 1 - (t.toFloat() / tapeMm).let { it * it }
+        return (lengthMm * kotlin.math.sqrt(rest.coerceAtLeast(0f)) * 0.97f).toInt().coerceIn(LENGTHS) to t
+    }
+
+    /** Setzt den Inhalt eines kleineren, eckigen Etiketts in die Mitte eines runden. */
+    fun onOval(d: Doc, lengthMm: Int, tapeMm: Int): Doc {
+        val n = d.copy(lengthMm = lengthMm, tapeMm = tapeMm, round = true)
+        return n.copy(elements = d.elements.map { it.copy(x = it.x + (n.w - d.w) / 2f, y = it.y + (n.h - d.h) / 2f) })
+    }
 
     /** Kürzt oder verlängert Endlosband auf den Inhalt. Rahmen, Flächen und Linien über die ganze Länge wachsen mit. */
     fun fitLength(d: Doc): Doc {
+        // Der Anfang des Bands liegt auf dem Kopf hinten.
+        if (d.flipped) return fitLength(d.overhead(false)).overhead(true)
         if (!d.endless || !d.autoLength) return d
+        val up = d.upright
+        val old = if (up) d.h else d.w
+        fun start(b: Box) = if (up) b.y else b.x
+        fun size(b: Box) = if (up) b.h else b.w
         val (spans, content) = d.elements.partition {
-            (it.kind == Kind.RECT || it.kind == Kind.LINE) && it.tilt == 0f && it.x <= 24 && d.w - it.box.r <= 24 && it.w >= 0.5f * d.w
+            (it.kind == Kind.RECT && !Decor.shaped(it.style) || it.kind == Kind.LINE) && it.tilt == 0f && start(it.box) <= 24 && old - start(it.box) - size(it.box) <= 24 && size(it.box) >= 0.5f * old
         }
         if (content.isEmpty()) return d
         val b = bounds(content.map { it.box })
-        val pad = d.marginX + if (spans.any { it.kind == Kind.RECT && !it.filled }) 16 else 0
-        val n = d.copy(lengthMm = ceil((b.w + 2 * pad) / DOTS_PER_MM - 0.01f).toInt().coerceIn(LENGTHS))
-        val dx = (n.w - b.w) / 2 - b.x
-        return n.copy(elements = d.elements.map { if (it in spans) it.copy(w = it.w + n.w - d.w) else it.copy(x = it.x + dx) })
+        val pad = (if (up) d.marginY else d.marginX) + if (spans.any { it.kind == Kind.RECT && !it.filled }) 16 else 0
+        val n = d.copy(lengthMm = ceil((size(b) + 2 * pad) / DOTS_PER_MM - 0.01f).toInt().coerceIn(LENGTHS))
+        val new = if (up) n.h else n.w
+        val move = (new - size(b)) / 2 - start(b)
+        return n.copy(elements = d.elements.map {
+            if (up) { if (it in spans) it.copy(h = it.h + new - old) else it.copy(y = it.y + move) }
+            else if (it in spans) it.copy(w = it.w + new - old) else it.copy(x = it.x + move)
+        })
     }
 
     fun bounds(boxes: List<Box>): Box {

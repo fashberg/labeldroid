@@ -40,14 +40,22 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         if (labels.size == 1) label(labels[0]).toString(1) else JSONArray(labels.map(::label)).toString(1)
 
     private fun label(l: Exchange.Label): JSONObject {
-        val d = l.doc
+        val d = l.doc.overhead(false)
         val small = Bitmap.createScaledBitmap(renderer.render(d), max(1, d.w * THUMBNAIL / d.h), THUMBNAIL, true)
         return JSONObject()
-            .put("canvas", JSONObject().put("version", FABRIC).put("objects", JSONArray(d.elements.map(::export))))
-            .put("label", JSONObject().put("printDirection", "left").put("size", JSONObject().put("width", d.w).put("height", d.h)))
+            .put("canvas", JSONObject().put("version", FABRIC).put("objects", JSONArray(d.elements.flatMap(::parts).map(::export))))
+            .put("label", JSONObject().put("printDirection", if (d.upright) "top" else "left").put("size", JSONObject().put("width", d.w).put("height", d.h))
+                .apply { if (d.round) put("shape", "circle") })
             .put("thumbnailBase64", dataUrl(small, Bitmap.CompressFormat.JPEG, 70))
             .put("title", l.name)
             .put("timestamp", System.currentTimeMillis() / 1000)
+    }
+
+    /** Den schwarzen Hintergrund eines Texts gibt es dort nur als eigene Fläche. */
+    private fun parts(e: Element): List<Element> {
+        if (!e.back || e.kind != Kind.TEXT) return listOf(e)
+        val f = e.frame
+        return listOf(Element(0, Kind.RECT, f.x - BACK, f.y - BACK, f.w + 2 * BACK, f.h + 2 * BACK, tilt = e.tilt, filled = true), e.copy(back = false))
     }
 
     private fun common(type: String, x: Float, y: Float, w: Float, h: Float, center: Boolean = false, angle: Int = 0) = JSONObject()
@@ -65,7 +73,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
     }
 
     /** Verweise gibt es dort nicht, sie werden durch den Inhalt ersetzt. */
-    private fun plain(e: Element) = if (e.refs.isEmpty()) e else e.copy(text = Fields.unlink(e.text, e.refs), refs = emptyMap())
+    private fun plain(e: Element) = if (e.refs.isEmpty()) e else e.mapMarks { m -> Marks.expand(m, e.text) { Fields.unlink(it, e.refs) } }.copy(text = Fields.unlink(e.text, e.refs), refs = emptyMap())
 
     private fun export(raw: Element): JSONObject {
         val o = exportStraight(raw.copy(tilt = 0f))
@@ -81,7 +89,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         val color = if (e.white) "white" else "black"
         return when {
             e.kind == Kind.TEXT && !e.isSymbol && e.text.isNotBlank() && !asPicture(e) -> exportText(substitute(e), color)
-            e.kind == Kind.RECT && e.filled -> common("Rect", e.x, e.y, e.w, e.h).put("fill", color).put("stroke", JSONObject.NULL)
+            e.kind == Kind.RECT && e.filled && !Decor.shaped(e.style) -> common("Rect", e.x, e.y, e.w, e.h).put("fill", color).put("stroke", JSONObject.NULL)
             e.kind == Kind.RECT && e.style.isEmpty() -> {
                 val s = minOf(e.stroke, e.w / 2, e.h / 2)
                 common("Rect", e.x, e.y, e.w - s, e.h - s).put("fill", "transparent").put("stroke", color).put("strokeWidth", s.toDouble())
@@ -96,12 +104,12 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
                     .put("strokeWidth", e.stroke.toDouble()).put("strokeUniform", true)
             }
             // Codes sind dort immer schwarz.
-            e.kind == Kind.QR && !e.white -> {
+            e.kind == Kind.QR && e.code == Code2D.QR && !e.white -> {
                 val text = exportFields(e.text)
                 val size = max(MIN_QR, e.w.roundToInt().let { it + it % 2 }.toFloat())
                 code("QRCode", e.box.cx, e.box.cy, size, size, e.rot)
                     // Fehlerkorrektur und Zeichenvorrat wie beim eigenen Druck, damit der Code gleich viele Module hat.
-                    .put("text", text).put("ecl", "L").put("qrVersion", 0).put("mode", if (Fields.find(e.text).isNotEmpty()) "Byte" else when {
+                    .put("text", text).put("ecl", "LMQH"[max(0, e.level)].toString()).put("qrVersion", 0).put("mode", if (Fields.find(e.text).isNotEmpty()) "Byte" else when {
                         text.all { it in '0'..'9' } -> "Numeric"
                         text.all { it in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:" } -> "Alphanumeric"
                         else -> "Byte"
@@ -128,7 +136,11 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
     }
 
     /** Ob ein Text nur als Bild so aussieht wie hier. */
-    fun asPicture(e: Element) = e.kind == Kind.TEXT && !e.isSymbol && e.font !in FAMILIES && plain(e).text.let { exportFields(it) == Fields.expand(it) }
+    fun asPicture(e: Element) = e.kind == Kind.TEXT && !e.isSymbol && (e.bend != 0f || e.font !in FAMILIES || Mark.entries.any { partly(e.marks(it), e) } || e.superscript.isNotEmpty() || e.subscript.isNotEmpty()) &&
+        plain(e).text.let { exportFields(it) == Fields.expand(it) }
+
+    private fun whole(e: Element, m: Mark) = Marks.covers(e.marks(m), 0, e.text.length)
+    private fun partly(marks: List<Span>, e: Element) = marks.isNotEmpty() && !Marks.covers(marks, 0, e.text.length)
 
     /** Derselbe Text an derselben Stelle in einer Schrift, die es dort gibt; höchstens so breit und hoch wie bisher. */
     private fun substitute(e: Element): Element {
@@ -153,9 +165,10 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         val (dx, dy) = turn(cx - iw / 2, cy - ih / 2, e.rot)
         return common("Textbox", e.box.cx + dx, e.box.cy + dy, w, h, center = true, angle = e.rot * 90)
             .put("text", exportFields(e.text)).put("fontFamily", FAMILIES.getValue(e.font)).put("fontSize", e.size.toDouble())
-            .put("fontWeight", if (e.bold) "bold" else "normal").put("fontStyle", if (e.italic) "italic" else "normal")
+            .put("fontWeight", if (whole(e, Mark.BOLD)) "bold" else "normal").put("fontStyle", if (whole(e, Mark.ITALIC)) "italic" else "normal")
             .put("textAlign", e.align.name.lowercase(Locale.ROOT)).put("lineHeight", lineHeight.toDouble()).put("fill", color)
             .put("stroke", JSONObject.NULL).put("styles", JSONArray()).put("fontAutoSize", false)
+            .put("underline", e.underline.isNotEmpty()).put("linethrough", e.strike.isNotEmpty())
     }
 
     private fun dataUrl(b: Bitmap, format: Bitmap.CompressFormat, quality: Int): String {
@@ -199,20 +212,25 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             val w = label.getJSONObject("size").getDouble("width").toFloat()
             val h = label.getJSONObject("size").getDouble("height").toFloat()
             if (!(w in 1f..20_000f && h in 1f..20_000f)) throw IOException("Größe")
-            // „top“ druckt den oberen Rand zuerst, bei uns ist das links. Breite Etiketten anderer Drucker bleiben, wie sie sind.
-            turned = label.optString("printDirection") == "top" && w / DOTS_PER_MM <= Layout.TAPES.last + 0.5f
-            val length = if (turned) h else w
-            val head = if (turned) w else h
+            // „top“ druckt den oberen Rand zuerst, bei uns ist das links. Breite Etiketten werden dagegen quer zum Band gelesen.
+            val top = label.optString("printDirection") == "top"
+            turned = top && w / DOTS_PER_MM <= Layout.NARROW.last + 0.5f
+            val upright = top && !turned
+            val length = if (top) h else w
+            val head = if (top) w else h
             // Die Auflösung steht nicht in der Datei: Was für 203 dpi zu hoch ist, kann ein Etikett mit 300 dpi sein.
-            scale = if (head / DOTS_PER_MM <= Layout.TAPES.last + 0.5f) 1f
-                else if (Layout.TAPES.any { abs(it * DPMM_300 - head) <= 3 }) DOTS_PER_MM / DPMM_300
-                else (HEAD_DOTS / head).also { lossy = true }
+            scale = if (head / DOTS_PER_MM <= Layout.NARROW.last + 0.5f) 1f
+                else if (!top && Layout.NARROW.any { abs(it * DPMM_300 - head) <= 3 }) DOTS_PER_MM / DPMM_300
+                else if (head / DOTS_PER_MM <= Layout.TAPES.last + 0.5f) 1f
+                else (Layout.TAPES.last * DOTS_PER_MM / head).also { lossy = true }
             val mm = (length * scale / DOTS_PER_MM).roundToInt()
             if (mm > Layout.LENGTHS.last) lossy = true
-            doc = Doc(mm.coerceIn(Layout.LENGTHS), (head * scale / DOTS_PER_MM).roundToInt().coerceIn(Layout.TAPES))
+            doc = Doc(mm.coerceIn(Layout.LENGTHS), (head * scale / DOTS_PER_MM).roundToInt().coerceIn(Layout.TAPES), upright = upright, round = label.optString("shape") == "circle")
             if (turned) { base.postRotate(-90f); base.postTranslate(0f, w) }
             base.postScale(scale, scale)
-            base.postTranslate(0f, (doc.h - head * scale).let { if (abs(it) < 1) 0f else it / 2 })
+            // Quer zum Band liegt der bedruckbare Teil mittig.
+            val aside = ((if (upright) doc.w else doc.h) - head * scale).let { if (abs(it) < 1) 0f else it / 2 }
+            base.postTranslate(if (upright) aside else 0f, if (upright) 0f else aside)
             if (label.optString("mirror", "none") !in setOf("none", "")) lossy = true
 
             val objects = canvas.getJSONArray("objects")
@@ -256,7 +274,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
         private fun text(o: JSONObject, g: Geometry, rot: Int, straight: Boolean) {
             val t = TextShape(o, g)
             if (t.lost) lossy = true
-            if (t.icon || !straight) return raster(o)
+            if (t.icon || !straight) { if (t.underline || t.strike) lossy = true; return raster(o) }
             ink(o.opt("backgroundColor"))?.let { bg ->
                 out += placed(Element(0, Kind.RECT, filled = true, white = bg == Color.WHITE), g, rot, g.w * scale, g.h * scale)
             }
@@ -265,7 +283,8 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             if (text.isBlank()) return
             val size = (t.size * g.sy * scale).coerceIn(1f, 1000f)
             val e = renderer.fitSize(Element(0, Kind.TEXT, text = text, font = t.font, size = size, bold = t.bold, italic = t.italic, align = t.align,
-                white = color == Color.WHITE, lineGap = if (t.lines.size > 1) MULT * t.lineHeight else 0f))
+                white = color == Color.WHITE, lineGap = if (t.lines.size > 1) MULT * t.lineHeight else 0f,
+                underline = if (t.underline) listOf(Span(0, text.length)) else emptyList(), strike = if (t.strike) listOf(Span(0, text.length)) else emptyList()))
             // Gleiche Grundlinie und gleiche Kante; die Kästen selbst sind verschieden, weil unserer nur die Tinte umfasst.
             val m = renderer.metrics(e)
             val w = t.width * g.sx * scale
@@ -285,7 +304,8 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             val lead = if (ean && caption) ceil(o.optDouble("fontSize", 12.0).toFloat() * DIGIT) * scale else 0f
             val w = (g.w * scale - lead).coerceAtLeast(16f)
             val h = if (kind == Kind.QR) w else (g.h * scale).coerceAtLeast(16f)
-            val e = renderer.fitSize(Element(0, kind, w = w, h = h, text = text, ean = ean, caption = caption, maxW = w))
+            val e = renderer.fitSize(Element(0, kind, w = w, h = h, text = text, ean = ean, caption = caption, maxW = w,
+                level = if (kind == Kind.QR) "MQH".indexOf(o.optString("ecl", "L")).let { if (it < 0) -1 else it + 1 } else -1))
             out += placed(e, g, rot, e.w, e.h, lead / 2)
         }
 
@@ -478,7 +498,9 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
 
         /** Zeilen und Schrift eines Textobjekts in dessen eigenen Einheiten, also vor der Skalierung. */
         private inner class TextShape(o: JSONObject, g: Geometry) {
-            var lost = o.optBoolean("underline") || o.optBoolean("linethrough") || o.optBoolean("overline") || g.flipX || g.flipY ||
+            val underline = o.optBoolean("underline")
+            val strike = o.optBoolean("linethrough")
+            var lost = o.optBoolean("overline") || g.flipX || g.flipY ||
                 abs(g.sx / g.sy - 1) > 0.05f
             val size = number(o, "fontSize", 40f).coerceIn(1f, 2000f)
             val lineHeight = number(o, "lineHeight", 1.16f).coerceIn(0.1f, 10f)

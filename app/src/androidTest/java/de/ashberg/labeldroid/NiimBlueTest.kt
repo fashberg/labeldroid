@@ -133,8 +133,9 @@ class NiimBlueTest {
         fun size(w: Int, h: Int, dir: String = "left") = one(json("", w, h, dir)).doc.let { it.lengthMm to it.tapeMm }
         assertEquals(40 to 12, size(320, 96)); assertEquals("Datei", one(json("")).name)
         assertEquals(40 to 12, size(472, 141)); assertEquals(30 to 15, size(240, 120)); assertEquals(40 to 12, size(96, 320, "top"))
-        // Etikett eines breiteren Druckers wird auf 12 mm verkleinert.
-        assertEquals(19 to 12, size(384, 240, "top")); assertTrue(blue.read(json("", 384, 240, "top"), "x").lossy)
+        // Etikett eines 48-mm-Druckers bleibt so groß und steht im Hochformat.
+        assertEquals(30 to 48, size(384, 240, "top"))
+        blue.read(json("", 384, 240, "top"), "x").let { assertFalse(it.lossy); assertTrue(it.labels.single().doc.upright) }
         // Bilder aus dem Netz werden nicht geladen, der Rest bleibt.
         val r = blue.read(json("""{"type":"Image","src":"https://example.com/a.png","width":9,"height":9},{"type":"Rect","left":5,"top":5,"originX":"left","originY":"top","width":20,"height":20,"fill":"black"}"""), "x")
         assertTrue(r.lossy); assertEquals(listOf(Kind.RECT), r.labels.single().doc.elements.map { it.kind })

@@ -34,7 +34,7 @@ object Calibration {
     private fun centered(i: Int, n: Int) = i - n / 2
 
     /** Anteil der Schräge auf Höhe [y] des Etiketts, wie im [PrintEncoder]. */
-    private fun lean(y: Float, d: Doc) = 0.5f - ((HEAD_DOTS - d.h) / 2 + y + 0.5f) / HEAD_DOTS
+    private fun lean(y: Float, d: Doc) = 0.5f - ((d.head - d.h) / 2 + y + 0.5f) / d.head
 
     private fun rowCenter(i: Float, d: Doc) = (i + 0.5f) * d.h / rows(d)
 

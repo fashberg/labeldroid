@@ -212,3 +212,210 @@ Patchfeld A / 12	Paneeli A / 12
 Kabel zum Wickeln	Kaapelin ympärille
 Kabelnummer mit QR	Kaapelinumero ja QR
 Port und VLAN	Portti ja VLAN
+Dieses Buch gehört	Tämän kirjan omistaa
+Dies gehört	Tämän omistaa
+Eigentum von	Omistaja
+Bitte zurück an	Palauta tänne
+Handgemacht von	Käsityönä tehnyt
+Mit Liebe genäht	Rakkaudella ommeltu
+Selbst gestrickt	Käsin neulottu
+Schulheft	Kouluvihko
+Klasse	Luokka
+Fach	Oppiaine
+Brotdose	Eväsrasia
+Brotdose von	Eväsrasia:
+Trinkflasche	Juomapullo
+Trinkflasche von	Juomapullo:
+Kindergarten	Päiväkoti
+Gruppe	Ryhmä
+Kinderzimmer	Lastenhuone
+Hier wohnt	Täällä asuu
+Familie	Perhe
+Nachname	Sukunimi
+Briefkasten	Postilaatikko
+Bitte keine Werbung	Ei mainoksia, kiitos
+Adressaufkleber	Osoitetarra
+Reisegepäck	Matkatavarat
+GEPÄCK	MATKATAVARA
+Haustier	Lemmikki
+Ich heiße	Nimeni on
+Notfallkontakt	Hätäyhteyshenkilö
+IM NOTFALL ANRUFEN	HÄTÄTILANTEESSA SOITA
+Allergie	Allergia
+ALLERGIE	ALLERGIA
+wogegen?	mille?
+Umzugskarton	Muuttolaatikko
+Sportbeutel	Jumppakassi
+Sportsachen von	Jumppavaatteet:
+Fahrrad	Polkupyörä
+Fahrrad von	Pyörän omistaa
+Spielzeugkiste	Lelulaatikko
+Spielzeug von	Lelut:
+Alles Liebe	Rakkaudella
+Valentinstag	Ystävänpäivä
+Alles Liebe zum Valentinstag	Hyvää ystävänpäivää
+Ich liebe dich	Rakastan sinua
+Großes Herz	Iso sydän
+Für dich	Sinulle
+Für immer	Ikuisesti
+Name & Name	Nimi & nimi
+Lieblingsmensch	Lempi-ihminen
+Kuss	Suukko
+Küsse von	Suukkoja lähettää
+Du & ich	Sinä & minä
+In Liebe	Sydämestäni
+Jahrestag	Vuosipäivä
+Zum Jahrestag	Hyvää vuosipäivää
+Silberhochzeit	Hopeahäät
+Goldene Hochzeit	Kultahäät
+Zusammen seit	Yhdessä vuodesta
+Hochzeit	Häät
+Wir heiraten	Menemme naimisiin
+Gastgeschenk	Vieraslahja
+Danke, dass ihr da wart	Kiitos kun tulitte
+Das Brautpaar	Hääpari
+Tischnummer	Pöydän numero
+Tisch	Pöytä
+Menü	Menu
+Vorspeise	Alkuruoka
+Hauptgang	Pääruoka
+Dessert	Jälkiruoka
+Sektempfang	Kuohuviinitarjoilu
+Taufe	Kaste
+Zur Taufe	Kastepäivänä
+Kommunion	Ensikommuunio
+Zur Kommunion	Ensikommuunioon
+Konfirmation	Rippijuhla
+Zur Konfirmation	Rippijuhlapäivänä
+Geburt	Syntymä
+Willkommen	Tervetuloa
+Babyparty	Vauvakutsut
+Babyparty für	Vauvakutsut:
+Einschulung	Koulun aloitus
+Zum Schulanfang	Onnea koulutielle
+Schulabschluss	Valmistujaiset
+GESCHAFFT!	ONNEKSI OLKOON!
+Muttertag	Äitienpäivä
+Beste Mama	Paras äiti
+Vatertag	Isänpäivä
+Bester Papa	Paras isä
+Runder Geburtstag	Pyöreät vuodet
+Geburtstagstorte	Syntymäpäiväkakku
+Party	Juhlat
+Dankeschön	Kiitos
+Danke!	Kiitos!
+Einzug	Tupaantuliaiset
+Zum Einzug	Onnea uuteen kotiin
+Weihnachtsgruß	Joulutervehdys
+Geschenkaufkleber	Lahjatarra
+Weihnachtspost	Jouluposti
+WEIHNACHTSPOST	JOULUPOSTI
+Sternennacht	Tähtiyö
+Plätzchendose	Piparirasia
+Wichtelgeschenk	Tonttulahja
+Wichtelgeschenk für	Tonttulahja:
+Adventszahl	Adventtinumero
+Silvester	Uudenvuodenaatto
+Neujahr	Uusivuosi
+Viel Glück im neuen Jahr	Onnea uuteen vuoteen
+Weihnachtsessen	Jouluillallinen
+Marmeladenglas	Hillopurkki
+Soße im Glas	Kastikepurkki
+Honigglas	Hunajapurkki
+Kaffeedose	Kahvipurkki
+Kaffee	Kahvi
+Teedose	Teepurkki
+Gewürzglas	Maustepurkki
+Frisch gebacken	Vastaleivottua
+Kräuteröl	Yrttiöljy
+Wein	Viini
+Selbst gebraut	Kotiolut
+Vorratsglas	Säilytyspurkki
+Gefriergut	Pakastettu ruoka
+TIEFGEKÜHLT	PAKASTETTU
+Kuchenschild	Kakkukyltti
+Kuchen	Kakku
+Allergene	Allergeenit
+Vorgekocht	Valmisruoka
+Versandetikett	Lähetystarra
+An	Saaja
+Vorsicht Glas	Varo, lasia
+VORSICHT GLAS	VARO LASIA
+Diese Seite oben	Tämä puoli ylös
+DIESE SEITE OBEN	TÄMÄ PUOLI YLÖS
+Nicht stapeln	Ei saa pinota
+NICHT STAPELN	EI SAA PINOTA
+Ordner groß	Iso kansio
+Besucherausweis	Vierailijakortti
+BESUCHER	VIERAILIJA
+Mitarbeiterausweis	Henkilökortti
+Abteilung	Osasto
+WLAN groß	Iso Wi-Fi
+QR-Code groß	Iso QR-koodi
+Preisschild	Hintalappu
+Artikel	Tuote
+Angebot	Tarjous
+ANGEBOT	TARJOUS
+Geprüft	Tarkastettu
+Defekt	Rikki
+DEFEKT	RIKKI
+Grund	Syy
+Regalfach	Hylly
+Sicherungskasten	Sulakekaappi
+Server	Palvelin
+SERVER	PALVELIN
+Netzwerkdose	Verkkopistorasia
+Hauptschalter	Älä sammuta
+NICHT AUSSCHALTEN	ÄLÄ SAMMUTA
+Produkt mit QR	Tuote ja QR
+Produkt:	Tuote:
+Bezeichnung	Nimike
+Inventar mit QR	Inventaario ja QR
+Inventar-Nr.:	Inventaarionro:
+Gerät mit QR	Laite ja QR
+Seriennr.:	Sarjanro:
+Lagerplatz mit QR	Varastopaikka ja QR
+Lagerplatz:	Varastopaikka:
+Feigensenf	Viikunasinappi
+Füllmenge	Nettopaino
+Rosmarin	Rosmariini
+Getrocknete Kräuter	Kuivatut yrtit
+Olivenöl	Oliiviöljy
+Kalt gepresst	Kylmäpuristettu
+Lavendelseife	Laventelisaippua
+Handgemachte Seife	Käsintehty saippua
+Lavendel	Laventeli
+Duftkerze	Tuoksukynttilä
+Vanille & Zimt	Vanilja & kaneli
+Brenndauer	Paloaika
+Rosen-Badesalz	Ruusukylpysuola
+Badesalz	Kylpysuola
+Rosenblüten	Ruusun terälehdet
+Meersalz	Merisuola
+Grobes	Karkea
+Trinkschokolade	Kaakaojuoma
+Feine	Hieno
+Hauslikör	Talon likööri
+Nach altem Rezept	Vanhalla reseptillä
+Aus eigener Ernte	Omasta puutarhasta
+klein	pieni
+3 Zeilen	3 riviä
+Hersteller	Valmistaja
+Standort	Sijainti
+Menge	Määrä
+Versandlabel	Lähetystarra, iso
+Versandlabel mit QR	Lähetys ja QR
+Versandlabel zerbrechlich	Lähetys, särkyvää
+Retourenlabel	Palautustarra
+RETOURE	PALAUTUS
+Straße, Hausnr.	Katuosoite
+PLZ Ort	Postinro ja kunta
+Land	Maa
+Referenz	Viite
+Gewicht	Paino
+Sendungsnr.:	Seurantanro:
+Retouren-Nr.:	Palautusnro:
+Paket 1 von 1	Paketti 1/1
+Grund der Rücksendung	Palautuksen syy
+Vorsicht, zerbrechlich!	Varo, särkyvää!
+EXPRESS	EXPRESS

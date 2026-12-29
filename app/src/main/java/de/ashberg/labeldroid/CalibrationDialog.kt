@@ -39,7 +39,7 @@ fun CalibrationDialog(vm: EditorViewModel, close: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(10.dp)) {
             if (done != null) {
                 Text(stringResource(R.string.cal_saved), style = MaterialTheme.typography.titleLarge)
-                done.edge?.let { Text(stringResource(R.string.cal_edge_result, it / 8f)) }
+                done.edge?.let { Text(stringResource(R.string.cal_edge_result, Units.length(it / 8f))) }
                 if ((done.edge ?: 0) > 12) Text(stringResource(R.string.cal_edge_wide), color = MaterialTheme.colorScheme.error)
                 if (done.again) Text(stringResource(R.string.cal_again), color = MaterialTheme.colorScheme.error)
             }
@@ -88,7 +88,7 @@ private fun Preview(vm: EditorViewModel, doc: Doc) {
     val bmp by produceState<Bitmap?>(null, doc) { value = withContext(Dispatchers.Default) { vm.renderer.render(doc) } }
     val shape = RoundedCornerShape(8.dp)
     Box(
-        Modifier.fillMaxWidth().aspectRatio(doc.w / doc.tapeDots.toFloat()).clip(shape).background(Color.White).border(1.dp, Color.Gray, shape),
+        Modifier.fillMaxWidth().aspectRatio(doc.paperW / doc.paperH.toFloat()).clip(shape).background(Color.White).border(1.dp, Color.Gray, shape),
         Alignment.Center,
     ) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth, filterQuality = FilterQuality.None) }

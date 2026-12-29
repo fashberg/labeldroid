@@ -112,7 +112,7 @@ class Nelko(private val write: suspend (ByteArray) -> Unit) {
             val newer = b[3] shr 4 >= 2
             val endless = (if (newer) b[7] and 15 else b[7]) == 0
             return Label(b[0], tag.joinToString("") { "%02X".format(it) }, endless,
-                (b[11] to b[13]).takeIf { !endless && it.first in Layout.LENGTHS && it.second in Layout.TAPES },
+                (b[11] to b[13]).takeIf { !endless && it.first in Layout.LENGTHS && it.second in Layout.NARROW },
                 b[8].takeIf { newer && it in 1..20 })
         }
 

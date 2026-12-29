@@ -157,11 +157,16 @@ object Exchange {
         for (e in d.elements) {
             // Vergleiche mit NaN sind immer falsch.
             need(listOf(e.x, e.y).all { it in -10_000f..10_000f } && listOf(e.w, e.h, e.maxW, e.maxH, e.maxSize).all { it in 0f..5_000f })
-            need(e.lineGap in 0f..20f && e.size in 1f..1_000f && e.stroke in 0f..200f && e.rot in 0..3 && e.tilt in -45f..45f && e.threshold in 0..255 && e.text.length <= 5_000)
+            need(e.lineGap in 0f..20f && e.size in 1f..1_000f && e.stroke in 0f..200f && e.rot in 0..3 && e.tilt in -45f..45f && e.bend in -MAX_BEND..MAX_BEND && e.level in -1..100 && e.threshold in 0..255 && e.text.length <= 5_000)
+            if (e.kind == Kind.TABLE) need(e.table != null && e.w >= 1 && e.h >= 1)
             if (e.kind == Kind.IMAGE) need(e.w >= 1 && e.h >= 1 && e.w * e.h <= 4_000_000)
         }
         val ids = d.elements.map { it.id }
         return if (ids.toSet().size == ids.size && ids.all { it in 1..1_000_000_000L }) d
-            else d.copy(elements = d.elements.mapIndexed { i, e -> e.copy(id = i + 1L) })
+            else {
+                // Verweise ziehen mit; bei doppelten Nummern gilt das erste Element.
+                val moved = ids.withIndex().reversed().associate { (i, id) -> id to i + 1L }
+                d.copy(elements = d.elements.mapIndexed { i, e -> e.copy(id = i + 1L, text = Fields.relocate(e.text, moved)) })
+            }
     }
 }

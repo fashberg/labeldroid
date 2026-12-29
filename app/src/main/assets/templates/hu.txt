@@ -212,3 +212,210 @@ Patchfeld A / 12	Patch panel A / 12
 Kabel zum Wickeln	Kábelre tekerhető
 Kabelnummer mit QR	Kábelszám QR-kóddal
 Port und VLAN	Port és VLAN
+Dieses Buch gehört	Ez a könyv tulajdonosa
+Dies gehört	Ennek gazdája
+Eigentum von	Tulajdonos
+Bitte zurück an	Kérem visszaadni
+Handgemacht von	Kézzel készítette
+Mit Liebe genäht	Szeretettel varrva
+Selbst gestrickt	Kézzel kötött
+Schulheft	Iskolai füzet
+Klasse	Osztály
+Fach	Tantárgy
+Brotdose	Uzsonnásdoboz
+Brotdose von	Uzsonnásdoboz:
+Trinkflasche	Kulacs
+Trinkflasche von	Kulacs:
+Kindergarten	Óvoda
+Gruppe	Csoport
+Kinderzimmer	Gyerekszoba
+Hier wohnt	Itt lakik
+Familie	Család
+Nachname	Vezetéknév
+Briefkasten	Postaláda
+Bitte keine Werbung	Reklámot kérem, ne
+Adressaufkleber	Címmatrica
+Reisegepäck	Poggyász
+GEPÄCK	POGGYÁSZ
+Haustier	Háziállat
+Ich heiße	A nevem
+Notfallkontakt	Vészhelyzeti kapcsolat
+IM NOTFALL ANRUFEN	VÉSZHELYZETBEN HÍVD
+Allergie	Allergia
+ALLERGIE	ALLERGIA
+wogegen?	mire?
+Umzugskarton	Költöztetődoboz
+Sportbeutel	Tornazsák
+Sportsachen von	Tornacucc:
+Fahrrad	Kerékpár
+Fahrrad von	Kerékpár:
+Spielzeugkiste	Játékosláda
+Spielzeug von	Játékok:
+Alles Liebe	Szeretettel
+Valentinstag	Valentin-nap
+Alles Liebe zum Valentinstag	Boldog Valentin-napot
+Ich liebe dich	Szeretlek
+Großes Herz	Nagy szív
+Für dich	Neked
+Für immer	Örökké
+Name & Name	Név és név
+Lieblingsmensch	Kedvenc emberem
+Kuss	Csók
+Küsse von	Csókol
+Du & ich	Te és én
+In Liebe	Szívből
+Jahrestag	Évforduló
+Zum Jahrestag	Boldog évfordulót
+Silberhochzeit	Ezüstlakodalom
+Goldene Hochzeit	Aranylakodalom
+Zusammen seit	Együtt, mióta
+Hochzeit	Esküvő
+Wir heiraten	Összeházasodunk
+Gastgeschenk	Vendégajándék
+Danke, dass ihr da wart	Köszönjük, hogy eljöttetek
+Das Brautpaar	Az ifjú pár
+Tischnummer	Asztalszám
+Tisch	Asztal
+Menü	Menü
+Vorspeise	Előétel
+Hauptgang	Főétel
+Dessert	Desszert
+Sektempfang	Pezsgős fogadás
+Taufe	Keresztelő
+Zur Taufe	Keresztelőre
+Kommunion	Elsőáldozás
+Zur Kommunion	Elsőáldozásra
+Konfirmation	Konfirmáció
+Zur Konfirmation	Konfirmációra
+Geburt	Születés
+Willkommen	Isten hozott
+Babyparty	Babaváró buli
+Babyparty für	Babaváró buli:
+Einschulung	Iskolakezdés
+Zum Schulanfang	Boldog iskolakezdést
+Schulabschluss	Ballagás
+GESCHAFFT!	SIKERÜLT!
+Muttertag	Anyák napja
+Beste Mama	A legjobb anya
+Vatertag	Apák napja
+Bester Papa	A legjobb apa
+Runder Geburtstag	Kerek születésnap
+Geburtstagstorte	Születésnapi torta
+Party	Buli
+Dankeschön	Köszönet
+Danke!	Köszönöm!
+Einzug	Lakásavató
+Zum Einzug	Boldog új otthont
+Weihnachtsgruß	Karácsonyi üdvözlet
+Geschenkaufkleber	Ajándékmatrica
+Weihnachtspost	Karácsonyi posta
+WEIHNACHTSPOST	KARÁCSONYI POSTA
+Sternennacht	Csillagos éj
+Plätzchendose	Süteményesdoboz
+Wichtelgeschenk	Titkos Mikulás
+Wichtelgeschenk für	Titkos ajándék:
+Adventszahl	Adventi szám
+Silvester	Szilveszter
+Neujahr	Újév
+Viel Glück im neuen Jahr	Sok szerencsét az új évben
+Weihnachtsessen	Karácsonyi vacsora
+Marmeladenglas	Lekvárosüveg
+Soße im Glas	Szósz üvegben
+Honigglas	Mézesüveg
+Kaffeedose	Kávésdoboz
+Kaffee	Kávé
+Teedose	Teásdoboz
+Gewürzglas	Fűszerüveg
+Frisch gebacken	Frissen sült
+Kräuteröl	Fűszerolaj
+Wein	Bor
+Selbst gebraut	Házi sör
+Vorratsglas	Tárolóüveg
+Gefriergut	Fagyasztott étel
+TIEFGEKÜHLT	FAGYASZTOTT
+Kuchenschild	Süteménytábla
+Kuchen	Sütemény
+Allergene	Allergének
+Vorgekocht	Előre főzött
+Versandetikett	Szállítási címke
+An	Címzett
+Vorsicht Glas	Vigyázat, üveg
+VORSICHT GLAS	VIGYÁZAT ÜVEG
+Diese Seite oben	Ezzel az oldalával felfelé
+DIESE SEITE OBEN	EZ A FELSŐ OLDAL
+Nicht stapeln	Nem halmozható
+NICHT STAPELN	NEM HALMOZHATÓ
+Ordner groß	Nagy mappa
+Besucherausweis	Látogatói kártya
+BESUCHER	LÁTOGATÓ
+Mitarbeiterausweis	Dolgozói kártya
+Abteilung	Részleg
+WLAN groß	Nagy Wi-Fi
+QR-Code groß	Nagy QR-kód
+Preisschild	Árcédula
+Artikel	Termék
+Angebot	Akció
+ANGEBOT	AKCIÓ
+Geprüft	Ellenőrizve
+Defekt	Hibás
+DEFEKT	HIBÁS
+Grund	Ok
+Regalfach	Polc
+Sicherungskasten	Biztosítéktábla
+Server	Szerver
+SERVER	SZERVER
+Netzwerkdose	Hálózati aljzat
+Hauptschalter	Ne kapcsold ki
+NICHT AUSSCHALTEN	NE KAPCSOLD KI
+Produkt mit QR	Termék QR-kóddal
+Produkt:	Termék:
+Bezeichnung	Megnevezés
+Inventar mit QR	Leltár QR-kóddal
+Inventar-Nr.:	Leltári szám:
+Gerät mit QR	Eszköz QR-kóddal
+Seriennr.:	Sorozatszám:
+Lagerplatz mit QR	Tárhely QR-kóddal
+Lagerplatz:	Tárhely:
+Feigensenf	Fügés mustár
+Füllmenge	Nettó tömeg
+Rosmarin	Rozmaring
+Getrocknete Kräuter	Szárított fűszernövény
+Olivenöl	Olívaolaj
+Kalt gepresst	Hidegen sajtolt
+Lavendelseife	Levendulaszappan
+Handgemachte Seife	Kézműves szappan
+Lavendel	Levendula
+Duftkerze	Illatgyertya
+Vanille & Zimt	Vanília & fahéj
+Brenndauer	Égési idő
+Rosen-Badesalz	Rózsás fürdősó
+Badesalz	Fürdősó
+Rosenblüten	Rózsaszirom
+Meersalz	Tengeri só
+Grobes	Durva szemű
+Trinkschokolade	Forró csokoládé
+Feine	Finom
+Hauslikör	Házi likőr
+Nach altem Rezept	Régi recept szerint
+Aus eigener Ernte	Saját termés
+klein	kicsi
+3 Zeilen	3 sor
+Hersteller	Gyártó
+Standort	Helyszín
+Menge	Mennyiség
+Versandlabel	Szállítási címke, nagy
+Versandlabel mit QR	Szállítás QR-kóddal
+Versandlabel zerbrechlich	Törékeny szállítmány
+Retourenlabel	Visszaküldési címke
+RETOURE	VISSZÁRU
+Straße, Hausnr.	Utca, házszám
+PLZ Ort	Irsz., város
+Land	Ország
+Referenz	Hivatkozás
+Gewicht	Súly
+Sendungsnr.:	Csomagszám:
+Retouren-Nr.:	Visszáru sz.:
+Paket 1 von 1	1/1. csomag
+Grund der Rücksendung	Visszaküldés oka
+Vorsicht, zerbrechlich!	Vigyázat, törékeny!
+EXPRESS	EXPRESS

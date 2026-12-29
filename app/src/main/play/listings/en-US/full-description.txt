@@ -1,32 +1,45 @@
-Beautiful labels, printed straight from your phone.
-The unofficial open-source app for Phomemo D30 and NIIMBOT D110.
+Free. Open source. Fully offline. Full privacy.
+The unofficial open-source app for label printers from Phomemo, NIIMBOT and Nelko.
 
-LabelDroid designs labels and prints them over Bluetooth. Pick a template, type your text, print. Or start with a blank label and arrange everything the way you like it.
-
-More than 100 templates
-Office, network cables, birthdays, Christmas, jam jars. Every template is laid out separately for your label size, so ornaments stay crisp and nothing gets stretched.
-
-A real editor
-• Elements snap to edges, centers and each other, or move by single print dots
-• More than 60 fonts, or load your own
-• Frames, ornamental lines, symbols, photos, QR codes and barcodes
-• The preview shows exactly the dots that will be printed
-
-Clever fields
-• Date, time and counter: print ten copies and get 001 to 010
-• Linked fields: type a cable number once and it also appears in the QR code
+Pick a template, type your text, print over Bluetooth. Or start with a blank label and design everything yourself.
 
 Everything stays with you
-No ads, no tracking, no sign-up. The app doesn’t even have permission to access the internet. Export your labels as files, or let Android back them up.
+No ads, no tracking, no sign-up. The app doesn’t even have permission to access the internet.
+
+More than 200 templates
+Office, cables, inventory, shipping, birthdays, Christmas, jam jars. Every template is laid out to fit your label, round ones included.
+
+A real editor
+• Texts, symbols, photos, shapes, frames and lines
+• Tables: merge cells, drag column widths, add rows and columns
+• QR code, Data Matrix, Aztec, PDF417 and barcodes
+• More than 60 fonts, or load your own
+• White text on a black background
+• Snap to edges and centers or move freely, with a ruler in mm or inches
+• The preview shows exactly the dots that will be printed
+
+Shipping labels from a PDF
+Share the page or choose LabelDroid as the printer in other apps, select the area, print. Barcodes are redrawn sharply and checked for readability.
+
+Smart fields
+• Date and time are filled in when you print
+• Running numbers: 001, 002, 003 … the next one on every label
+• Link text and QR code: change it once, both are right
 
 And also
+• Import SVG and PDF, export PNG and SVG
+• Exchange labels with NiimBlue (JSON)
 • Test label that corrects offset and slant
 • Several printers, each with its own label size
-• Import and export for NiimBlue (JSON)
 • 12 languages, light and dark
 
 Printers
-• Tested: Phomemo D30 and NIIMBOT D110
-• Built in but not yet tested on real devices: NIIMBOT D11 and D101, Nelko P21
+Tested:
+• Phomemo D30, NIIMBOT D110
+Experimental, not yet tested on real devices:
+• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm: NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm: Phomemo M220
+• 102 mm (shipping labels): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid is open source. It is not an official product of Phomemo, NIIMBOT or Nelko; the names belong to their owners.
+LabelDroid is not an official product of Phomemo, NIIMBOT or Nelko; the names belong to their owners.

@@ -1,1 +1,7 @@
-Initial Release
+New in 1.16:
+• Print the shipping label out of a PDF: share the page or choose LabelDroid as the printer
+• Tables with merged cells
+• Wide and round labels, many new printers (experimental)
+• Tidier editor with a ruler, new shapes and 2D codes
+• New templates: shipping, inventory, ornate labels
+• Import SVG and PDF, export PNG and SVG

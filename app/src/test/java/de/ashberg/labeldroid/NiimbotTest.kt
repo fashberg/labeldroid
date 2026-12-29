@@ -38,7 +38,7 @@ class NiimbotTest {
                     11 -> reply(0x4b, *"G326030306".map { it.code }.toIntArray())
                 }
                 0xdc -> if (head == 0) reply(0, 1) else reply(0xde, 4, 1, 4, 23, head shr 8, head and 255, 2, 2, 1, 0)
-                0x21 -> reply(0x31, 1); 0x23 -> reply(0x33, 1); 0x20 -> reply(0x30, 1); 0x03 -> reply(4, 1); 0x01 -> reply(2, 1)
+                0x21 -> reply(0x31, 1); 0x23 -> reply(0x33, 1); 0x20 -> reply(0x30, 1); 0x03 -> reply(4, 1); 0x86 -> reply(0xd3, d[0], d[1], 1); 0x01 -> reply(2, 1)
                 0x13 -> { if (d.size >= 6) copies = d[5]; reply(0x14, 1) }
                 0x15 -> { copies = d[1]; reply(0x16, 1) }
                 0xe3 -> { reply(0xe4, 1); for (i in 1..copies) reply(0xe0, 0, i) }
@@ -52,22 +52,26 @@ class NiimbotTest {
     private val raster = PrintEncoder.raster(500, 96) { x, y ->
         x < 3 || x < 21 && (x * 7 + y * 3) % 11 < 4 || x in 21..30 && y == x || x in 271..490 && y < 50 || x > 490 && y % 40 == 0
     }
-    private val golden = javaClass.getResource("/niimbot.txt")!!.readText().trim().lines().associate { l ->
+    /** Dasselbe Muster für 48-mm-Köpfe. */
+    private val wide = PrintEncoder.raster(500, 384, head = 384) { x, y ->
+        x < 3 || x < 21 && (x * 7 + y * 3) % 11 < 4 || x in 21..30 && y == x || x in 271..490 && y < 50 || x > 490 && y % 40 == 0
+    }
+    private val golden = listOf("/niimbot.txt", "/niimbot384.txt").flatMap { javaClass.getResource(it)!!.readText().trim().lines() }.associate { l ->
         l.split(" ").let { it[0] to it.drop(1) }
     }
 
-    private fun check(fake: Fake, task: Niimbot.Task, name: String) = runBlocking {
+    private fun check(fake: Fake, task: Niimbot.Task, name: String, expected: String = task.name, raster: ByteArray = this.raster, dots: Int = 96, copies: Int = 3) = runBlocking {
         val d = fake.printer.connect()
         assertEquals(task, d.task); assertEquals(name, d.model.name); assertEquals(fake.head, d.headDots)
         assertEquals(75, d.battery); assertEquals("G326030306", d.serial)
         fake.sent.clear()
         val progress = ArrayList<Float>()
-        fake.printer.print(raster, 3) { progress += it }
+        fake.printer.print(raster, copies, dots) { progress += it }
         // Wie oft der Status abgefragt wird, hängt nur vom Drucker ab.
         val poll = hex(Niimbot.packet(0xa3, byteArrayOf(1)))
         val end = hex(Niimbot.packet(0xe3, byteArrayOf(1)))
         fun norm(l: List<String>) = l.take(l.indexOf(end) + 1) + l.drop(l.indexOf(end) + 1).filter { it != poll }
-        assertEquals(norm(golden[task.name]!!), norm(fake.sent.map(::hex)))
+        assertEquals(norm(golden[expected]!!), norm(fake.sent.map(::hex)))
         assertEquals(1f, progress.last(), 0f); assertEquals(progress.sorted(), progress)
     }
 
@@ -82,6 +86,11 @@ class NiimbotTest {
     @Test fun d101() = check(Fake(model(2560), 3, statusV3, head = 192), Niimbot.Task.B1, "D101")
     @Test fun d11h() = check(Fake(model(528), 3, statusV4, head = 144), Niimbot.Task.D110M_V4, "D11_H")
 
+    @Test fun b1() = check(Fake(model(4096), 3, statusV3, head = 384), Niimbot.Task.B1, "B1", "B1_384", wide, 384)
+    @Test fun b21() = check(Fake(model(768), 1, head = 384), Niimbot.Task.B21_V1, "B21", "B21_V1", wide, 384, 2)
+    @Test fun b21l2b() = check(Fake(model(769), 1, head = 384), Niimbot.Task.B21_L2B, "B21_L2B", "B21_L2B", wide, 384, 2)
+    @Test fun b21s() = check(Fake(model(777), 2, head = 384), Niimbot.Task.D110, "B21S", "D110_384", wide, 384)
+
     @Test fun choosesTaskByProtocol() {
         assertEquals(4, Niimbot.protocolVersion(bytes(statusV4).copyOfRange(4, 20)))
         assertEquals(3, Niimbot.protocolVersion(bytes(statusV3).copyOfRange(4, 20)))
@@ -95,8 +104,8 @@ class NiimbotTest {
     }
 
     @Test fun reportsErrors() {
-        // Unbekanntes Modell: B1.
-        assertEquals(Niimbot.Failure.MODEL, failure { Fake(model(4096), 3, statusV3).printer.connect() })
+        // Unbekanntes Modell: B18.
+        assertEquals(Niimbot.Failure.MODEL, failure { Fake(model(3584), 3, statusV3).printer.connect() })
         assertEquals(Niimbot.Failure.TIMEOUT, failure { Fake(model(2304), 2, special = mapOf(0x40 to null)).printer.connect() })
         val open = Fake(model(2304), 2, special = mapOf(0xe3 to Niimbot.packet(0xdb, byteArrayOf(1))))
         assertEquals(1, failure { open.printer.connect(); open.printer.print(raster, 1) {} })
@@ -118,6 +127,7 @@ class NiimbotTest {
     @Test fun readsRoll() = runBlocking {
         val paper = "00460 30b01003c029401d80190 0000000000".replace(" ", "")
         assertNull(Niimbot.paperSize(bytes(paper)))
+        assertEquals(66 to 40, Niimbot.paperSize(bytes(paper), Layout.WIDE))
         val narrow = bytes(paper).also { it[7] = 1; it[8] = 0x90.toByte(); it[11] = 0; it[12] = 0x78 }
         assertEquals(40 to 12, Niimbot.paperSize(narrow))
         assertNull(Niimbot.paperSize(bytes("00230023")))
@@ -237,9 +247,9 @@ class NiimbotTest {
     }
 
     @Test fun recognisesNames() {
-        for (n in listOf("D11-G123456", "D110-G326030306", "D110_M-H322063", "D11_H-F1234", "D11S", "D101-A1")) {
+        for (n in listOf("D11-G123456", "D110-G326030306", "D110_M-H322063", "D11_H-F1234", "D11S", "D101-A1", "B1-G123", "B21")) {
             assertTrue(n, Found.isCompatible(n)); assertTrue(n, Found.isNiimbot(n))
         }
-        for (n in listOf("D30", "Phomemo D30", "B1-G123", "B21", "D1100", "D11X")) assertFalse(n, Found.isNiimbot(n))
+        for (n in listOf("D30", "Phomemo D30", "B1 Pro", "M110", "D1100", "D11X")) assertFalse(n, Found.isNiimbot(n))
     }
 }

@@ -212,3 +212,210 @@ Patchfeld A / 12	Panel A / 12
 Kabel zum Wickeln	Owijka na kabel
 Kabelnummer mit QR	Numer kabla z QR
 Port und VLAN	Port i VLAN
+Dieses Buch gehört	Ta książka należy do
+Dies gehört	To należy do
+Eigentum von	Własność:
+Bitte zurück an	Proszę zwrócić do
+Handgemacht von	Ręcznie wykonane przez
+Mit Liebe genäht	Uszyte z miłością
+Selbst gestrickt	Zrobione na drutach
+Schulheft	Zeszyt szkolny
+Klasse	Klasa
+Fach	Przedmiot
+Brotdose	Śniadaniówka
+Brotdose von	Śniadaniówka:
+Trinkflasche	Bidon
+Trinkflasche von	Bidon:
+Kindergarten	Przedszkole
+Gruppe	Grupa
+Kinderzimmer	Pokój dziecięcy
+Hier wohnt	Tu mieszka
+Familie	Rodzina
+Nachname	Nazwisko
+Briefkasten	Skrzynka na listy
+Bitte keine Werbung	Proszę bez reklam
+Adressaufkleber	Naklejka adresowa
+Reisegepäck	Bagaż
+GEPÄCK	BAGAŻ
+Haustier	Zwierzak
+Ich heiße	Nazywam się
+Notfallkontakt	Kontakt alarmowy
+IM NOTFALL ANRUFEN	W RAZIE WYPADKU
+Allergie	Alergia
+ALLERGIE	ALERGIA
+wogegen?	na co?
+Umzugskarton	Karton na przeprowadzkę
+Sportbeutel	Worek na WF
+Sportsachen von	Strój sportowy:
+Fahrrad	Rower
+Fahrrad von	Rower:
+Spielzeugkiste	Skrzynia na zabawki
+Spielzeug von	Zabawki:
+Alles Liebe	Z miłością
+Valentinstag	Walentynki
+Alles Liebe zum Valentinstag	Szczęśliwych Walentynek
+Ich liebe dich	Kocham cię
+Großes Herz	Duże serce
+Für dich	Dla ciebie
+Für immer	Na zawsze
+Name & Name	Imię i imię
+Lieblingsmensch	Ulubiony człowiek
+Kuss	Całus
+Küsse von	Całusy od
+Du & ich	Ty i ja
+In Liebe	Z całego serca
+Jahrestag	Rocznica
+Zum Jahrestag	Z okazji rocznicy
+Silberhochzeit	Srebrne wesele
+Goldene Hochzeit	Złote wesele
+Zusammen seit	Razem od
+Hochzeit	Ślub
+Wir heiraten	Bierzemy ślub
+Gastgeschenk	Podziękowanie dla gości
+Danke, dass ihr da wart	Dziękujemy za przybycie
+Das Brautpaar	Para młoda
+Tischnummer	Numer stołu
+Tisch	Stół
+Menü	Menu
+Vorspeise	Przystawka
+Hauptgang	Danie główne
+Dessert	Deser
+Sektempfang	Lampka szampana
+Taufe	Chrzest
+Zur Taufe	Z okazji chrztu
+Kommunion	Pierwsza komunia
+Zur Kommunion	Z okazji komunii
+Konfirmation	Bierzmowanie
+Zur Konfirmation	Z okazji bierzmowania
+Geburt	Narodziny
+Willkommen	Witaj
+Babyparty	Baby shower
+Babyparty für	Baby shower dla
+Einschulung	Pierwszy dzień szkoły
+Zum Schulanfang	Na początek szkoły
+Schulabschluss	Ukończenie szkoły
+GESCHAFFT!	UDAŁO SIĘ!
+Muttertag	Dzień Matki
+Beste Mama	Najlepsza mama
+Vatertag	Dzień Ojca
+Bester Papa	Najlepszy tata
+Runder Geburtstag	Okrągłe urodziny
+Geburtstagstorte	Tort urodzinowy
+Party	Impreza
+Dankeschön	Podziękowanie
+Danke!	Dziękuję!
+Einzug	Parapetówka
+Zum Einzug	Na nowe mieszkanie
+Weihnachtsgruß	Życzenia świąteczne
+Geschenkaufkleber	Naklejka na prezent
+Weihnachtspost	Świąteczna poczta
+WEIHNACHTSPOST	ŚWIĄTECZNA POCZTA
+Sternennacht	Gwiaździsta noc
+Plätzchendose	Puszka na ciastka
+Wichtelgeschenk	Prezent mikołajkowy
+Wichtelgeschenk für	Prezent mikołajkowy dla
+Adventszahl	Numer adwentowy
+Silvester	Sylwester
+Neujahr	Nowy Rok
+Viel Glück im neuen Jahr	Szczęścia w nowym roku
+Weihnachtsessen	Kolacja wigilijna
+Marmeladenglas	Słoik dżemu
+Soße im Glas	Sos w słoiku
+Honigglas	Słoik miodu
+Kaffeedose	Puszka na kawę
+Kaffee	Kawa
+Teedose	Puszka na herbatę
+Gewürzglas	Słoik na przyprawy
+Frisch gebacken	Świeżo upieczone
+Kräuteröl	Oliwa ziołowa
+Wein	Wino
+Selbst gebraut	Domowe piwo
+Vorratsglas	Słoik na zapasy
+Gefriergut	Do zamrażarki
+TIEFGEKÜHLT	MROŻONE
+Kuchenschild	Etykieta ciasta
+Kuchen	Ciasto
+Allergene	Alergeny
+Vorgekocht	Gotowe danie
+Versandetikett	Etykieta wysyłkowa
+An	Do
+Vorsicht Glas	Uwaga, szkło
+VORSICHT GLAS	UWAGA SZKŁO
+Diese Seite oben	Tą stroną do góry
+DIESE SEITE OBEN	GÓRA
+Nicht stapeln	Nie piętrować
+NICHT STAPELN	NIE PIĘTROWAĆ
+Ordner groß	Duży segregator
+Besucherausweis	Identyfikator gościa
+BESUCHER	GOŚĆ
+Mitarbeiterausweis	Identyfikator pracownika
+Abteilung	Dział
+WLAN groß	Duże Wi-Fi
+QR-Code groß	Duży kod QR
+Preisschild	Metka z ceną
+Artikel	Artykuł
+Angebot	Promocja
+ANGEBOT	PROMOCJA
+Geprüft	Sprawdzono
+Defekt	Uszkodzone
+DEFEKT	USZKODZONE
+Grund	Przyczyna
+Regalfach	Półka
+Sicherungskasten	Skrzynka bezpieczników
+Server	Serwer
+SERVER	SERWER
+Netzwerkdose	Gniazdo sieciowe
+Hauptschalter	Nie wyłączać
+NICHT AUSSCHALTEN	NIE WYŁĄCZAĆ
+Produkt mit QR	Produkt z QR
+Produkt:	Produkt:
+Bezeichnung	Nazwa
+Inventar mit QR	Inwentarz z QR
+Inventar-Nr.:	Nr inwent.:
+Gerät mit QR	Urządzenie z QR
+Seriennr.:	Nr seryjny:
+Lagerplatz mit QR	Miejsce składowania z QR
+Lagerplatz:	Miejsce:
+Feigensenf	Musztarda figowa
+Füllmenge	Masa netto
+Rosmarin	Rozmaryn
+Getrocknete Kräuter	Suszone zioła
+Olivenöl	Oliwa z oliwek
+Kalt gepresst	Tłoczona na zimno
+Lavendelseife	Mydło lawendowe
+Handgemachte Seife	Mydło ręcznie robione
+Lavendel	Lawenda
+Duftkerze	Świeca zapachowa
+Vanille & Zimt	Wanilia i cynamon
+Brenndauer	Czas palenia
+Rosen-Badesalz	Różana sól do kąpieli
+Badesalz	Sól do kąpieli
+Rosenblüten	Płatki róży
+Meersalz	Sól morska
+Grobes	Gruboziarnista
+Trinkschokolade	Czekolada do picia
+Feine	Wyborna
+Hauslikör	Likier domowy
+Nach altem Rezept	Według starej receptury
+Aus eigener Ernte	Z własnych zbiorów
+klein	mały
+3 Zeilen	3 wiersze
+Hersteller	Producent
+Standort	Lokalizacja
+Menge	Ilość
+Versandlabel	Etykieta wysyłkowa, duża
+Versandlabel mit QR	Wysyłka z QR
+Versandlabel zerbrechlich	Wysyłka, ostrożnie
+Retourenlabel	Etykieta zwrotna
+RETOURE	ZWROT
+Straße, Hausnr.	Ulica i numer
+PLZ Ort	Kod i miasto
+Land	Kraj
+Referenz	Referencja
+Gewicht	Waga
+Sendungsnr.:	Nr przesyłki:
+Retouren-Nr.:	Nr zwrotu:
+Paket 1 von 1	Paczka 1 z 1
+Grund der Rücksendung	Powód zwrotu
+Vorsicht, zerbrechlich!	Ostrożnie, szkło!
+EXPRESS	EXPRESS

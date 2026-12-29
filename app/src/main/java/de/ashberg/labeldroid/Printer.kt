@@ -39,16 +39,44 @@ data class Found(val address: String, val name: String, val rssi: Int) {
         private val MODELS = Regex("^(Phomemo[ _-]?)?(D30|D35|Q30)S?([ _-].*)?$", RegexOption.IGNORE_CASE)
         /** NIIMBOT hängt die Seriennummer an den Modellnamen, etwa „D110_M-G123456789“. */
         private val NIIMBOT = Regex("^D(11|110|101)([ _-]?(S|H|M|PRO))?([ _-].*)?$", RegexOption.IGNORE_CASE)
-        fun isNiimbot(name: String) = NIIMBOT.matches(name.trim())
+        fun isNiimbot(name: String) = NIIMBOT.matches(name.trim()) || B_SERIES.matches(name.trim())
         private val NELKO = Regex("^(Nelko[ _-]?)?P2[12]([ _-].*)?$", RegexOption.IGNORE_CASE)
         fun isNelko(name: String) = NELKO.matches(name.trim())
-        fun isCompatible(name: String) = MODELS.matches(name.trim()) || isNiimbot(name) || isNelko(name)
+        /** Drucker mit 48 mm breitem Kopf; die Pro-Modelle mit 300 dpi gehören nicht dazu. */
+        private val M_SERIES = Regex("^(Phomemo[ _-]?)?M1[12]0([ _-].*)?$", RegexOption.IGNORE_CASE)
+        /** Der M220 mit 72-mm-Kopf meldet sich oft nur mit seiner Seriennummer. */
+        private val BROAD = Regex("^((Phomemo[ _-]?)?M220L?([ _-].*)?|Q(054|155|198)[A-Z0-9]{6,})$", RegexOption.IGNORE_CASE)
+        private val B_SERIES = Regex("^B(1|21)(?![ _-]?PRO)([ _-]?(SE|S|C2B|L2B))?([ _-].*)?$", RegexOption.IGNORE_CASE)
+        /** Versanddrucker, die Text-Kommandos (TSPL) verstehen. Der D450BT meldet sich mit seiner Seriennummer, etwa „Q356E…“. */
+        private val TSPL = Regex("^(((Phomemo|ETIKEZ|Omezizy)[ _-]?)?(PM[ _-]?241|D450|D520|PL[ _-]?50E)([ _-]?BT)?([ _-].*)?|Q356[A-Z0-9]{5,})$", RegexOption.IGNORE_CASE)
+        private val M421 = Regex("^(Phomemo[ _-]?)?M-?421([ _-].*)?$", RegexOption.IGNORE_CASE)
+        fun isCompatible(name: String) = MODELS.matches(name.trim()) || M_SERIES.matches(name.trim()) || BROAD.matches(name.trim()) || TSPL.matches(name.trim()) || M421.matches(name.trim()) || isNiimbot(name) || isNelko(name)
     }
 
+    /** Phomemo M220: breiterer Kopf, die Rolle liegt rechts an statt in der Mitte. */
+    val broad get() = BROAD.matches(name.trim())
+    val tspl get() = TSPL.matches(name.trim())
+    private val m421 get() = M421.matches(name.trim())
+    /** Versanddrucker mit 102 mm breitem Kopf. Sie sagen selbst, wie viele Pakete sie annehmen. */
+    val ship get() = tspl || m421
+    private val mSeries get() = M_SERIES.matches(name.trim()) || broad || ship
+    /** Punkte je Zeile, die der Drucker erwartet: TSPL in Etikettbreite, der M421 mehr, als er bedruckt. */
+    fun row(tapeMm: Int) = if (niimbot) Niimbot.columns(tapeMm) else if (tspl) minOf(tapeMm * DOTS_PER_MM, SHIP_DOTS) else if (m421) 864 else head
+    /** So weit liegt die Mitte des Etiketts hinter der Mitte der Zeile; null = es liegt rechts an. */
+    val shift get() = if (broad) null else if (m421) 16 else 0
+    /** Zeilen, die in einen Druckauftrag passen; mehr zerlegt der M220 in Stücke mit Lücken. */
+    val maxRows get() = if (broad) 1200 else Int.MAX_VALUE
+    val wide get() = mSeries || B_SERIES.matches(name.trim())
+    /** Punkte des Druckkopfs. */
+    val head get() = if (ship) SHIP_DOTS else if (broad) BROAD_DOTS else if (wide) WIDE_DOTS else HEAD_DOTS
+    /** Etikettbreiten, die hineinpassen. */
+    val tapes get() = if (ship) Layout.SHIP else if (broad) Layout.BROAD else if (wide) Layout.WIDE else Layout.NARROW
+    /** Ob der Drucker hier Endlosband bedruckt. */
+    val endless get() = !niimbot
     val niimbot get() = isNiimbot(name)
     val nelko get() = isNelko(name)
-    /** Phomemo D30 und Verwandte. */
-    val phomemo get() = !niimbot && !nelko
+    /** Phomemo D30 und Verwandte, ohne die M-Serie. */
+    val phomemo get() = !niimbot && !nelko && !mSeries
 }
 
 /** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
@@ -115,6 +143,8 @@ class Printer(private val ctx: Context) {
         val done = Channel<Boolean>(Channel.UNLIMITED)
         @Volatile var niimbot: Niimbot? = null
         @Volatile var nelko: Nelko? = null
+        /** Nur bei Versanddruckern. */
+        @Volatile var flow: Flow? = null
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
             events.trySend(Event.State(status, state))
@@ -136,6 +166,11 @@ class Printer(private val ctx: Context) {
         private fun status(c: BluetoothGattCharacteristic, v: ByteArray) {
             niimbot?.let { return it.receive(v) }
             nelko?.let { if (c.uuid == ANSWER) it.receive(v); return }
+            flow?.let { f ->
+                if (f.receive(v)) return
+                // Der M421 meldet jedes fertige Etikett mit 1a 0f, die übrigen mit Text.
+                if (v.size >= 2 && v[0].toInt() == 0x1a && v[1].toInt() == 0x0f || f.finished(v)) { done.trySend(true); return }
+            }
             if (v.size < 3 || v[0].toInt() != 0x1a) return
             val b = v[2].toInt() and 0xFF
             when (v[1].toInt()) {
@@ -200,14 +235,15 @@ class Printer(private val ctx: Context) {
             if (d.niimbot) return openNiimbot(device, attempts)
             if (d.nelko) return openNelko(device, attempts)
             val s = try {
-                session(device, pair || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000)
+                session(device, pair || d.ship || device.bondState == BluetoothDevice.BOND_BONDED, attempts, if (pair) 30_000 else 4000, d)
             } catch (_: NoStatus) {
                 // Nach einer hängenden Anmeldung ist die Verbindung blockiert, daher neu und ohne Status.
                 delay(500)
-                session(device, false, attempts, 0)
+                session(device, false, attempts, 0, d)
             }
             live = s
-            info.value = Info(status = s.status)
+            // TSPL kennt die Abfragen nicht; Kopplung brächte dort nichts.
+            info.value = Info(status = s.status || d.tspl)
             state.value = State.CONNECTED
             if (s.status) for (q in listOf(0x08, 0x11, 0x07, 0x09)) query(s, q)
             return s
@@ -377,15 +413,23 @@ class Printer(private val ctx: Context) {
 
     private suspend fun query(s: Session, code: Int) = write(s.gatt, s.link, s.ch, byteArrayOf(0x1f, 0x11, code.toByte()))
 
-    private suspend fun session(device: BluetoothDevice, useStatus: Boolean, attempts: Int, statusTimeout: Long): Session {
+    private suspend fun session(device: BluetoothDevice, useStatus: Boolean, attempts: Int, statusTimeout: Long, d: Found): Session {
         val link = Link()
+        if (d.ship) link.flow = Flow()
         val gatt = connect(device, link, attempts)
         try {
             val mtu = discover(gatt, link)
             val service = gatt.getService(SERVICE)
-            val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_compatible))
-            val status = useStatus && service.getCharacteristic(NOTIFY)?.let { subscribe(gatt, link, it, statusTimeout) } == true
-            return Session(device.address, gatt, link, ch, minOf(128, mtu - 3), status)
+            // Beim PL50E ist der Dienst nicht bekannt: Fehlt der übliche, kommt einer der Verwandten dran, dann ohne Rückmeldungen.
+            val ch = service?.getCharacteristic(WRITE)
+                ?: (if (d.tspl) OTHER_WRITE.firstNotNullOfOrNull { id -> gatt.services.firstNotNullOfOrNull { it.getCharacteristic(id) } } else null)
+                ?: throw IOException(ctx.getString(R.string.not_compatible))
+            val status = useStatus && service?.getCharacteristic(NOTIFY)?.let { subscribe(gatt, link, it, statusTimeout) } == true
+            val flow = link.flow ?: return Session(device.address, gatt, link, ch, minOf(128, mtu - 3), status)
+            // Der D520 antwortet auf ff01 statt ff03.
+            if (d.tspl && useStatus) service?.getCharacteristic(ANSWER)?.let { subscribe(gatt, link, it, statusTimeout) }
+            if (status) flow.ready()
+            return Session(device.address, gatt, link, ch, minOf(Flow.PACKET, mtu - 3), status && !d.tspl)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
@@ -419,7 +463,7 @@ class Printer(private val ctx: Context) {
                 // War eine alte Verbindung unbemerkt tot, wird einmal neu verbunden.
                 val battery = try { s.niimbot.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
                 info.update { it.copy(battery = battery) }
-                try { s.niimbot!!.print(raster, copies, onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
+                try { s.niimbot!!.print(raster, copies, Niimbot.columns(tapeMm), onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
                 // Der Druck ist fertig; scheitert nur noch das Nachlesen des Zählers, ist das kein Fehler.
                 if (info.value.roll?.barcode != null) runCatching { s.niimbot.tag() }.getOrNull()?.let { t ->
                     info.update { it.copy(roll = t.copy(size = it.roll?.size)) }
@@ -433,8 +477,13 @@ class Printer(private val ctx: Context) {
                 catch (e: IOException) { throw silent(e) }
             } else {
                 s = checkPaper(s, d)
-                if (endless != null) query(s, if (endless) 0x0b else 0x0a)
-                send(s, PrintEncoder.wrap(raster), copies, onProgress)
+                val row = d.row(tapeMm) / 8
+                if (d.tspl) send(s, PrintEncoder.tspl(raster, endless == true, row, tapeMm), copies, onProgress)
+                else if (d.wide) send(s, PrintEncoder.m110(raster, endless == true, row), copies, onProgress)
+                else {
+                    if (endless != null) query(s, if (endless) 0x0b else 0x0a)
+                    send(s, PrintEncoder.d30(raster), copies, onProgress)
+                }
             }
         } catch (e: Throwable) {
             // Nach einem Abbruch mitten im Bild ist der Zustand des Druckers unklar: neu verbinden.
@@ -457,29 +506,46 @@ class Printer(private val ctx: Context) {
         return s
     }
 
-    private suspend fun send(s: Session, data: ByteArray, copies: Int, onProgress: (Float) -> Unit) {
-        val total = data.size.toLong() * copies
-        val lengthMm = (data.size - PrintEncoder.HEADER_SIZE - 3) / (HEAD_DOTS / 8) / DOTS_PER_MM
+    private fun size(s: Session) = minOf(s.chunk, s.link.flow?.packet ?: s.chunk)
+
+    /** Schickt [bytes] in Paketen; Versanddrucker geben jedes Paket einzeln frei. */
+    private suspend fun put(s: Session, bytes: ByteArray) {
+        val flow = s.link.flow
+        var i = 0
+        while (i < bytes.size) {
+            if (flow?.active == true && withTimeoutOrNull(10_000) { flow.take() } == null) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_send)))
+            val end = minOf(i + size(s), bytes.size)
+            write(s.gatt, s.link, s.ch, bytes.copyOfRange(i, end), response = flow?.active != true)
+            i = end
+        }
+    }
+
+    private suspend fun send(s: Session, job: PrintEncoder.Job, copies: Int, onProgress: (Float) -> Unit) {
+        val total = job.size.toLong() * copies
+        val lengthMm = job.rows / DOTS_PER_MM
         var sent = 0L
         repeat(copies) {
             while (s.link.done.tryReceive().isSuccess) { /* alte Meldungen verwerfen */ }
-            write(s.gatt, s.link, s.ch, data.copyOf(PrintEncoder.HEADER_SIZE))
-            var i = PrintEncoder.HEADER_SIZE
-            while (i < data.size) {
-                // Das 3-Byte-Endkommando geht als eigenes Paket raus.
-                val limit = if (i < data.size - 3) data.size - 3 else data.size
-                val end = minOf(i + s.chunk, limit)
-                write(s.gatt, s.link, s.ch, data.copyOfRange(i, end))
+            for (p in job.setup) { put(s, p); delay(30) }
+            put(s, job.header)
+            var i = 0
+            while (i < job.raster.size) {
+                val end = minOf(i + size(s), job.raster.size)
+                put(s, job.raster.copyOfRange(i, end))
                 i = end
-                onProgress((sent + i).toFloat() / total)
+                onProgress((sent + job.header.size + i).toFloat() / total)
             }
-            sent += data.size
-            if (s.status) {
+            // Das Endkommando geht als eigenes Paket raus.
+            delay(job.pause)
+            put(s, job.end)
+            sent += job.size
+            onProgress(sent.toFloat() / total)
+            if (s.status || s.link.flow?.active == true) {
                 // Fehlt die Fertigmeldung, gilt der Druck nach großzügiger Wartezeit trotzdem als erledigt.
                 if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false)
                     throw IOException(ctx.getString(R.string.print_aborted))
                 if (info.value.paper == false) throw Reported(ctx.getString(R.string.no_paper))
-            } else delay(1500)
+            } else delay(if (job.setup.isEmpty()) 1500 else maxOf(2500L, lengthMm * 55L + 1500))
         }
         if (s.status) query(s, 0x08)
     }
@@ -545,6 +611,9 @@ class Printer(private val ctx: Context) {
         /** Antworten des Nelko P21. */
         val ANSWER: UUID = UUID.fromString("0000ff01-0000-1000-8000-00805f9b34fb")
         val WRITE: UUID = UUID.fromString("0000ff02-0000-1000-8000-00805f9b34fb")
+        /** Schreibkanäle verwandter TSPL-Drucker, etwa des Nelko PL70e. */
+        val OTHER_WRITE: List<UUID> = listOf("0000fff2-0000-1000-8000-00805f9b34fb", "0000fec7-0000-1000-8000-00805f9b34fb",
+            "0000ae01-0000-1000-8000-00805f9b34fb", "49535343-8841-43f4-a8d4-ecbe34729bb3").map(UUID::fromString)
         val NOTIFY: UUID = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }

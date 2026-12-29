@@ -212,3 +212,210 @@ Patchfeld A / 12	Panel A / 12
 Kabel zum Wickeln	Envoltura de cable
 Kabelnummer mit QR	Número de cable con QR
 Port und VLAN	Puerto y VLAN
+Dieses Buch gehört	Este libro es de
+Dies gehört	Esto es de
+Eigentum von	Propiedad de
+Bitte zurück an	Devolver a
+Handgemacht von	Hecho a mano por
+Mit Liebe genäht	Cosido con amor
+Selbst gestrickt	Tejido a mano
+Schulheft	Cuaderno escolar
+Klasse	Curso
+Fach	Asignatura
+Brotdose	Fiambrera
+Brotdose von	Fiambrera de
+Trinkflasche	Botella de agua
+Trinkflasche von	Botella de
+Kindergarten	Guardería
+Gruppe	Grupo
+Kinderzimmer	Cuarto infantil
+Hier wohnt	Aquí vive
+Familie	Familia
+Nachname	Apellido
+Briefkasten	Buzón
+Bitte keine Werbung	Publicidad no, gracias
+Adressaufkleber	Etiqueta de dirección
+Reisegepäck	Equipaje
+GEPÄCK	EQUIPAJE
+Haustier	Mascota
+Ich heiße	Me llamo
+Notfallkontakt	Contacto de emergencia
+IM NOTFALL ANRUFEN	EN CASO DE EMERGENCIA
+Allergie	Alergia
+ALLERGIE	ALERGIA
+wogegen?	¿a qué?
+Umzugskarton	Caja de mudanza
+Sportbeutel	Bolsa de deporte
+Sportsachen von	Deporte de
+Fahrrad	Bicicleta
+Fahrrad von	Bicicleta de
+Spielzeugkiste	Caja de juguetes
+Spielzeug von	Juguetes de
+Alles Liebe	Con cariño
+Valentinstag	San Valentín
+Alles Liebe zum Valentinstag	Feliz San Valentín
+Ich liebe dich	Te quiero
+Großes Herz	Corazón grande
+Für dich	Para ti
+Für immer	Para siempre
+Name & Name	Nombre y nombre
+Lieblingsmensch	Persona favorita
+Kuss	Beso
+Küsse von	Besos de
+Du & ich	Tú y yo
+In Liebe	Con amor
+Jahrestag	Aniversario
+Zum Jahrestag	Feliz aniversario
+Silberhochzeit	Bodas de plata
+Goldene Hochzeit	Bodas de oro
+Zusammen seit	Juntos desde
+Hochzeit	Boda
+Wir heiraten	Nos casamos
+Gastgeschenk	Detalle de boda
+Danke, dass ihr da wart	Gracias por venir
+Das Brautpaar	Los novios
+Tischnummer	Número de mesa
+Tisch	Mesa
+Menü	Menú
+Vorspeise	Entrante
+Hauptgang	Plato principal
+Dessert	Postre
+Sektempfang	Brindis de bienvenida
+Taufe	Bautizo
+Zur Taufe	En tu bautizo
+Kommunion	Primera comunión
+Zur Kommunion	En tu comunión
+Konfirmation	Confirmación
+Zur Konfirmation	En tu confirmación
+Geburt	Nacimiento
+Willkommen	Bienvenida
+Babyparty	Fiesta del bebé
+Babyparty für	Fiesta del bebé de
+Einschulung	Primer día de cole
+Zum Schulanfang	Feliz primer día de cole
+Schulabschluss	Graduación
+GESCHAFFT!	¡LO LOGRASTE!
+Muttertag	Día de la Madre
+Beste Mama	La mejor mamá
+Vatertag	Día del Padre
+Bester Papa	El mejor papá
+Runder Geburtstag	Cumpleaños redondo
+Geburtstagstorte	Tarta de cumpleaños
+Party	Fiesta
+Dankeschön	Agradecimiento
+Danke!	¡Gracias!
+Einzug	Nueva casa
+Zum Einzug	Feliz nuevo hogar
+Weihnachtsgruß	Saludo navideño
+Geschenkaufkleber	Pegatina de regalo
+Weihnachtspost	Correo navideño
+WEIHNACHTSPOST	CORREO NAVIDEÑO
+Sternennacht	Noche estrellada
+Plätzchendose	Lata de galletas
+Wichtelgeschenk	Amigo invisible
+Wichtelgeschenk für	Amigo invisible para
+Adventszahl	Número de Adviento
+Silvester	Nochevieja
+Neujahr	Año Nuevo
+Viel Glück im neuen Jahr	Suerte en el año nuevo
+Weihnachtsessen	Cena de Navidad
+Marmeladenglas	Tarro de mermelada
+Soße im Glas	Salsa en tarro
+Honigglas	Tarro de miel
+Kaffeedose	Lata de café
+Kaffee	Café
+Teedose	Lata de té
+Gewürzglas	Tarro de especias
+Frisch gebacken	Recién horneado
+Kräuteröl	Aceite de hierbas
+Wein	Vino
+Selbst gebraut	Cerveza casera
+Vorratsglas	Tarro de despensa
+Gefriergut	Congelados
+TIEFGEKÜHLT	CONGELADO
+Kuchenschild	Cartel de tarta
+Kuchen	Pastel
+Allergene	Alérgenos
+Vorgekocht	Comida preparada
+Versandetikett	Etiqueta de envío
+An	A
+Vorsicht Glas	Cuidado, cristal
+VORSICHT GLAS	CUIDADO: CRISTAL
+Diese Seite oben	Este lado arriba
+DIESE SEITE OBEN	ESTE LADO ARRIBA
+Nicht stapeln	No apilar
+NICHT STAPELN	NO APILAR
+Ordner groß	Carpeta grande
+Besucherausweis	Pase de visitante
+BESUCHER	VISITANTE
+Mitarbeiterausweis	Pase de empleado
+Abteilung	Departamento
+WLAN groß	Wifi grande
+QR-Code groß	QR grande
+Preisschild	Etiqueta de precio
+Artikel	Artículo
+Angebot	Oferta
+ANGEBOT	OFERTA
+Geprüft	Revisado
+Defekt	Averiado
+DEFEKT	AVERIADO
+Grund	Motivo
+Regalfach	Estante
+Sicherungskasten	Caja de fusibles
+Server	Servidor
+SERVER	SERVIDOR
+Netzwerkdose	Toma de red
+Hauptschalter	No apagar
+NICHT AUSSCHALTEN	NO APAGAR
+Produkt mit QR	Producto con QR
+Produkt:	Producto:
+Bezeichnung	Descripción
+Inventar mit QR	Inventario con QR
+Inventar-Nr.:	N.º inventario:
+Gerät mit QR	Aparato con QR
+Seriennr.:	N.º de serie:
+Lagerplatz mit QR	Ubicación con QR
+Lagerplatz:	Ubicación:
+Feigensenf	Mostaza de higos
+Füllmenge	Contenido neto
+Rosmarin	Romero
+Getrocknete Kräuter	Hierbas secas
+Olivenöl	Aceite de oliva
+Kalt gepresst	Prensado en frío
+Lavendelseife	Jabón de lavanda
+Handgemachte Seife	Jabón artesanal
+Lavendel	Lavanda
+Duftkerze	Vela aromática
+Vanille & Zimt	Vainilla y canela
+Brenndauer	Duración
+Rosen-Badesalz	Sales de baño de rosas
+Badesalz	Sales de baño
+Rosenblüten	Pétalos de rosa
+Meersalz	Sal marina
+Grobes	Gruesa
+Trinkschokolade	Chocolate a la taza
+Feine	Fino
+Hauslikör	Licor de la casa
+Nach altem Rezept	Receta tradicional
+Aus eigener Ernte	De cosecha propia
+klein	pequeño
+3 Zeilen	3 líneas
+Hersteller	Fabricante
+Standort	Lugar
+Menge	Cantidad
+Versandlabel	Etiqueta de envío grande
+Versandlabel mit QR	Envío con QR
+Versandlabel zerbrechlich	Envío frágil
+Retourenlabel	Etiqueta de devolución
+RETOURE	DEVOLUCIÓN
+Straße, Hausnr.	Calle y número
+PLZ Ort	C. P. y ciudad
+Land	País
+Referenz	Referencia
+Gewicht	Peso
+Sendungsnr.:	N.º de envío:
+Retouren-Nr.:	N.º devolución:
+Paket 1 von 1	Paquete 1 de 1
+Grund der Rücksendung	Motivo de la devolución
+Vorsicht, zerbrechlich!	¡Atención, frágil!
+EXPRESS	EXPRESS

@@ -1,32 +1,45 @@
-De belles étiquettes, imprimées directement depuis votre téléphone.
-L’application open source non officielle pour Phomemo D30 et NIIMBOT D110.
+Gratuit. Open source. Entièrement hors ligne. Vie privée respectée.
+L’application open source non officielle pour les imprimantes d’étiquettes Phomemo, NIIMBOT et Nelko.
 
-LabelDroid crée des étiquettes et les imprime par Bluetooth. Choisissez un modèle, saisissez votre texte, imprimez. Ou partez d’une étiquette vierge et disposez tout à votre goût.
-
-Plus de 100 modèles
-Bureau, câbles réseau, anniversaire, Noël, pots de confiture. Chaque modèle est composé pour la taille de votre étiquette : les ornements restent nets et rien n’est déformé.
-
-Un véritable éditeur
-• Les éléments s’alignent sur les bords, le centre et entre eux, ou se déplacent point par point
-• Plus de 60 polices, et vous pouvez charger les vôtres
-• Cadres, lignes décoratives, symboles, photos, codes QR et codes-barres
-• L’aperçu montre exactement les points qui seront imprimés
-
-Des champs malins
-• Date, heure et compteur : imprimez dix exemplaires et obtenez 001 à 010
-• Champs liés : saisissez un numéro de câble une seule fois, il figure aussi dans le code QR
+Choisissez un modèle, saisissez votre texte, imprimez par Bluetooth. Ou partez d’une étiquette vierge et créez tout vous-même.
 
 Tout reste chez vous
-Pas de publicité, pas de suivi, pas d’inscription. L’application n’a même pas l’autorisation d’accéder à Internet. Exportez vos étiquettes en fichiers ou laissez Android les sauvegarder.
+Pas de publicité, pas de suivi, pas d’inscription. L’application n’a même pas l’autorisation d’accéder à Internet.
+
+Plus de 200 modèles
+Bureau, câbles, inventaire, expédition, anniversaire, Noël, pots de confiture. Chaque modèle est adapté à votre étiquette, même ronde.
+
+Un véritable éditeur
+• Textes, symboles, photos, formes, cadres et lignes
+• Tableaux : fusionnez des cellules, ajustez la largeur des colonnes, ajoutez lignes et colonnes
+• Code QR, Data Matrix, Aztec, PDF417 et codes-barres
+• Plus de 60 polices, et vous pouvez charger les vôtres
+• Texte blanc sur fond noir
+• Alignement sur les bords et les centres ou déplacement libre, avec une règle en mm ou en pouces
+• L’aperçu montre exactement les points qui seront imprimés
+
+Étiquettes d’expédition depuis un PDF
+Partagez la page ou choisissez LabelDroid comme imprimante dans d’autres applis, délimitez la zone, imprimez. Les codes-barres sont redessinés nettement et leur lisibilité est vérifiée.
+
+Des champs malins
+• La date et l’heure s’ajoutent à l’impression
+• Numéros consécutifs : 001, 002, 003… le suivant sur chaque étiquette
+• Texte et code QR liés : une seule modification, les deux sont à jour
 
 Et aussi
+• Import SVG et PDF, export PNG et SVG
+• Échange avec NiimBlue (JSON)
 • Étiquette de test qui corrige le décalage et l’inclinaison
 • Plusieurs imprimantes, chacune avec son format d’étiquette
-• Import et export pour NiimBlue (JSON)
 • 12 langues, thèmes clair et sombre
 
 Imprimantes
-• Testées : Phomemo D30 et NIIMBOT D110
-• Intégrées, mais pas encore testées sur de vrais appareils : NIIMBOT D11 et D101, Nelko P21
+Testées :
+• Phomemo D30, NIIMBOT D110
+Expérimentales, pas encore testées sur de vrais appareils :
+• 12 mm : NIIMBOT D11, D101; Nelko P21, P22
+• 48 mm : NIIMBOT B1, B21; Phomemo M110, M120
+• 72 mm : Phomemo M220
+• 102 mm (étiquettes d’expédition) : Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
 
-LabelDroid est open source. Ce n’est pas un produit officiel de Phomemo, NIIMBOT ou Nelko ; les noms appartiennent à leurs propriétaires.
+LabelDroid n’est pas un produit officiel de Phomemo, NIIMBOT ou Nelko ; les noms appartiennent à leurs propriétaires.

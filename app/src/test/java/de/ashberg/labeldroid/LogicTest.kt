@@ -5,7 +5,7 @@ import org.junit.Test
 
 class LogicTest {
     private fun encode(w: Int, h: Int, rotate180: Boolean = false, offsetX: Int = 0, offsetY: Int = 0, skew: Int = 0, tail: Int = 0, black: (Int, Int) -> Boolean) =
-        PrintEncoder.wrap(PrintEncoder.raster(w, h, rotate180, offsetX, offsetY, skew, tail, black))
+        PrintEncoder.d30(PrintEncoder.raster(w, h, rotate180, offsetX, offsetY, skew, tail, black = black)).let { it.header + it.raster + it.end }
 
     private fun snap(b: Box, vararg others: Box) = Layout.snapMove(b, others.toList(), 320f, 96f, 8f, 8f, 6f)
 
@@ -199,7 +199,7 @@ class LogicTest {
 
     @Test fun onlyCompatiblePrinters() {
         for (n in listOf("D30", "d30", "D30S", "D30_1234", "Q30", "Q30S", "D35", "Phomemo D30")) assertTrue(n, Found.isCompatible(n))
-        for (n in listOf("EOS-FUNK", "Flower care", "ResMed 673960", "WL27600031", "easyTag290R3D0000673DBF", "M110", "D300"))
+        for (n in listOf("EOS-FUNK", "Flower care", "ResMed 673960", "WL27600031", "easyTag290R3D0000673DBF", "M02", "D300"))
             assertFalse(n, Found.isCompatible(n))
     }
 

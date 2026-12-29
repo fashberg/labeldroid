@@ -212,3 +212,210 @@ Patchfeld A / 12	Patchepanel A / 12
 Kabel zum Wickeln	Rundt kabelen
 Kabelnummer mit QR	Kabelnummer med QR
 Port und VLAN	Port og VLAN
+Dieses Buch gehört	Denne boken tilhører
+Dies gehört	Dette tilhører
+Eigentum von	Eiendom til
+Bitte zurück an	Returneres til
+Handgemacht von	Håndlaget av
+Mit Liebe genäht	Sydd med kjærlighet
+Selbst gestrickt	Håndstrikket
+Schulheft	Skolebok
+Klasse	Klasse
+Fach	Fag
+Brotdose	Matboks
+Brotdose von	Matboksen til
+Trinkflasche	Drikkeflaske
+Trinkflasche von	Drikkeflasken til
+Kindergarten	Barnehage
+Gruppe	Avdeling
+Kinderzimmer	Barnerom
+Hier wohnt	Her bor
+Familie	Familien
+Nachname	Etternavn
+Briefkasten	Postkasse
+Bitte keine Werbung	Nei takk til reklame
+Adressaufkleber	Adresselapp
+Reisegepäck	Reisebagasje
+GEPÄCK	BAGASJE
+Haustier	Kjæledyr
+Ich heiße	Jeg heter
+Notfallkontakt	Nødkontakt
+IM NOTFALL ANRUFEN	RING I NØDSTILFELLE
+Allergie	Allergi
+ALLERGIE	ALLERGI
+wogegen?	mot hva?
+Umzugskarton	Flytteeske
+Sportbeutel	Gymbag
+Sportsachen von	Gymtøyet til
+Fahrrad	Sykkel
+Fahrrad von	Sykkelen til
+Spielzeugkiste	Lekekasse
+Spielzeug von	Lekene til
+Alles Liebe	Med kjærlighet
+Valentinstag	Valentinsdag
+Alles Liebe zum Valentinstag	God valentinsdag
+Ich liebe dich	Jeg elsker deg
+Großes Herz	Stort hjerte
+Für dich	Til deg
+Für immer	For alltid
+Name & Name	Navn & navn
+Lieblingsmensch	Favorittmenneske
+Kuss	Kyss
+Küsse von	Kyss fra
+Du & ich	Du & jeg
+In Liebe	Av hele mitt hjerte
+Jahrestag	Jubileumsdag
+Zum Jahrestag	Gratulerer med dagen vår
+Silberhochzeit	Sølvbryllup
+Goldene Hochzeit	Gullbryllup
+Zusammen seit	Sammen siden
+Hochzeit	Bryllup
+Wir heiraten	Vi gifter oss
+Gastgeschenk	Gjestegave
+Danke, dass ihr da wart	Takk for at dere kom
+Das Brautpaar	Brudeparet
+Tischnummer	Bordnummer
+Tisch	Bord
+Menü	Meny
+Vorspeise	Forrett
+Hauptgang	Hovedrett
+Dessert	Dessert
+Sektempfang	Velkomstdrink
+Taufe	Dåp
+Zur Taufe	Til dåpen
+Kommunion	Førstekommunion
+Zur Kommunion	Til kommunionen
+Konfirmation	Konfirmasjon
+Zur Konfirmation	Til konfirmasjonen
+Geburt	Fødsel
+Willkommen	Velkommen
+Babyparty	Babyshower
+Babyparty für	Babyshower for
+Einschulung	Skolestart
+Zum Schulanfang	Lykke til på skolen
+Schulabschluss	Avslutning
+GESCHAFFT!	DU KLARTE DET!
+Muttertag	Morsdag
+Beste Mama	Verdens beste mamma
+Vatertag	Farsdag
+Bester Papa	Verdens beste pappa
+Runder Geburtstag	Rund bursdag
+Geburtstagstorte	Bursdagskake
+Party	Fest
+Dankeschön	Takkekort
+Danke!	Takk!
+Einzug	Innflytting
+Zum Einzug	Gratulerer med nytt hjem
+Weihnachtsgruß	Julehilsen
+Geschenkaufkleber	Gaveklistremerke
+Weihnachtspost	Julepost
+WEIHNACHTSPOST	JULEPOST
+Sternennacht	Stjernenatt
+Plätzchendose	Kakeboks
+Wichtelgeschenk	Hemmelig julenisse
+Wichtelgeschenk für	Nissegave til
+Adventszahl	Adventstall
+Silvester	Nyttårsaften
+Neujahr	Nyttår
+Viel Glück im neuen Jahr	Lykke til i det nye året
+Weihnachtsessen	Julemiddag
+Marmeladenglas	Syltetøyglass
+Soße im Glas	Saus på glass
+Honigglas	Honningglass
+Kaffeedose	Kaffeboks
+Kaffee	Kaffe
+Teedose	Teboks
+Gewürzglas	Krydderglass
+Frisch gebacken	Nybakt
+Kräuteröl	Urteolje
+Wein	Vin
+Selbst gebraut	Hjemmebrygget
+Vorratsglas	Oppbevaringsglass
+Gefriergut	Til fryseren
+TIEFGEKÜHLT	FROSSEN
+Kuchenschild	Kakeskilt
+Kuchen	Kake
+Allergene	Allergener
+Vorgekocht	Ferdiglaget
+Versandetikett	Fraktetikett
+An	Til
+Vorsicht Glas	Forsiktig, glass
+VORSICHT GLAS	FORSIKTIG GLASS
+Diese Seite oben	Denne siden opp
+DIESE SEITE OBEN	DENNE SIDEN OPP
+Nicht stapeln	Må ikke stables
+NICHT STAPELN	MÅ IKKE STABLES
+Ordner groß	Stor perm
+Besucherausweis	Besøkskort
+BESUCHER	BESØKENDE
+Mitarbeiterausweis	Ansattkort
+Abteilung	Avdeling
+WLAN groß	Stort wifi
+QR-Code groß	Stor QR-kode
+Preisschild	Prislapp
+Artikel	Vare
+Angebot	Tilbud
+ANGEBOT	TILBUD
+Geprüft	Kontrollert
+Defekt	Defekt
+DEFEKT	DEFEKT
+Grund	Årsak
+Regalfach	Hylle
+Sicherungskasten	Sikringsskap
+Server	Server
+SERVER	SERVER
+Netzwerkdose	Nettverksuttak
+Hauptschalter	Ikke slå av
+NICHT AUSSCHALTEN	IKKE SLÅ AV
+Produkt mit QR	Produkt med QR
+Produkt:	Produkt:
+Bezeichnung	Betegnelse
+Inventar mit QR	Inventar med QR
+Inventar-Nr.:	Inventarnr.:
+Gerät mit QR	Enhet med QR
+Seriennr.:	Serienr.:
+Lagerplatz mit QR	Lagerplass med QR
+Lagerplatz:	Lagerplass:
+Feigensenf	Fikensennep
+Füllmenge	Nettovekt
+Rosmarin	Rosmarin
+Getrocknete Kräuter	Tørkede urter
+Olivenöl	Olivenolje
+Kalt gepresst	Kaldpresset
+Lavendelseife	Lavendelsåpe
+Handgemachte Seife	Håndlaget såpe
+Lavendel	Lavendel
+Duftkerze	Duftlys
+Vanille & Zimt	Vanilje & kanel
+Brenndauer	Brennetid
+Rosen-Badesalz	Badesalt med roser
+Badesalz	Badesalt
+Rosenblüten	Roseblader
+Meersalz	Havsalt
+Grobes	Grovt
+Trinkschokolade	Kakao
+Feine	Fin
+Hauslikör	Husets likør
+Nach altem Rezept	Etter gammel oppskrift
+Aus eigener Ernte	Egen avling
+klein	liten
+3 Zeilen	3 linjer
+Hersteller	Produsent
+Standort	Sted
+Menge	Antall
+Versandlabel	Fraktetikett, stor
+Versandlabel mit QR	Frakt med QR
+Versandlabel zerbrechlich	Frakt, forsiktig
+Retourenlabel	Returetikett
+RETOURE	RETUR
+Straße, Hausnr.	Gateadresse
+PLZ Ort	Postnr. sted
+Land	Land
+Referenz	Referanse
+Gewicht	Vekt
+Sendungsnr.:	Sendingsnr.:
+Retouren-Nr.:	Returnr.:
+Paket 1 von 1	Pakke 1 av 1
+Grund der Rücksendung	Årsak til retur
+Vorsicht, zerbrechlich!	Forsiktig, skjørt!
+EXPRESS	EXPRESS

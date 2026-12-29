@@ -212,3 +212,210 @@ Patchfeld A / 12	Patch panel A / 12
 Kabel zum Wickeln	Omot za kabel
 Kabelnummer mit QR	Broj kabela s QR-om
 Port und VLAN	Port i VLAN
+Dieses Buch gehört	Ova knjiga pripada
+Dies gehört	Ovo pripada
+Eigentum von	Vlasništvo:
+Bitte zurück an	Molim vratiti:
+Handgemacht von	Ručni rad:
+Mit Liebe genäht	Sašiveno s ljubavlju
+Selbst gestrickt	Ručno pleteno
+Schulheft	Školska bilježnica
+Klasse	Razred
+Fach	Predmet
+Brotdose	Kutija za užinu
+Brotdose von	Užina:
+Trinkflasche	Boca za vodu
+Trinkflasche von	Boca:
+Kindergarten	Vrtić
+Gruppe	Skupina
+Kinderzimmer	Dječja soba
+Hier wohnt	Ovdje živi
+Familie	Obitelj
+Nachname	Prezime
+Briefkasten	Poštanski sandučić
+Bitte keine Werbung	Bez reklama, molim
+Adressaufkleber	Naljepnica s adresom
+Reisegepäck	Prtljaga
+GEPÄCK	PRTLJAGA
+Haustier	Kućni ljubimac
+Ich heiße	Zovem se
+Notfallkontakt	Kontakt za hitne slučajeve
+IM NOTFALL ANRUFEN	U HITNOM SLUČAJU
+Allergie	Alergija
+ALLERGIE	ALERGIJA
+wogegen?	na što?
+Umzugskarton	Kutija za selidbu
+Sportbeutel	Vrećica za sport
+Sportsachen von	Sportska oprema:
+Fahrrad	Bicikl
+Fahrrad von	Bicikl:
+Spielzeugkiste	Kutija za igračke
+Spielzeug von	Igračke:
+Alles Liebe	S ljubavlju
+Valentinstag	Valentinovo
+Alles Liebe zum Valentinstag	Sretno Valentinovo
+Ich liebe dich	Volim te
+Großes Herz	Veliko srce
+Für dich	Za tebe
+Für immer	Zauvijek
+Name & Name	Ime i ime
+Lieblingsmensch	Najdraža osoba
+Kuss	Poljubac
+Küsse von	Pusa od
+Du & ich	Ti i ja
+In Liebe	Od srca
+Jahrestag	Godišnjica
+Zum Jahrestag	Sretna godišnjica
+Silberhochzeit	Srebrni pir
+Goldene Hochzeit	Zlatni pir
+Zusammen seit	Zajedno od
+Hochzeit	Vjenčanje
+Wir heiraten	Vjenčavamo se
+Gastgeschenk	Poklon za goste
+Danke, dass ihr da wart	Hvala što ste došli
+Das Brautpaar	Mladenci
+Tischnummer	Broj stola
+Tisch	Stol
+Menü	Meni
+Vorspeise	Predjelo
+Hauptgang	Glavno jelo
+Dessert	Desert
+Sektempfang	Doček uz pjenušac
+Taufe	Krštenje
+Zur Taufe	Za krštenje
+Kommunion	Prva pričest
+Zur Kommunion	Za pričest
+Konfirmation	Krizma
+Zur Konfirmation	Za krizmu
+Geburt	Rođenje
+Willkommen	Dobro došlo
+Babyparty	Zabava za bebu
+Babyparty für	Zabava za bebu:
+Einschulung	Polazak u školu
+Zum Schulanfang	Sretan početak škole
+Schulabschluss	Matura
+GESCHAFFT!	USPJEH!
+Muttertag	Majčin dan
+Beste Mama	Najbolja mama
+Vatertag	Očev dan
+Bester Papa	Najbolji tata
+Runder Geburtstag	Okrugli rođendan
+Geburtstagstorte	Rođendanska torta
+Party	Zabava
+Dankeschön	Zahvala
+Danke!	Hvala!
+Einzug	Useljenje
+Zum Einzug	Sretan novi dom
+Weihnachtsgruß	Božićna čestitka
+Geschenkaufkleber	Naljepnica za dar
+Weihnachtspost	Božićna pošta
+WEIHNACHTSPOST	BOŽIĆNA POŠTA
+Sternennacht	Zvjezdana noć
+Plätzchendose	Kutija za kekse
+Wichtelgeschenk	Tajni Djed Božićnjak
+Wichtelgeschenk für	Tajni dar za
+Adventszahl	Adventski broj
+Silvester	Silvestrovo
+Neujahr	Nova godina
+Viel Glück im neuen Jahr	Puno sreće u novoj godini
+Weihnachtsessen	Božićna večera
+Marmeladenglas	Staklenka pekmeza
+Soße im Glas	Umak u staklenci
+Honigglas	Staklenka meda
+Kaffeedose	Kutija za kavu
+Kaffee	Kava
+Teedose	Kutija za čaj
+Gewürzglas	Staklenka za začine
+Frisch gebacken	Svježe pečeno
+Kräuteröl	Biljno ulje
+Wein	Vino
+Selbst gebraut	Domaće pivo
+Vorratsglas	Staklenka za zalihe
+Gefriergut	Smrznuta hrana
+TIEFGEKÜHLT	SMRZNUTO
+Kuchenschild	Oznaka za kolač
+Kuchen	Kolač
+Allergene	Alergeni
+Vorgekocht	Pripremljeni obrok
+Versandetikett	Naljepnica za slanje
+An	Prima
+Vorsicht Glas	Oprez, staklo
+VORSICHT GLAS	OPREZ STAKLO
+Diese Seite oben	Ova strana gore
+DIESE SEITE OBEN	OVA STRANA GORE
+Nicht stapeln	Ne slagati
+NICHT STAPELN	NE SLAGATI
+Ordner groß	Velika mapa
+Besucherausweis	Iskaznica posjetitelja
+BESUCHER	POSJETITELJ
+Mitarbeiterausweis	Iskaznica djelatnika
+Abteilung	Odjel
+WLAN groß	Veliki Wi-Fi
+QR-Code groß	Veliki QR kôd
+Preisschild	Cijena
+Artikel	Artikl
+Angebot	Ponuda
+ANGEBOT	AKCIJA
+Geprüft	Provjereno
+Defekt	U kvaru
+DEFEKT	U KVARU
+Grund	Razlog
+Regalfach	Polica
+Sicherungskasten	Ormarić osigurača
+Server	Poslužitelj
+SERVER	POSLUŽITELJ
+Netzwerkdose	Mrežna utičnica
+Hauptschalter	Ne isključuj
+NICHT AUSSCHALTEN	NE ISKLJUČUJ
+Produkt mit QR	Proizvod s QR-om
+Produkt:	Proizvod:
+Bezeichnung	Naziv
+Inventar mit QR	Inventar s QR-om
+Inventar-Nr.:	Inventarni br.:
+Gerät mit QR	Uređaj s QR-om
+Seriennr.:	Serijski br.:
+Lagerplatz mit QR	Skladišno mjesto s QR-om
+Lagerplatz:	Mjesto:
+Feigensenf	Senf od smokava
+Füllmenge	Neto količina
+Rosmarin	Ružmarin
+Getrocknete Kräuter	Sušeno bilje
+Olivenöl	Maslinovo ulje
+Kalt gepresst	Hladno prešano
+Lavendelseife	Sapun od lavande
+Handgemachte Seife	Ručno rađeni sapun
+Lavendel	Lavanda
+Duftkerze	Mirisna svijeća
+Vanille & Zimt	Vanilija i cimet
+Brenndauer	Vrijeme gorenja
+Rosen-Badesalz	Sol za kupanje s ružom
+Badesalz	Sol za kupanje
+Rosenblüten	Latice ruže
+Meersalz	Morska sol
+Grobes	Krupna
+Trinkschokolade	Topla čokolada
+Feine	Fina
+Hauslikör	Domaći liker
+Nach altem Rezept	Po starom receptu
+Aus eigener Ernte	Iz vlastitog uroda
+klein	mali
+3 Zeilen	3 retka
+Hersteller	Proizvođač
+Standort	Lokacija
+Menge	Količina
+Versandlabel	Naljepnica za dostavu, velika
+Versandlabel mit QR	Dostava s QR-om
+Versandlabel zerbrechlich	Lomljiva pošiljka
+Retourenlabel	Naljepnica za povrat
+RETOURE	POVRAT
+Straße, Hausnr.	Ulica i broj
+PLZ Ort	Pošt. broj, grad
+Land	Država
+Referenz	Referenca
+Gewicht	Težina
+Sendungsnr.:	Br. pošiljke:
+Retouren-Nr.:	Br. povrata:
+Paket 1 von 1	Paket 1 od 1
+Grund der Rücksendung	Razlog povrata
+Vorsicht, zerbrechlich!	Oprez, lomljivo!
+EXPRESS	EXPRESS
