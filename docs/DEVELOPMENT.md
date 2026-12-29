@@ -125,7 +125,7 @@ Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/p
 
 Nicht im Repo: `play-service-account.json` (Projektordner; dasselbe Dienstkonto wie bei LEDface) und `app/src/main/play/contact-email.txt`. Ohne die erste Datei ist das Plugin abgeschaltet, alles andere baut normal.
 
-`python tools/promo.py` baut Icon und Feature-Grafiken aus den Screenshots neu.
+`tools/screenshots.sh` macht Screenshots und Etikettenbilder in allen Sprachen (Emulator, `PromoTest`), `python tools/promo.py` baut daraus die Feature-Grafiken und aus `ic_fg.xml` das Store-Icon.
 
 Einmalig von Hand in der Play Console, das kann die Schnittstelle nicht:
 1. App „LabelDroid“ anlegen (Standardsprache Englisch, App, kostenlos).
