@@ -1,4 +1,6 @@
 New in 1.16:
+• Phomemo M110 now prints (checked on a real device)
+• Opening a template can be undone
 • Print the shipping label out of a PDF: share the page or choose LabelDroid as the printer
 • Tables with merged cells
 • Wide and round labels, many new printers (experimental)

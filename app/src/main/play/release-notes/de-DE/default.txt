@@ -1,4 +1,6 @@
 Neu in 1.16:
+• Phomemo M110 druckt jetzt (am echten Gerät geprüft)
+• Vorlage öffnen lässt sich rückgängig machen
 • Versandlabel aus einem PDF drucken: Seite teilen oder LabelDroid als Drucker wählen
 • Tabellen mit verbundenen Zellen
 • Breite und runde Etiketten, viele neue Drucker (experimentell)
