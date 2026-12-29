@@ -1,4 +1,4 @@
-"""Icon (512×512) und Feature-Grafiken (1024×500) für Google Play. Die Etiketten der jeweiligen Sprache legt tools/screenshots.sh in build/promo ab.
+"""Icon (512×512) und Feature-Grafiken (1024×500) für Google Play, dazu das Logo der README. Die Etiketten der jeweiligen Sprache legt tools/screenshots.sh in build/promo ab.
 Aufruf im Projektordner: python tools/promo.py [en-US de-DE …]   (braucht Pillow und Chrome, Pfad notfalls in CHROME)"""
 import base64, html, io, os, pathlib, re, subprocess, sys, tempfile
 from PIL import Image
@@ -66,6 +66,8 @@ def feature(loc):
 
 
 render(f'<svg width="512" height="512" viewBox="18 18 72 72" style="display:block;background:#00696D">{ICON}</svg>', 512, 512, L / 'en-US/graphics/icon/icon.png')
+# Logo der README, mit runden Ecken und ohne Hintergrund.
+pathlib.Path('docs/logo.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="18 18 72 72"><rect x="18" y="18" width="72" height="72" rx="16" fill="#00696D"/>{ICON}</svg>\n', encoding='utf-8', newline='\n')
 for loc in sys.argv[1:] or TEXT:
     feature(loc)
     print(loc)

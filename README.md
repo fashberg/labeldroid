@@ -1,58 +1,84 @@
-# LabelDroid
+<p align="center"><img src="docs/logo.svg" width="128" alt="LabelDroid logo: a phone with labels coming out of it"></p>
 
-**Beautiful labels, printed straight from your phone.** LabelDroid is an unofficial open-source app that designs and prints labels on the **Phomemo D30** and **NIIMBOT D-series** printers. Support for the wider **NIIMBOT B1, B21** and **Phomemo M110, M120, M220** and the shipping label printers **PM-241-BT, D450BT, D520-BT, PL50E, M421** is new and experimental. No account, no ads, no cloud. It does not even ask for internet permission.
+<h1 align="center">LabelDroid</h1>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=de.ashberg.labeldroid"><img src="docs/google-play-badge.png" width="240" alt="Get it on Google Play"></a>
+  <b>Beautiful labels, printed straight from your phone.</b><br>
+  The unofficial open-source app for label printers from Phomemo, NIIMBOT and Nelko.
+</p>
+
+<p align="center"><b>Free · Open source · Fully offline · No ads · No account</b></p>
+
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=de.ashberg.labeldroid"><img src="docs/google-play-badge.png" width="220" alt="Get it on Google Play"></a>
   <br>
   or download the <a href="https://github.com/fashberg/labeldroid/releases/latest">APK from GitHub</a>. Both have the same signature, so you can switch at any time.
 </p>
 
 <p align="center">
-  <img src="docs/editor.png" width="320" alt="Label editor with a birthday label, alignment tools and arrow pad">
-  &nbsp;&nbsp;
-  <img src="docs/templates.png" width="320" alt="Library with birthday templates">
+  <a href="#features">Features</a> · <a href="#supported-printers">Printers</a> · <a href="#build-it">Build it</a> · <a href="#credits">Credits</a>
 </p>
 
-## Why you'll love it
+![From cable tag to shipping label: labels in four sizes](app/src/main/play/listings/en-US/graphics/feature-graphic/feature.png)
 
-- **More than 250 built-in templates** for office, network cables, personal things, celebrations, Christmas and the jam jars in your kitchen, with 100 made for large labels and 50 for round ones. Each one is laid out separately for every label size, so ornaments stay crisp instead of being stretched.
-- **A real editor.** Drag things around and they snap to edges, centers and each other. Align, distribute, rotate, layer, undo. Pinch to zoom in for the fine work, or nudge by a single print dot (0.125 mm) with the arrow pad.
-- **Text boxes and free rotation.** Pull the handle below a text to make it taller: it wraps and grows to fill the box, aligned to the top, middle or bottom. Every element can be turned to any angle.
-- **Tidy editor.** Tabs for new elements, text, format and position leave the space to your label. Double-tap a text to type. Bold, italic, underline, strikethrough, superscript and subscript also work for just a part of it. While you move things, rulers appear, finer the closer you zoom in; drop something on the trash can to delete it. All sizes can be shown in millimeters or inches.
-- **Underline and strike through**, for the whole text or just the selected part.
-- **Portrait or landscape**, whichever way you read your label.
+LabelDroid designs labels and prints them over Bluetooth. Pick a template, type your text, print. Or start with a blank label and arrange everything yourself. Your data stays on your phone: the app does not even ask for internet permission.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/1.png" width="250" alt="Label editor with a jam jar label"><br><sub><b>Editor</b></sub></td>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/2.png" width="250" alt="Library with templates for round labels"><br><sub><b>Templates</b></sub></td>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/3.png" width="250" alt="Cutting a shipping label out of a PDF page"><br><sub><b>Label from a PDF</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/4.png" width="250" alt="Table with ports, VLANs and IP addresses"><br><sub><b>Tables</b></sub></td>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/5.png" width="250" alt="Cable label with a QR code in the dark theme"><br><sub><b>QR codes, dark theme</b></sub></td>
+    <td align="center"><img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/6.png" width="250" alt="Home screen with recent labels"><br><sub><b>Home</b></sub></td>
+  </tr>
+</table>
+
+## Features
+
+**Design**
+- **More than 250 templates** for office, cables, inventory, shipping, celebrations, Christmas and the jam jars in your kitchen. Each one is laid out separately for every label size, round ones included, so ornaments stay crisp.
+- **Texts, frames, shapes, lines, symbols and photos.** 60+ fonts, or load your own (TTF, OTF). Bold, italic, underline, superscript and more work for just a part of a text, too. Text can be curved, wrap in a box, or be white on black.
+- **Tables.** Merge and split cells, drag column widths, add rows and columns, align every cell on its own.
+- **Codes.** QR, Data Matrix, Aztec, PDF417, ArUco markers, Code 128 and EAN-13.
+- **Precise when you need it.** Elements snap to edges, centers and each other, or move freely. Rulers in millimeters or inches, pinch to zoom, nudge by a single print dot (0.125 mm).
 - **What you see is what you print.** The preview shows the exact dots that go to the printer.
-- **60+ fonts**, plus decorative frames, lines, symbols, photos, 2D codes (QR, Data Matrix, Aztec, PDF417, ArUco markers) with selectable error correction and barcodes (Code 128, EAN-13). Text can be curved. You can add your own TTF and OTF fonts.
-- **Tables.** Merge and split cells, drag column widths, add rows and columns, align every cell on its own. The Tab key moves to the next cell.
-- **Placeholders** for date, time and counters. Print ten copies and get `001` to `010`. It also counts `a`, `b`, `c`.
-- **Linked fields.** A QR code, barcode or text can take over the content of another field, completely or from a given character. Type a cable number once and it appears on both halves of the cable flag and in the QR code.
-- **Several printers.** Switch between them with two taps. Each one remembers its label size and fine-tuning.
-- **Printer settings** for NIIMBOT: sounds and automatic power-off.
-- **Calibration with one test label.** Print it, answer a few questions, and LabelDroid corrects offset and even slanted lines.
-- **Your labels stay yours.** Export single labels or the whole library, save your own templates, and let Android back everything up to your Google account if you like.
-- **Shipping labels from a page.** Share a PDF with LabelDroid, open it in the app, or choose “LabelDroid” as the printer in any app’s print dialog. The app suggests the label on the page, rotates it, redraws its barcodes on whole printer dots and checks that they are still readable.
-- **Pictures in and out.** Import photos, SVG and PDF files; export labels as PNG or SVG.
-- **Round labels** up to 80 mm for the wide printers (new, not yet tested on a real printer).
-- **Works with [NiimBlue](https://github.com/MultiMote/niimblue).** Import its label files (JSON) and export your own designs for it.
-- **12 languages:** Bulgarian, Croatian, English, Finnish, French, German, Hungarian, Italian, Norwegian, Polish, Spanish and Swedish. Light and dark.
+
+**Automate**
+- **Date, time and running numbers:** 001, 002, 003, with the next one on every label.
+- **Linked fields:** type a cable number once and it also appears in the QR code.
+
+**Print**
+- **Shipping labels from a PDF.** Share the page with LabelDroid or choose it as the printer in any app’s print dialog. It finds the label on the page, redraws the barcodes on whole printer dots and checks that they are still readable.
+- **Several printers**, each with its own label size and fine-tuning.
+- **One test label** corrects offset and even slanted lines.
+
+**Keep and share**
+- Save your own templates, export single labels or the whole library, and let Android back everything up if you like.
+- Import SVG and PDF, export PNG and SVG.
+- Exchange label files with [NiimBlue](https://github.com/MultiMote/niimblue) (JSON).
+- **12 languages**, light and dark: Bulgarian, Croatian, English, Finnish, French, German, Hungarian, Italian, Norwegian, Polish, Spanish and Swedish.
 
 ## Supported printers
 
-| Printer | Status |
-|---|---|
-| Phomemo D30 | Tested on real hardware. Continuous tape is experimental. |
-| NIIMBOT D110 | Tested on real hardware, including firmware flashing (tested) |
-| Nelko P21, P22 | Experimental, not tested on real hardware yet |
-| NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B | New (48 mm wide). Not tested on real hardware yet. The B1 Pro and B21 Pro are not supported. |
-| Phomemo M110, M120 | New (48 mm wide). Not tested on real hardware yet, continuous tape included. The M110S is not supported. |
-| Phomemo PM-241-BT, D520-BT, M421 | New (shipping labels, 102 mm wide, up to 4 × 6 in and 200 mm long). Not tested by us yet. Some PM-241-BT units may only offer Bluetooth Classic, which LabelDroid does not support. |
-| Phomemo D450BT | New (as above). Not tested by us yet. It often shows up under its serial number (Q356…). |
-| Phomemo PL50E (also sold as ETIKEZ) | New (as above, labels from 40 mm wide). Not tested on real hardware yet, and its Bluetooth service is not documented, so connecting may fail. Reports are welcome! |
-| Phomemo M220 | New (72 mm wide, labels up to 80 mm wide and 150 mm long). Not tested on real hardware yet. Labels up to 50 mm wide print 48 mm wide, as on the M110. |
-| NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | Implemented, but not tested on real hardware. Reports are welcome! |
+✅ tested on real hardware · 🧪 experimental, not tested on real hardware yet. **Reports are welcome!** Please open an [issue](https://github.com/fashberg/labeldroid/issues).
 
-On NIIMBOT printers, LabelDroid reads the RFID chip of the roll and remembers its label size. Continuous tape is not supported there. D-series printers print at most 12 mm high, B-series printers 48 mm wide.
+| | Printer | Print width | Notes |
+|---|---|---|---|
+| ✅ | **Phomemo D30** | 12 mm | Continuous tape is experimental. |
+| ✅ | **NIIMBOT D110** | 12 mm | Firmware flashing tested as well. |
+| 🧪 | NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | 12 mm | |
+| 🧪 | Nelko P21, P22 | 12 mm | |
+| 🧪 | NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B | 48 mm | The B1 Pro and B21 Pro are not supported. |
+| 🧪 | Phomemo M110, M120 | 48 mm | The M110S is not supported. |
+| 🧪 | Phomemo M220 | 72 mm | Labels up to 80 mm wide and 150 mm long. Labels up to 50 mm wide print 48 mm wide, as on the M110. |
+| 🧪 | Phomemo PM-241-BT, D520-BT, M421 | 102 mm | Shipping labels up to 4 × 6 in and 200 mm long. Some PM-241-BT units may only offer Bluetooth Classic, which LabelDroid does not support. |
+| 🧪 | Phomemo D450BT | 102 mm | As above. Often shows up under its serial number (Q356…). |
+| 🧪 | Phomemo PL50E (also sold as ETIKEZ) | 102 mm | As above, labels from 40 mm wide. Its Bluetooth service is not documented, so connecting may fail. |
+
+On NIIMBOT printers, LabelDroid reads the RFID chip of the roll and remembers its label size. It can also change sounds and automatic power-off. Continuous tape is not supported there.
 
 ### Firmware flashing (NIIMBOT)
 
