@@ -1251,13 +1251,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 printError = e.message
             }
-            if (found.isEmpty() && printError == null)
+            if (found.isEmpty() && printError == null && printer.state.value != Printer.State.CONNECTED)
                 printError = str(R.string.none_found)
             scanning = false
         }
     }
 
     fun stopScan() { scanJob?.cancel(); scanJob = null; scanning = false }
+
+    /** Beim Schließen: Die Treffer wären beim nächsten Öffnen veraltet. */
+    fun endScan() { stopScan(); found = emptyList() }
 
     fun print(copies: Int) {
         if (!rollMatches || !fitsPrinter || openPlaceholders.isNotEmpty() || doc.elements.isEmpty()) return

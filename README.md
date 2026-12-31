@@ -70,13 +70,14 @@ LabelDroid designs labels and prints them over Bluetooth. Pick a template, type 
 | ✅ | **Phomemo D30** | 12 mm | Continuous tape is experimental. |
 | ✅ | **NIIMBOT D110** | 12 mm | Firmware flashing tested as well. |
 | 🧪 | NIIMBOT D11, D11S, D11_H, D11_PRO, D110_M, D101 | 12 mm | |
-| 🧪 | Nelko P21, P22 | 12 mm | |
+| ✅ | **Nelko P21** | 12 mm | Tested with 14 × 40 mm labels (firmware 4.2.14). On continuous tape without a chip, the printer feeds about 40 mm of blank tape after each print. |
+| 🧪 | Nelko P22 | 12 mm | |
 | 🧪 | NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B | 48 mm | The B1 Pro and B21 Pro are not supported. |
 | ✅ | **Phomemo M110** | 48 mm | Tested from version 1.16.2 with 40 × 30 mm labels. Some units only print on genuine Phomemo rolls with a chip; that lock is in the printer. Continuous tape is experimental. The M110S is not supported. |
 | 🧪 | Phomemo M120 | 48 mm | |
 | 🧪 | Phomemo M220 | 72 mm | Labels up to 80 mm wide and 150 mm long. Labels up to 50 mm wide print 48 mm wide, as on the M110. |
 | 🧪 | Phomemo PM-241-BT, D520-BT, M421 | 102 mm | Shipping labels up to 4 × 6 in and 200 mm long. Some PM-241-BT units may only offer Bluetooth Classic, which LabelDroid does not support. |
-| 🧪 | Phomemo D450BT | 102 mm | As above. Often shows up under its serial number (Q356…). |
+| ✅ | **Phomemo D450BT** | 102 mm | As above. Tested with firmware 1.3.4. Often shows up under its serial number (Q356…). |
 | 🧪 | Phomemo PL50E (also sold as ETIKEZ) | 102 mm | As above, labels from 40 mm wide. Its Bluetooth service is not documented, so connecting may fail. |
 
 On NIIMBOT printers, LabelDroid reads the RFID chip of the roll and remembers its label size. It can also change sounds and automatic power-off. Continuous tape is not supported there.

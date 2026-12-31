@@ -9,9 +9,10 @@ import java.io.IOException
 
 /**
  * Nelko P21 und P22: Textkommandos nach Art von TSPL, dazu zwei binäre Statusabfragen. Das Protokoll hat
- * github.com/merlinschumacher/nelko-p21-print dokumentiert. [write] überträgt Bytes zum Drucker.
+ * github.com/merlinschumacher/nelko-p21-print dokumentiert. [write] überträgt Bytes zum Drucker,
+ * höchstens [chunk] auf einmal.
  */
-class Nelko(private val write: suspend (ByteArray) -> Unit) {
+class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArray) -> Unit) {
     /** [status] ist das Statusbyte des Druckers. */
     class Failure(val status: Int) : IOException("Status $status")
 
@@ -51,7 +52,8 @@ class Nelko(private val write: suspend (ByteArray) -> Unit) {
     /** Ladung in Prozent, als zwei Dezimalziffern übertragen. */
     suspend fun battery() = ask("BATTERY", 2)[0].let { (it shr 4) * 10 + (it and 15) }.takeIf { it <= 100 }
 
-    suspend fun label(): Label = parse(ask(byteArrayOf(0x1b, 0x21, 0x6f), 16))
+    /** Firmware 4.2.14 antwortet nur mit Zeilenende, anders als dokumentiert. */
+    suspend fun label(): Label = parse(ask(byteArrayOf(0x1b, 0x21, 0x6f) + CRLF, 16))
 
     suspend fun setBeep(on: Boolean) = write("BEEP ".toByteArray() + (if (on) 1 else 0) + CRLF)
     suspend fun setTimer(step: Int) = write("TIMER ".toByteArray() + step.toByte() + CRLF)
@@ -61,13 +63,25 @@ class Nelko(private val write: suspend (ByteArray) -> Unit) {
         val label = ready(4000)
         val gap = if (endless) 0 else label.gap ?: DEFAULT_GAP
         val job = job(raster, tapeMm, gap, copies)
-        for (i in job.indices step CHUNK) {
-            write(job.copyOfRange(i, minOf(i + CHUNK, job.size)))
+        for (i in job.indices step chunk) {
+            write(job.copyOfRange(i, minOf(i + chunk, job.size)))
             delay(PACE)
-            onProgress(minOf(i + CHUNK, job.size).toFloat() / job.size)
+            onProgress(minOf(i + chunk, job.size).toFloat() / job.size)
         }
+        // Ein angenommener Auftrag macht den Drucker beschäftigt. Bleibt er bereit, hat er ihn ohne Meldung verworfen.
+        val started = try {
+            withTimeoutOrNull(START) {
+                while (true) {
+                    delay(200)
+                    val status = label().status
+                    if (busy(status)) break
+                    if (status != 0) throw Failure(status)
+                }
+                true
+            } ?: false
+        } catch (e: IOException) { if (e is Failure) throw e else true }
+        if (!started) throw Failure(DISCARDED)
         // Der Drucker meldet das Ende nicht von sich aus. Bleibt er stumm, gilt der Druck nach einer Weile als erledigt.
-        delay(1000)
         try { ready(3000L + raster.size / ROW_BYTES / DOTS_PER_MM * 100L * copies) } catch (e: IOException) { if (e is Failure && !busy(e.status)) throw e }
     }
 
@@ -88,9 +102,16 @@ class Nelko(private val write: suspend (ByteArray) -> Unit) {
 
     companion object {
         private const val ROW_BYTES = HEAD_DOTS / 8
-        /** Der Drucker nimmt höchstens 20 Bytes je Paket und braucht dazwischen eine kurze Pause. */
-        const val CHUNK = 20
-        private const val PACE = 12L
+        /**
+         * Größte Paketlänge; dazwischen braucht der Drucker eine kurze Pause. Firmware 4.2.14 verwirft Druckaufträge in Paketen
+         * zu 20 Byte ohne Meldung, deshalb so groß, wie die Verbindung erlaubt.
+         */
+        const val CHUNK = 182
+        private const val PACE = 15L
+        /** So lange darf es dauern, bis der Druck beginnt; am echten P21 weniger als 1 s. */
+        private const val START = 3000L
+        /** Kein Status des Druckers: Auftrag verworfen. */
+        const val DISCARDED = -1
         /** Lücke der Originalrollen, falls der Chip nichts dazu sagt. */
         const val DEFAULT_GAP = 5
         private val CRLF = "\r\n".toByteArray()

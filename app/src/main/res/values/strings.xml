@@ -175,7 +175,7 @@
     <string name="about">About</string>
     <string name="tagline">Print labels – offline &amp; open source</string>
     <string name="printer">Printer</string>
-    <string name="forget">Forget printer</string>
+    <string name="forget">Delete printer</string>
     <string name="loaded_labels">Loaded labels</string>
     <string name="not_set">Not set yet</string>
     <string name="change">Change</string>
@@ -505,4 +505,8 @@
     <string name="col_left">Column left</string>
     <string name="col_right">Column right</string>
     <string name="col_delete">Delete column</string>
+    <string name="visible_printers">Visible printers</string>
+    <string name="find_printers">Find printers</string>
+    <string name="add">Add</string>
+    <string name="printer_new">New</string>
 </resources>

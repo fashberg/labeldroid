@@ -34,6 +34,11 @@ class Flow {
         ("GETPRINTING:DONE" in text).also { if (it) text.clear() }
     }
 
+    /** Antwort auf eine Textabfrage wie „SSSGETVERSION“, sobald ihre Zeile vollständig ist. */
+    fun answer(key: String): String? = synchronized(text) {
+        Regex("$key:([^\\r\\n]*)[\\r\\n]").find(text)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() && it != "ERR" }
+    }
+
     /** Wartet nach dem Anmelden kurz auf die ersten Freigaben. */
     suspend fun ready() = withTimeoutOrNull(1500) { while (credits.get() == 0) news.receive() }
 

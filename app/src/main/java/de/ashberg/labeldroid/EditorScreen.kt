@@ -293,7 +293,7 @@ private fun InsertTools(vm: EditorViewModel, openTemplates: () -> Unit) {
             FieldMenu(menu, vm.linkTargets(null).isNotEmpty(), { menu = false }) { vm.add(Kind.TEXT, text = vm.newField(it)) }
         }
     }
-    if (vm.doc.elements.isEmpty()) Button(openTemplates, Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(min = 48.dp)) {
+    if (vm.doc.elements.isEmpty()) Button(openTemplates, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp).heightIn(min = 48.dp)) {
         Icon(Icons.Default.CollectionsBookmark, null)
         Spacer(Modifier.width(12.dp))
         Text(stringResource(R.string.open_gallery))

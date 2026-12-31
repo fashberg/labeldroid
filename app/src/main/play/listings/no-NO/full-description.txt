@@ -35,11 +35,11 @@ Og dessuten
 
 Skrivere
 Testet:
-• Phomemo D30, Phomemo M110, NIIMBOT D110
+• Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Eksperimentelt, ennå ikke testet på ekte enheter:
-• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 12 mm: NIIMBOT D11, D101; Nelko P22
 • 48 mm: NIIMBOT B1, B21; Phomemo M120
 • 72 mm: Phomemo M220
-• 102 mm (fraktetiketter): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
+• 102 mm (fraktetiketter): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
 LabelDroid er ikke et offisielt produkt fra Phomemo, NIIMBOT eller Nelko; navnene tilhører eierne.

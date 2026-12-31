@@ -174,7 +174,7 @@
     <string name="about">Tietoja</string>
     <string name="tagline">Tulosta tarroja – offline &amp; avoin lähdekoodi</string>
     <string name="printer">Tulostin</string>
-    <string name="forget">Unohda tulostin</string>
+    <string name="forget">Poista tulostin</string>
     <string name="loaded_labels">Ladatut tarrat</string>
     <string name="not_set">Ei vielä asetettu</string>
     <string name="change">Muuta</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Sarake vasemmalle</string>
     <string name="col_right">Sarake oikealle</string>
     <string name="col_delete">Poista sarake</string>
+    <string name="visible_printers">Näkyvät tulostimet</string>
+    <string name="find_printers">Etsi tulostimia</string>
+    <string name="add">Lisää</string>
+    <string name="printer_new">Uusi</string>
 </resources>

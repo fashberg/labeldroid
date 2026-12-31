@@ -1,6 +1,6 @@
 # LabelDroid
 
-Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie, Nelko P21 sowie NIIMBOT B1/B21 und Phomemo M110 (am Gerät geprüft) und M120/M220/M421/PM-241-BT/D450BT/D520-BT/PL50E (wie B1/B21 experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
+Android-App (Kotlin, Jetpack Compose) zum Gestalten und Drucken von Etiketten auf Phomemo D30, NIIMBOT D-Serie, Nelko P21, Phomemo M110 und D450BT (am Gerät geprüft) sowie NIIMBOT B1/B21 und Phomemo M120/M220/M421/PM-241-BT/D520-BT/PL50E (experimentell). Paket `de.ashberg.labeldroid`, sichtbarer Name „LabelDroid“, Dateien und Repo `labeldroid`. MIT-Lizenz, öffentlich auf GitHub.
 
 Aufbau, Protokolle, Dateiformate und Google Play sind in `docs/DEVELOPMENT.md` beschrieben: vor größeren Änderungen lesen, bei neuen Funktionen ergänzen. Lokale Pfade und Geräte stehen in `CLAUDE.local.md` (nicht im Repo).
 

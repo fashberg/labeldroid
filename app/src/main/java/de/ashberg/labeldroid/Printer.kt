@@ -181,6 +181,8 @@ class Printer(private val ctx: Context) {
                 if (f.receive(v)) return
                 // Der M421 meldet jedes fertige Etikett mit 1a 0f, die übrigen mit Text.
                 if (v.size >= 2 && v[0].toInt() == 0x1a && v[1].toInt() == 0x0f || f.finished(v)) { done.trySend(true); return }
+                f.answer(VERSION)?.let { a -> info.update { it.copy(firmware = a.removePrefix("V")) } }
+                f.answer(SERIAL)?.let { a -> info.update { it.copy(serial = a) } }
             }
             if (v.size < 3 || v[0].toInt() != 0x1a) return
             val b = v[2].toInt() and 0xFF
@@ -255,10 +257,16 @@ class Printer(private val ctx: Context) {
                 session(device, false, attempts, 0, d)
             }
             live = s
-            // TSPL kennt die Abfragen nicht; Kopplung brächte dort nichts.
+            // TSPL kennt die Abfragen der übrigen Phomemo nicht; Kopplung brächte dort nichts.
             info.value = Info(status = s.status || d.tspl)
             state.value = State.CONNECTED
             if (s.status) for (q in listOf(0x08, 0x11, 0x07, 0x09)) query(s, q)
+            if (d.tspl && s.link.flow?.active == true) {
+                // Eine Frage auf einmal; wer sie nicht kennt, schweigt.
+                put(s, "$VERSION\r\n".toByteArray())
+                withTimeoutOrNull(1000) { info.first { it.firmware != null } }
+                put(s, "$SERIAL\r\n".toByteArray())
+            }
             return s
         } catch (e: Throwable) {
             disconnect()
@@ -327,15 +335,15 @@ class Printer(private val ctx: Context) {
         val link = Link()
         val gatt = connect(device, link, attempts)
         try {
-            discover(gatt, link)
+            val chunk = minOf(Nelko.CHUNK, discover(gatt, link) - 3)
             val service = gatt.getService(SERVICE)
             val ch = service?.getCharacteristic(WRITE) ?: throw IOException(ctx.getString(R.string.not_compatible))
             val answer = service.getCharacteristic(ANSWER) ?: throw IOException(ctx.getString(R.string.not_compatible))
-            val n = Nelko { p -> for (part in p.asIterable().chunked(Nelko.CHUNK)) write(gatt, link, ch, part.toByteArray(), response = false) }
+            val n = Nelko(chunk) { p -> for (part in p.asIterable().chunked(chunk)) write(gatt, link, ch, part.toByteArray(), response = false) }
             link.nelko = n
             val ok = try { subscribe(gatt, link, answer, 15_000) } catch (_: NoStatus) { false }
             if (!ok) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
-            return Session(device.address, gatt, link, ch, Nelko.CHUNK, true, nelko = n)
+            return Session(device.address, gatt, link, ch, chunk, true, nelko = n)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
@@ -353,6 +361,7 @@ class Printer(private val ctx: Context) {
         IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect))) else e
 
     private fun translate(e: Nelko.Failure) = Reported(when (e.status) {
+        Nelko.DISCARDED -> ctx.getString(R.string.print_aborted)
         0x01 -> ctx.getString(R.string.cover_open)
         0x04, 0x24 -> ctx.getString(R.string.no_paper)
         0x30 -> ctx.getString(R.string.battery_low)
@@ -628,6 +637,9 @@ class Printer(private val ctx: Context) {
         const val TAG = "LabelDroid"
         val ADVERTISED: UUID = UUID.fromString("0000af30-0000-1000-8000-00805f9b34fb")
         val NIIMBOT: UUID = UUID.fromString("e7810a71-73ae-499d-8c15-faa9aef0c3f2")
+        /** Textabfragen der TSPL-Drucker. */
+        const val VERSION = "SSSGETVERSION"
+        const val SERIAL = "SSSGETSN"
         val SERVICE: UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")
         /** Antworten des Nelko P21. */
         val ANSWER: UUID = UUID.fromString("0000ff01-0000-1000-8000-00805f9b34fb")

@@ -21,9 +21,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 
-private enum class Page { NONE, LIBRARY, SETTINGS, PRINTER, ABOUT }
+private enum class Page { NONE, LIBRARY, SETTINGS, PRINTER, ADD_PRINTER, ABOUT }
 
 /** Hauptmenü: neues Etikett, Bibliothek, letzte Etiketten, Einstellungen. */
 @Composable
@@ -49,7 +55,8 @@ fun HomeScreen(vm: EditorViewModel) {
                 // Bleibt einzeilig: Bei schmalem Bildschirm oder großer Schrift wird der Text kleiner.
                 Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                     autoSize = TextAutoSize.StepBased(8.sp, 16.sp, 0.25.sp))
-                if (page != Page.SETTINGS && page != Page.PRINTER) PrinterCard(vm) { page = Page.PRINTER }
+                if (page != Page.SETTINGS && page != Page.PRINTER && page != Page.ADD_PRINTER)
+                    PrinterCard(vm, { page = Page.ADD_PRINTER }) { page = Page.PRINTER }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(Icons.Default.Add, R.string.new_label, true, Modifier.weight(1f)) { vm.newDoc() }
                     BigButton(Icons.Default.CollectionsBookmark, R.string.library, false, Modifier.weight(1f)) { page = Page.LIBRARY }
@@ -84,6 +91,7 @@ fun HomeScreen(vm: EditorViewModel) {
         Page.LIBRARY -> LibraryDialog(vm) { page = Page.NONE }
         Page.SETTINGS -> SettingsDialog(vm) { page = Page.NONE }
         Page.PRINTER -> PrinterSettings(vm) { page = Page.NONE }
+        Page.ADD_PRINTER -> PrinterSettings(vm, search = true) { page = Page.NONE }
         Page.ABOUT -> AboutDialog { page = Page.NONE }
         Page.NONE -> Unit
     }
@@ -94,6 +102,17 @@ private fun size(d: Doc) = sizeUnit(d.lengthMm, d.tapeMm, d.round)
 @Composable
 private fun Heading(id: Int) =
     Text(stringResource(id), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+
+/** Überschrift, die ihren Abschnitt auf- und zuklappt. */
+@Composable
+private fun FoldHeading(id: Int, open: Boolean, toggle: () -> Unit) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = toggle)
+        .semantics { if (open) collapse { toggle(); true } else expand { toggle(); true } },
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(stringResource(id), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+    Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+}
 
 @Composable
 private fun BigButton(icon: ImageVector, label: Int, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
@@ -116,16 +135,31 @@ private fun MenuRow(icon: ImageVector, label: Int, onClick: () -> Unit) = Row(
     Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
 }
 
-/** Alles, was zum Drucker gehört: Auswahl, Rolle, Feinabstimmung, Einstellungen im Gerät und Firmware. */
+/** Alles, was zum Drucker gehört: Auswahl, Rolle, Feinabstimmung, Einstellungen im Gerät, Firmware und Suche. [search] springt zur Suche und startet sie.
+ * [connected] folgt, sobald ein hier ausgewählter Drucker verbunden ist. */
 @Composable
-private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
+private fun PrinterSettings(vm: EditorViewModel, search: Boolean = false, connected: (() -> Unit)? = null, close: () -> Unit) {
     val withBluetooth = rememberBluetooth(vm)
     var sizeDialog by remember { mutableStateOf(false) }
-    val dismiss = { if (!vm.printing) { vm.stopScan(); vm.printError = null; close() } }
+    val dismiss = { if (!vm.printing) { vm.endScan(); vm.printError = null; close() } }
+    val state by vm.printer.state.collectAsState()
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state, picked) {
+        if (picked != null && picked == vm.device?.address && state == Printer.State.CONNECTED) { dismiss(); connected?.invoke() }
+    }
+    val scroll = rememberScrollState()
+    var nearby by remember { mutableIntStateOf(0) }
+    var tuning by rememberSaveable { mutableStateOf(false) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (search && !started) { started = true; withBluetooth { vm.startScan() } } }
+    // Der Abschnitt steht unten; mit jedem Treffer wird die Seite länger. Beim Aufklappen soll sie stehen bleiben.
+    if (search && !tuning) LaunchedEffect(nearby, scroll.maxValue) {
+        if (nearby > 0 && scroll.maxValue != Int.MAX_VALUE) scroll.animateScrollTo(minOf(nearby, scroll.maxValue))
+    }
     FullScreen(stringResource(R.string.printer_settings), dismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(scroll).padding(16.dp), Arrangement.spacedBy(8.dp)) {
             Heading(R.string.printer)
-            PrinterPicker(vm, withBluetooth)
+            CurrentPrinter(vm, withBluetooth, { picked = it.address })
             if (vm.device != null && !vm.printing) TextButton({ vm.forgetPrinter() }) { Text(stringResource(R.string.forget)) }
             HorizontalDivider()
 
@@ -136,17 +170,18 @@ private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
             }
             HorizontalDivider()
 
-            Heading(R.string.fine_tuning)
-            val ready = vm.device != null && vm.roll != null
-            var calibrate by rememberSaveable { mutableStateOf(false) }
-            Button({ calibrate = true }, Modifier.fillMaxWidth(), enabled = ready && !vm.printing && vm.roll!!.first >= Calibration.MIN_LENGTH) {
-                Text(stringResource(R.string.calibrate))
+            FoldHeading(R.string.fine_tuning, tuning) { tuning = !tuning }
+            if (tuning) {
+                val ready = vm.device != null && vm.roll != null
+                var calibrate by rememberSaveable { mutableStateOf(false) }
+                Button({ calibrate = true }, Modifier.fillMaxWidth(), enabled = ready && !vm.printing && vm.roll!!.first >= Calibration.MIN_LENGTH) {
+                    Text(stringResource(R.string.calibrate))
+                }
+                if (calibrate) CalibrationDialog(vm) { calibrate = false }
+                PrintTuning(vm)
+                OutlinedButton({ withBluetooth { vm.printTest() } }, enabled = ready && !vm.printing) { Text(stringResource(R.string.test_print)) }
+                Text(stringResource(if (ready) R.string.test_hint else R.string.test_needs), style = MaterialTheme.typography.bodySmall)
             }
-            if (calibrate) CalibrationDialog(vm) { calibrate = false }
-            PrintTuning(vm)
-            OutlinedButton({ withBluetooth { vm.printTest() } }, enabled = ready && !vm.printing) { Text(stringResource(R.string.test_print)) }
-            Text(stringResource(if (ready) R.string.test_hint else R.string.test_needs), style = MaterialTheme.typography.bodySmall)
-            PrintStatus(vm)
             HorizontalDivider()
 
             if (vm.device?.nelko == true) {
@@ -164,7 +199,13 @@ private fun PrinterSettings(vm: EditorViewModel, close: () -> Unit) {
                 HorizontalDivider()
             }
 
+            Column(Modifier.onGloballyPositioned { nearby = it.positionInParent().y.toInt() }, Arrangement.spacedBy(8.dp)) {
+                Heading(R.string.visible_printers)
+                NearbyPrinters(vm, withBluetooth) { picked = it.address }
+            }
         }
+        // Außerhalb der Liste, damit Fortschritt und Fehler an jeder Stelle zu sehen sind.
+        if (vm.printing || vm.printError != null) Column(Modifier.fillMaxWidth().padding(16.dp)) { PrintStatus(vm) }
     }
     if (sizeDialog) SizeDialog(
         vm, stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
@@ -260,7 +301,7 @@ private fun SettingsDialog(vm: EditorViewModel, close: () -> Unit) {
             }) { Text(stringResource(R.string.change)) }
         }
     }
-    if (printer) PrinterSettings(vm) { printer = false }
+    if (printer) PrinterSettings(vm, connected = close) { printer = false }
 }
 
 @Composable

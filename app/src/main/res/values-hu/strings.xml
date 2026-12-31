@@ -174,7 +174,7 @@
     <string name="about">Névjegy</string>
     <string name="tagline">Címkenyomtatás – offline és nyílt forráskódú</string>
     <string name="printer">Nyomtató</string>
-    <string name="forget">Nyomtató elfelejtése</string>
+    <string name="forget">Nyomtató törlése</string>
     <string name="loaded_labels">Betöltött címkék</string>
     <string name="not_set">Még nincs megadva</string>
     <string name="change">Módosítás</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Oszlop balra</string>
     <string name="col_right">Oszlop jobbra</string>
     <string name="col_delete">Oszlop törlése</string>
+    <string name="visible_printers">Látható nyomtatók</string>
+    <string name="find_printers">Nyomtatók keresése</string>
+    <string name="add">Hozzáadás</string>
+    <string name="printer_new">Új</string>
 </resources>

@@ -35,11 +35,11 @@ Und außerdem
 
 Drucker
 Getestet:
-• Phomemo D30, Phomemo M110, NIIMBOT D110
+• Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Experimentell, noch nicht auf echten Geräten getestet:
-• 12 mm: NIIMBOT D11, D101; Nelko P21, P22
+• 12 mm: NIIMBOT D11, D101; Nelko P22
 • 48 mm: NIIMBOT B1, B21; Phomemo M120
 • 72 mm: Phomemo M220
-• 102 mm (Versandlabel): Phomemo PM-241-BT, D450BT, D520-BT, PL50E, M421
+• 102 mm (Versandlabel): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
 LabelDroid ist kein offizielles Produkt von Phomemo, NIIMBOT oder Nelko; die Namen gehören ihren Inhabern.

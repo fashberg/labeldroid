@@ -174,7 +174,7 @@
     <string name="about">Información</string>
     <string name="tagline">Imprime etiquetas: sin conexión y código abierto</string>
     <string name="printer">Impresora</string>
-    <string name="forget">Olvidar impresora</string>
+    <string name="forget">Eliminar impresora</string>
     <string name="loaded_labels">Etiquetas cargadas</string>
     <string name="not_set">Sin definir</string>
     <string name="change">Cambiar</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Columna izquierda</string>
     <string name="col_right">Columna derecha</string>
     <string name="col_delete">Eliminar columna</string>
+    <string name="visible_printers">Impresoras visibles</string>
+    <string name="find_printers">Buscar impresoras</string>
+    <string name="add">Añadir</string>
+    <string name="printer_new">Nueva</string>
 </resources>

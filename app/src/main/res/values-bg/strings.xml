@@ -174,7 +174,7 @@
     <string name="about">Информация</string>
     <string name="tagline">Печат на етикети – офлайн и с отворен код</string>
     <string name="printer">Принтер</string>
-    <string name="forget">Забравяне на принтера</string>
+    <string name="forget">Изтриване на принтера</string>
     <string name="loaded_labels">Заредени етикети</string>
     <string name="not_set">Още не е зададено</string>
     <string name="change">Промяна</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Колона отляво</string>
     <string name="col_right">Колона отдясно</string>
     <string name="col_delete">Изтриване на колона</string>
+    <string name="visible_printers">Видими принтери</string>
+    <string name="find_printers">Търсене на принтери</string>
+    <string name="add">Добавяне</string>
+    <string name="printer_new">Нов</string>
 </resources>

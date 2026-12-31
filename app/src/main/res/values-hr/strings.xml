@@ -174,7 +174,7 @@
     <string name="about">O aplikaciji</string>
     <string name="tagline">Ispis naljepnica – offline i otvoreni kod</string>
     <string name="printer">Pisač</string>
-    <string name="forget">Zaboravi pisač</string>
+    <string name="forget">Izbriši pisač</string>
     <string name="loaded_labels">Umetnute naljepnice</string>
     <string name="not_set">Još nije postavljeno</string>
     <string name="change">Promijeni</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Stupac lijevo</string>
     <string name="col_right">Stupac desno</string>
     <string name="col_delete">Izbriši stupac</string>
+    <string name="visible_printers">Vidljivi pisači</string>
+    <string name="find_printers">Traži pisače</string>
+    <string name="add">Dodaj</string>
+    <string name="printer_new">Novi</string>
 </resources>

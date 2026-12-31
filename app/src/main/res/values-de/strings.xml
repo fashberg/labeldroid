@@ -174,7 +174,7 @@
     <string name="about">Über</string>
     <string name="tagline">Etiketten drucken – offline &amp; Open Source</string>
     <string name="printer">Drucker</string>
-    <string name="forget">Drucker vergessen</string>
+    <string name="forget">Drucker löschen</string>
     <string name="loaded_labels">Eingelegte Etiketten</string>
     <string name="not_set">Noch nicht festgelegt</string>
     <string name="change">Ändern</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Spalte links</string>
     <string name="col_right">Spalte rechts</string>
     <string name="col_delete">Spalte löschen</string>
+    <string name="visible_printers">Sichtbare Drucker</string>
+    <string name="find_printers">Drucker suchen</string>
+    <string name="add">Hinzufügen</string>
+    <string name="printer_new">Neu</string>
 </resources>

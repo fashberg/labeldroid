@@ -185,4 +185,12 @@ class WideTest {
         assertEquals(listOf("0", "1/4", "1/2", "1", "1 3/16", "2"), listOf(0f, 0.25f, 0.5f, 1f, 1.1875f, 2f).map { rulerText(it * inch, true) })
         assertEquals("12", rulerText(96f, false)); assertEquals("1.5", rulerText(12f, false).replace(',', '.'))
     }
+
+    @Test fun readsTextAnswers() {
+        val f = Flow()
+        assertFalse(f.finished("SSSGETVERSION:V1.".toByteArray()))
+        assertNull(f.answer("SSSGETVERSION"))
+        f.finished("2.3\r\nSSSGETSN:ERR\r\n".toByteArray())
+        assertEquals("V1.2.3", f.answer("SSSGETVERSION")); assertNull(f.answer("SSSGETSN"))
+    }
 }

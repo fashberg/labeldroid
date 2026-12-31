@@ -174,7 +174,7 @@
     <string name="about">Informazioni</string>
     <string name="tagline">Stampa etichette – offline e open source</string>
     <string name="printer">Stampante</string>
-    <string name="forget">Dimentica stampante</string>
+    <string name="forget">Elimina stampante</string>
     <string name="loaded_labels">Etichette inserite</string>
     <string name="not_set">Non ancora impostato</string>
     <string name="change">Cambia</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Colonna a sinistra</string>
     <string name="col_right">Colonna a destra</string>
     <string name="col_delete">Elimina colonna</string>
+    <string name="visible_printers">Stampanti visibili</string>
+    <string name="find_printers">Cerca stampanti</string>
+    <string name="add">Aggiungi</string>
+    <string name="printer_new">Nuova</string>
 </resources>

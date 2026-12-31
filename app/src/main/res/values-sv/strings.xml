@@ -174,7 +174,7 @@
     <string name="about">Om</string>
     <string name="tagline">Skriv ut etiketter – offline &amp; öppen källkod</string>
     <string name="printer">Skrivare</string>
-    <string name="forget">Glöm skrivaren</string>
+    <string name="forget">Ta bort skrivaren</string>
     <string name="loaded_labels">Isatta etiketter</string>
     <string name="not_set">Inte angivet än</string>
     <string name="change">Ändra</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Kolumn till vänster</string>
     <string name="col_right">Kolumn till höger</string>
     <string name="col_delete">Ta bort kolumn</string>
+    <string name="visible_printers">Synliga skrivare</string>
+    <string name="find_printers">Sök skrivare</string>
+    <string name="add">Lägg till</string>
+    <string name="printer_new">Ny</string>
 </resources>

@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Simulierter P21 nach der Beschreibung in nelko-p21-print; auf einem echten Gerät ist das noch nicht erprobt. */
+/** Simulierter P21 nach der Beschreibung in nelko-p21-print. Am echten P21 (Firmware 4.2.14) geprüft. */
 class NelkoTest {
     private fun bytes(hex: String) = hex.filter { it != ' ' }.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     private val roll = bytes("000c01120300030112121528 0f0eed03")
@@ -18,10 +18,10 @@ class NelkoTest {
             when {
                 s == "CONFIG?\r\n" -> reply("CONFIG ".toByteArray() + byteArrayOf(0, 0xcb.toByte(), 0, 0, 3, 4, 2, 4, 1, 1) + "\r\n".toByteArray())
                 s == "BATTERY?\r\n" -> reply("BATTERY ".toByteArray() + byteArrayOf(0x87.toByte(), 0) + "\r\n".toByteArray())
-                s == "\u001b!o" -> reply(if (states.size > 1) states.removeAt(0) else states[0])
+                s == "\u001b!o\r\n" -> reply(if (states.size > 1) states.removeAt(0) else states[0])
             }
         }
-        fun job() = sent.filter { it.size > 3 || it[0] != 0x1b.toByte() }.fold(ByteArray(0)) { a, b -> a + b }
+        fun job() = sent.filter { it[0] != 0x1b.toByte() }.fold(ByteArray(0)) { a, b -> a + b }
     }
 
     private fun state(status: Int) = roll.copyOf().also {
@@ -63,6 +63,11 @@ class NelkoTest {
             val e = runCatching { f.printer.print(ByteArray(120), 14, false, 1) {} }.exceptionOrNull()
             assertEquals(states.last()[0].toInt(), (e as Nelko.Failure).status)
         }
+    }
+
+    @Test fun noticesDiscardedJob() = runBlocking {
+        val e = runCatching { Fake(mutableListOf(roll)).printer.print(ByteArray(120), 14, false, 1) {} }.exceptionOrNull()
+        assertEquals(Nelko.DISCARDED, (e as Nelko.Failure).status)
     }
 
     @Test fun settings() = runBlocking {

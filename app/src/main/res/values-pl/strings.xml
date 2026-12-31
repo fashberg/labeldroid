@@ -174,7 +174,7 @@
     <string name="about">O aplikacji</string>
     <string name="tagline">Drukuj etykiety – offline i open source</string>
     <string name="printer">Drukarka</string>
-    <string name="forget">Zapomnij drukarkę</string>
+    <string name="forget">Usuń drukarkę</string>
     <string name="loaded_labels">Włożone etykiety</string>
     <string name="not_set">Jeszcze nie ustawiono</string>
     <string name="change">Zmień</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Kolumna po lewej</string>
     <string name="col_right">Kolumna po prawej</string>
     <string name="col_delete">Usuń kolumnę</string>
+    <string name="visible_printers">Widoczne drukarki</string>
+    <string name="find_printers">Szukaj drukarek</string>
+    <string name="add">Dodaj</string>
+    <string name="printer_new">Nowa</string>
 </resources>

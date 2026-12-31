@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -92,7 +93,7 @@ fun printerStatus(vm: EditorViewModel): String {
 /** Drucker-Karte für die Startseite: Name, Zustand, Verbinden und Trennen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
+fun PrinterCard(vm: EditorViewModel, addPrinter: () -> Unit, openSettings: () -> Unit) {
     val withBluetooth = rememberBluetooth(vm)
     val ctx = LocalContext.current
     val state by vm.printer.state.collectAsState()
@@ -106,13 +107,15 @@ fun PrinterCard(vm: EditorViewModel, openSettings: () -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp)) {
             val d = vm.device
-            if (d == null) PrinterPicker(vm, withBluetooth) else Row(
+            if (d == null) CurrentPrinter(vm, withBluetooth) {
+                Button(addPrinter) { Text(stringResource(R.string.add_printer)) }
+            } else Row(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(Icons.Default.Print, null, tint = if (state == Printer.State.CONNECTED) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
-                    PrinterName(vm, withBluetooth, openSettings)
+                    PrinterName(vm, withBluetooth, addPrinter)
                     Text(printerStatus(vm), style = MaterialTheme.typography.bodyMedium)
                 }
                 when (state) {
@@ -302,7 +305,7 @@ fun rememberBluetooth(vm: EditorViewModel): (() -> Unit) -> Unit {
 
 /** Name des gewählten Druckers; antippen wechselt zu einem anderen eigenen. [add] führt zur Suche nach weiteren. */
 @Composable
-private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, add: (() -> Unit)? = null) {
+private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, add: (() -> Unit)? = null, onPick: (Found) -> Unit = {}) {
     val d = vm.device
     val style = MaterialTheme.typography.titleMedium
     val menu = add != null || vm.printers.size > 1 || d == null && vm.printers.isNotEmpty()
@@ -323,7 +326,7 @@ private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit
                         Text(vm.paperOf(p)?.let { paperName(it) } ?: stringResource(R.string.not_set), style = MaterialTheme.typography.bodySmall)
                     }
                 },
-                onClick = { open = false; if (p.address != d?.address) { vm.choose(p, connect = false); withBluetooth { vm.connect() } } },
+                onClick = { open = false; if (p.address != d?.address) { onPick(p); vm.choose(p, connect = false); withBluetooth { vm.connect() } } },
                 leadingIcon = { if (p.address == d?.address) Icon(Icons.Default.Check, stringResource(R.string.selected)) else Icon(Icons.Default.Print, null) },
             )
             if (add != null) DropdownMenuItem({ Text(stringResource(R.string.add_printer)) }, { open = false; add() },
@@ -332,35 +335,84 @@ private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit
     }
 }
 
-/** Gewählter Drucker, Suche und Trefferliste. */
+/** Gewählter Drucker mit Zustand; [action] steht rechts daneben. */
 @Composable
-fun PrinterPicker(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit) {
+fun CurrentPrinter(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, onPick: (Found) -> Unit = {}, action: @Composable () -> Unit = {}) {
     val info by vm.printer.info.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            PrinterName(vm, withBluetooth)
+            PrinterName(vm, withBluetooth, onPick = onPick)
             vm.device?.let {
-                Text(listOfNotNull(it.address, info.firmware?.let { v -> "FW $v" }, info.serial?.takeIf { n -> n.isNotEmpty() }).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall)
+                Text(listOfNotNull(it.address, info.serial?.takeIf { n -> n.isNotEmpty() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                info.firmware?.let { v -> Text("${stringResource(R.string.firmware)}: $v", style = MaterialTheme.typography.bodySmall) }
                 Text(printerStatus(vm), style = MaterialTheme.typography.bodySmall)
             }
         }
+        action()
+    }
+}
+
+/** Gewählter Drucker und Suche in einem, für den Druckdialog. */
+@Composable
+private fun PrinterPicker(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit) {
+    CurrentPrinter(vm, withBluetooth) {
         if (vm.scanning) TextButton({ vm.stopScan() }) { Text(stringResource(R.string.stop)) }
         else TextButton({ withBluetooth { vm.startScan() } }, enabled = !vm.printing) { Text(stringResource(R.string.search)) }
     }
-    if (vm.scanning) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (Build.VERSION.SDK_INT < 31) Text(stringResource(R.string.location_hint),
-            style = MaterialTheme.typography.bodySmall)
-    }
-    for (f in vm.found.take(15)) ListItem(
-        headlineContent = { Text(f.name) },
-        supportingContent = { Text("${f.address} · ${f.rssi} dBm") },
-        leadingContent = { Icon(Icons.Default.Print, null) },
-        trailingContent = { if (f.address == vm.device?.address) Icon(Icons.Default.Check, stringResource(R.string.selected)) },
-        modifier = Modifier.clickable(enabled = !vm.printing) { vm.choose(f) },
-    )
+    ScanProgress(vm)
+    PrinterList(vm, vm.found, withBluetooth)
 }
+
+/** Suche und alle Drucker in der Nähe, für die Druckereinstellungen. */
+@Composable
+fun NearbyPrinters(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, onPick: (Found) -> Unit) {
+    if (vm.scanning) OutlinedButton({ vm.stopScan() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.stop)) }
+    else Button({ withBluetooth { vm.startScan() } }, Modifier.fillMaxWidth(), enabled = !vm.printing) {
+        Icon(Icons.Default.Search, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.find_printers))
+    }
+    ScanProgress(vm)
+    val state by vm.printer.state.collectAsState()
+    // Ein verbundener Drucker meldet sich bei der Suche nicht mehr, ist aber in der Nähe.
+    val own = vm.device?.takeIf { d -> state == Printer.State.CONNECTED && vm.found.none { it.address == d.address } }
+    PrinterList(vm, listOfNotNull(own) + vm.found, withBluetooth, onPick)
+}
+
+@Composable
+private fun ScanProgress(vm: EditorViewModel) {
+    if (!vm.scanning) return
+    LinearProgressIndicator(Modifier.fillMaxWidth())
+    if (Build.VERSION.SDK_INT < 31) Text(stringResource(R.string.location_hint), style = MaterialTheme.typography.bodySmall)
+}
+
+/** Drucker in der Nähe: bekannte zum Verbinden, neue zum Hinzufügen. */
+@Composable
+fun PrinterList(vm: EditorViewModel, list: List<Found>, withBluetooth: (() -> Unit) -> Unit, onPick: (Found) -> Unit = {}) {
+    val state by vm.printer.state.collectAsState()
+    for (f in list) key(f.address) {
+        val known = vm.printers.any { it.address == f.address }
+        val current = f.address == vm.device?.address
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Icon(Icons.Default.Print, null)
+            Column(Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (known) vm.printerName(f) else f.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!known) Badge(containerColor = NEW_BLUE, contentColor = Color.White) { Text(stringResource(R.string.printer_new)) }
+                }
+                // Gespeicherte Drucker haben keine Signalstärke.
+                Text(if (f.rssi == 0) f.address else "${f.address} · ${f.rssi} dBm", style = MaterialTheme.typography.bodySmall)
+            }
+            if (current && state != Printer.State.DISCONNECTED)
+                Text(stringResource(if (state == Printer.State.CONNECTED) R.string.connected else R.string.connecting), color = MaterialTheme.colorScheme.primary)
+            else {
+                val pick = { withBluetooth { onPick(f); vm.choose(f) } }
+                if (known) OutlinedButton(pick, enabled = !vm.printing) { Text(stringResource(R.string.connect)) }
+                else Button(pick, enabled = !vm.printing) { Text(stringResource(R.string.add)) }
+            }
+        }
+    }
+}
+
+private val NEW_BLUE = Color(0xFF1565C0)
 
 /** Drehung und Versatz. */
 @Composable
@@ -405,7 +457,7 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
     var copies by remember { mutableIntStateOf(1) }
     var options by remember { mutableStateOf(false) }
     val withBluetooth = rememberBluetooth(vm)
-    val dismiss = { if (!vm.printing) { vm.stopScan(); vm.printError = null; close() } }
+    val dismiss = { if (!vm.printing) { vm.endScan(); vm.printError = null; close() } }
 
     AlertDialog(
         onDismissRequest = dismiss,

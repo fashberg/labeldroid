@@ -174,7 +174,7 @@
     <string name="about">Om</string>
     <string name="tagline">Skriv ut etiketter – offline og åpen kildekode</string>
     <string name="printer">Skriver</string>
-    <string name="forget">Glem skriveren</string>
+    <string name="forget">Slett skriveren</string>
     <string name="loaded_labels">Etiketter i skriveren</string>
     <string name="not_set">Ikke angitt ennå</string>
     <string name="change">Endre</string>
@@ -504,4 +504,8 @@
     <string name="col_left">Kolonne til venstre</string>
     <string name="col_right">Kolonne til høyre</string>
     <string name="col_delete">Slett kolonne</string>
+    <string name="visible_printers">Synlige skrivere</string>
+    <string name="find_printers">Søk etter skrivere</string>
+    <string name="add">Legg til</string>
+    <string name="printer_new">Ny</string>
 </resources>
