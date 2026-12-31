@@ -508,4 +508,6 @@
     <string name="find_printers">Sök skrivare</string>
     <string name="add">Lägg till</string>
     <string name="printer_new">Ny</string>
+    <string name="nfc_none">inget chip hittades</string>
+    <string name="nfc_use">Använd NFC-storleken</string>
 </resources>

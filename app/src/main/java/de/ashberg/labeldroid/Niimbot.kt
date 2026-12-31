@@ -32,9 +32,9 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
 
     /**
      * Eingelegte Rolle. [barcode], [total] und [used] stehen auf dem RFID-Chip von Originalrollen, [size] (Länge, Breite
-     * in mm) misst nur ein Teil der Modelle.
+     * in mm) misst nur ein Teil der Modelle. [tape] ist die Breite von Endlosband (nur Nelko).
      */
-    data class Roll(val barcode: String? = null, val total: Int = 0, val used: Int = 0, val size: Pair<Int, Int>? = null) {
+    data class Roll(val barcode: String? = null, val total: Int = 0, val used: Int = 0, val size: Pair<Int, Int>? = null, val tape: Int? = null) {
         val left get() = if (total > 0) (total - used).coerceAtLeast(0) else null
     }
 

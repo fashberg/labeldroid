@@ -508,4 +508,6 @@
     <string name="find_printers">Nyomtatók keresése</string>
     <string name="add">Hozzáadás</string>
     <string name="printer_new">Új</string>
+    <string name="nfc_none">nincs észlelt chip</string>
+    <string name="nfc_use">NFC-méret használata</string>
 </resources>

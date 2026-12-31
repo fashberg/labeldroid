@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
@@ -164,10 +165,7 @@ private fun PrinterSettings(vm: EditorViewModel, search: Boolean = false, connec
             HorizontalDivider()
 
             Heading(R.string.loaded_labels)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(vm.rollPaper?.let { paperName(it) } ?: stringResource(R.string.not_set), Modifier.weight(1f))
-                TextButton({ sizeDialog = true }) { Text(stringResource(R.string.change)) }
-            }
+            LoadedLabels(vm) { sizeDialog = true }
             HorizontalDivider()
 
             FoldHeading(R.string.fine_tuning, tuning) { tuning = !tuning }
@@ -210,6 +208,23 @@ private fun PrinterSettings(vm: EditorViewModel, search: Boolean = false, connec
     if (sizeDialog) SizeDialog(
         vm, stringResource(R.string.loaded_labels), vm.rollPaper ?: vm.doc.paper, null, { sizeDialog = false },
     ) { p, _ -> vm.chooseRoll(p) }
+}
+
+/** Eingelegtes Papier, dazu der Inhalt des Rollenchips und die Größe, die er nennt. */
+@Composable
+fun LoadedLabels(vm: EditorViewModel, change: () -> Unit) {
+    val info by vm.printer.info.collectAsState()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(vm.rollPaper?.let { paperName(it) } ?: stringResource(R.string.not_set), Modifier.weight(1f))
+        TextButton(change) { Text(stringResource(R.string.change)) }
+    }
+    val chip = info.roll?.barcode
+    // Nur der Nelko sagt verlässlich, dass kein Chip da ist.
+    if (chip == null && info.nelko == null) return
+    val told = if (chip == null) null else vm.told(info.roll)
+    Text("NFC: " + if (chip == null) stringResource(R.string.nfc_none) else listOfNotNull(told?.let { paperName(it) }, chip).joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (vm.otherChip(info.roll) != null) OutlinedButton({ vm.useChip() }, enabled = !vm.printing) { Text(stringResource(R.string.nfc_use)) }
 }
 
 /** Töne und Abschaltzeit, die der Drucker selbst speichert. */

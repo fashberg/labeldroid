@@ -989,22 +989,43 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun confirmRoll() = chooseRoll(doc.paper)
 
+    private val rolls = Rolls(prefs)
+
     /** Je Drucker zuletzt gemeldete Rolle (Barcode, gemessene Größe), damit eine Handauswahl bis zum Rollenwechsel gilt. */
     private val reported = mutableMapOf<String?, Pair<String?, Pair<Int, Int>?>>()
 
     /**
-     * NIIMBOT meldet je nach Modell die Maße oder nur den Barcode der Rolle. Zum Barcode merkt sich die App die
-     * bestätigte Größe; ist er neu, gilt die Rolle als unbekannt und der Druckdialog fragt nach.
+     * NIIMBOT meldet je nach Modell die Maße oder nur den Barcode der Rolle, der Nelko den Inhalt des Chips. Dazu merkt sich
+     * die App das von Hand gewählte Papier ([Rolls]), das auch vor gemeldeten Maßen gilt; ist er neu, gilt die Rolle als unbekannt und der Druckdialog fragt nach.
      */
     private fun onRollReported(r: Niimbot.Roll) {
         val key = r.barcode to r.size
         if (reported.put(device?.address, key) == key) return
-        val stored = r.barcode?.let { prefs.getString("label@$it", null) }
-        val known = stored?.split("x")?.mapNotNull { it.toIntOrNull() }
-            ?.takeIf { it.size == 2 }?.let { (l, t) -> l to t }
-        val size = known ?: r.size
-        if (size != null) applyRoll(Paper(size.first, size.second, round = stored?.endsWith("xr") == true))
+        val known = r.barcode?.let { rolls[it] }
+        val told = told(r)
+        if (known != null) applyRoll(known)
+        else if (told != null) applyRoll(told)
         else if (r.barcode != null) { rollPaper = null; prefs.edit { remove(own("rollL")) } }
+    }
+
+    /** Papier nach den Angaben von Chip oder Drucker. Bei Endlosband steht nur die Breite fest; eine dafür schon gewählte Länge bleibt. */
+    fun told(r: Niimbot.Roll?): Paper? {
+        r?.size?.let { (l, t) -> return Paper(l, t) }
+        val tape = r?.tape ?: return null
+        return rollPaper?.takeIf { it.endless && it.tapeMm == tape } ?: Paper(rollPaper?.lengthMm ?: 40, tape, endless = true, autoLength = true)
+    }
+
+    /** Papier vom Chip, wenn es eine andere Größe hat als das gewählte. */
+    fun otherChip(r: Niimbot.Roll?): Paper? = told(r)?.takeIf { p ->
+        r?.barcode != null && rollPaper?.let { it.endless == p.endless && it.tapeMm == p.tapeMm && (p.endless || it.lengthMm == p.lengthMm) } != true
+    }
+
+    /** Größe vom Chip statt der eigenen Auswahl, auch künftig. */
+    fun useChip() {
+        val r = printer.info.value.roll ?: return
+        val p = told(r) ?: return
+        r.barcode?.let(rolls::forget)
+        applyRoll(p)
     }
 
     fun refreshRoll() { if (!printing) viewModelScope.launch { printer.refreshRoll() } }
@@ -1012,8 +1033,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseRoll(p: Paper) {
         rememberSize(p)
         applyRoll(p)
-        val barcode = printer.info.value.roll?.barcode
-        if (barcode != null && !p.endless) prefs.edit { putString("label@$barcode", "${p.lengthMm}x${p.tapeMm}" + if (p.round) "xr" else "") }
+        printer.info.value.roll?.barcode?.let { rolls[it] = p }
     }
 
     private fun applyRoll(p: Paper) {
@@ -1152,7 +1172,17 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     init { viewModelScope.launch { printer.info.collect { i ->
         // Nachzügler des vorigen Druckers gelten nicht für den neuen.
-        if (printer.address.let { it == null || it == device?.address }) i.roll?.let(::onRollReported)
+        if (printer.address.let { it == null || it == device?.address }) {
+            if (i.roll != null) onRollReported(i.roll)
+            // Chip entfernt: Derselbe Chip gilt danach wieder als neu eingelegt.
+            else if (i.nelko != null) reported.remove(device?.address)
+        }
+    } } }
+
+    /** Der Nelko meldet einen Rollenwechsel nicht von sich aus, deshalb fragt die App im Vordergrund jede Sekunde nach. */
+    init { viewModelScope.launch { while (true) {
+        delay(1000)
+        if (visible && !printing && !settingsBusy && printer.info.value.nelko != null) printer.refreshRoll()
     } } }
 
     private var printJob: Job? = null

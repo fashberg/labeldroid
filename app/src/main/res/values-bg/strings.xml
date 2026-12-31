@@ -508,4 +508,6 @@
     <string name="find_printers">Търсене на принтери</string>
     <string name="add">Добавяне</string>
     <string name="printer_new">Нов</string>
+    <string name="nfc_none">не е открит чип</string>
+    <string name="nfc_use">Използване на размера от NFC</string>
 </resources>

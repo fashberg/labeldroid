@@ -34,7 +34,9 @@ class PrinterListTest {
         File(ins.targetContext.filesDir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun seen() = texts(ins.uiAutomation.rootInActiveWindow)
+    /** Ohne Zwischenspeicher, sonst zeigt der Baum nach einem Klick noch den alten Stand. */
+    private fun root() = ins.uiAutomation.run { clearCache(); rootInActiveWindow }
+    private fun seen() = texts(root())
 
     private fun await(what: String, ok: () -> Boolean) {
         val end = SystemClock.uptimeMillis() + 8000
@@ -47,10 +49,10 @@ class PrinterListTest {
     private fun click(text: String) {
         fun find(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? = if (n == null || n.text?.toString() == text) n else
             (0 until n.childCount).firstNotNullOfOrNull { find(n.getChild(it)) }
-        await(text) { find(ins.uiAutomation.rootInActiveWindow) != null }
-        var n = find(ins.uiAutomation.rootInActiveWindow)
+        await(text) { find(root()) != null }
+        var n = find(root())
         while (n != null && !n.isClickable) n = n.parent
-        n!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        assertTrue(text, n!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 
     /** Ein Drucker ist gespeichert, aber nicht gewählt: Die App versucht dann beim Start keine Verbindung. */
@@ -79,6 +81,53 @@ class PrinterListTest {
         ins.runOnMainSync { a.setContent { MaterialTheme { Surface { Column { PrinterList(vm, listOf(known, new), withBluetooth = {}) } } } } }
         val want = listOf("D30", "${known.address} · -50 dBm", "Connect", "D110-TEST", "New", "${new.address} · -60 dBm", "Add")
         await("$want") { seen() == want }
+    }
+
+    @Test fun chipSizeCanBeOverriddenAndRestored() = run { a, vm ->
+        val nelko = Nelko.Config("4.2.14", 1, true)
+        ins.runOnMainSync {
+            vm.printer.info.value = Printer.Info(nelko = nelko, roll = Niimbot.Roll("011203000301121215280F0E", size = 40 to 14))
+            a.setContent { MaterialTheme { Surface { Column { LoadedLabels(vm) {} } } } }
+        }
+        await("vom Chip") { seen().any { it.startsWith("NFC: ") && it.endsWith(" · 011203000301121215280F0E") } && "Use NFC size" !in seen() }
+        assertEquals(Paper(40, 14), vm.rollPaper)
+        ins.runOnMainSync { vm.chooseRoll(Paper(30, 12)) }
+        await("eigene Größe") { "Use NFC size" in seen() }
+        shot("printer-nfc")
+        click("Use NFC size")
+        await("wieder vom Chip") { "Use NFC size" !in seen() }
+        assertEquals(Paper(40, 14), vm.rollPaper)
+        assertEquals(null, Rolls(ins.targetContext.getSharedPreferences("labeldroid", 0))["011203000301121215280F0E"])
+        ins.runOnMainSync { vm.printer.info.value = Printer.Info(nelko = nelko) }
+        await("ohne Chip") { "NFC: no chip detected" in seen() }
+        ins.runOnMainSync { vm.printer.info.value = Printer.Info() }
+    }
+
+    @Test fun sizeDialogOffersChipSize() = run { a, vm ->
+        fun chip(r: Niimbot.Roll) = ins.runOnMainSync { vm.printer.info.value = Printer.Info(nelko = Nelko.Config("4.2.14", 1, true), roll = r) }
+        var picked: Paper? = null
+        val inches = Units.inches
+        ins.runOnMainSync {
+            Units.inches = false
+            a.setContent { MaterialTheme { Surface { SizeDialog(vm, "Loaded labels", Paper(30, 12), null, {}) { p, _ -> picked = p } } } }
+        }
+        chip(Niimbot.Roll("chip-a", size = 40 to 14))
+        await("Dialog") { "Loaded" in seen() }
+        assertTrue("gleiche Größe", "NFC" !in seen())
+        ins.runOnMainSync { vm.chooseRoll(Paper(30, 12)) }
+        await("andere Größe") { "NFC" in seen() }
+        shot("size-nfc")
+        SystemClock.sleep(800) // Blatt fährt noch hoch
+        click("NFC"); click("Use 40 × 14 mm")
+        ins.waitForIdleSync()
+        assertEquals(Paper(40, 14), picked)
+        // Endlosband laut Chip, gewählt sind Etiketten.
+        chip(Niimbot.Roll("chip-b", tape = 14)); ins.waitForIdleSync()
+        ins.runOnMainSync { vm.chooseRoll(Paper(30, 12)) }
+        await("Endlosband") { "NFC" in seen() }
+        click("NFC"); await("endlos gewählt") { seen().any { it == "Use Continuous, 14 mm wide" } }
+        shot("size-nfc-endless")
+        ins.runOnMainSync { Units.inches = inches; vm.printer.info.value = Printer.Info() }
     }
 
     @Test fun addingSearchesAndReturnsHomeWhenConnected() {

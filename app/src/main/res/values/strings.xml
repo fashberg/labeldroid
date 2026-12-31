@@ -509,4 +509,7 @@
     <string name="find_printers">Find printers</string>
     <string name="add">Add</string>
     <string name="printer_new">New</string>
+    <string name="nfc_none">no chip detected</string>
+    <string name="nfc_use">Use NFC size</string>
+    <string name="size_nfc" translatable="false">NFC</string>
 </resources>

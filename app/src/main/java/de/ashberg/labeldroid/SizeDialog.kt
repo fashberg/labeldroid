@@ -116,16 +116,26 @@ fun SizeDialog(vm: EditorViewModel, title: String, paper: Paper, marginDots: Int
                 if (circle && l != t) pick((t ?: 50).coerceIn(maxOf(Layout.ROUND.first, target.tapes.first)..minOf(target.tapes.last, Layout.ROUND.last)).let { it to it })
             }
 
+            val info by vm.printer.info.collectAsState()
+            val chip = vm.otherChip(info.roll)?.takeIf { it.tapeMm in target.tapes && if (it.endless) target.endless else it.lengthMm in Layout.LENGTHS }
+            @Composable
+            fun RowScope.ChipTile(p: Paper) = SizeTile(p.lengthMm to p.tapeMm, endless == p.endless && !round && t == p.tapeMm && (p.endless || l == p.lengthMm),
+                R.string.size_nfc, upright, false, Modifier.weight(1f), if (p.endless) "∞ × ${Units.number(p.tapeMm)}" else null) {
+                circle = false; endless = p.endless; pick(p.lengthMm to p.tapeMm)
+                if (p.endless) auto = p.autoLength
+            }
+            if (endless && chip != null) Row { ChipTile(chip); Spacer(Modifier.weight(1f)) }
             if (endless) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.auto_length), Modifier.weight(1f))
                 Switch(auto, { auto = it }, Modifier.named(R.string.auto_length))
             } else {
                 val loaded = vm.rollPaper?.takeIf { !it.endless && it.tapeMm in tapes && it.lengthMm in lengths && it.round == round }?.let { it.lengthMm to it.tapeMm }
-                val recent = (vm.recentSizes.filter { it.second in tapes && it.first in lengths && (!round || it.first == it.second) } - setOfNotNull(loaded)).take(if (loaded == null) 3 else 2)
-                if (loaded != null || recent.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val recent = (vm.recentSizes.filter { it.second in tapes && it.first in lengths && (!round || it.first == it.second) } - setOfNotNull(loaded, chip?.takeIf { !it.endless }?.let { it.lengthMm to it.tapeMm })).take(3 - listOfNotNull(loaded, chip).size)
+                if (loaded != null || chip != null || recent.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     loaded?.let { SizeTile(it, l to t == it, R.string.size_loaded, upright, round, Modifier.weight(1f)) { pick(it) } }
+                    chip?.let { ChipTile(it) }
                     for (r in recent) SizeTile(r, l to t == r, R.string.recent, upright, round, Modifier.weight(1f)) { pick(r) }
-                    repeat(3 - recent.size - if (loaded == null) 0 else 1) { Spacer(Modifier.weight(1f)) }
+                    repeat(3 - recent.size - listOfNotNull(loaded, chip).size) { Spacer(Modifier.weight(1f)) }
                 }
             }
 
@@ -219,7 +229,7 @@ private fun TwoWay(first: Boolean, a: Int, b: Int, set: (Boolean) -> Unit) = Sin
 
 /** Größe mit maßstäblichem Umriss in Leserichtung. */
 @Composable
-private fun SizeTile(size: Pair<Int, Int>, on: Boolean, label: Int?, upright: Boolean, round: Boolean, modifier: Modifier, pick: () -> Unit) {
+private fun SizeTile(size: Pair<Int, Int>, on: Boolean, label: Int?, upright: Boolean, round: Boolean, modifier: Modifier, text: String? = null, pick: () -> Unit) {
     val (l, t) = size
     val colors = MaterialTheme.colorScheme
     Column(
@@ -234,7 +244,7 @@ private fun SizeTile(size: Pair<Int, Int>, on: Boolean, label: Int?, upright: Bo
             val k = minOf(74f / w, 40f / h, if (isWide(t)) 0.9f else 1.6f)
             Box(Modifier.size((w * k).dp, (h * k).dp).background(Color.White, if (round) OvalShape else RoundedCornerShape(2.dp)).border(1.dp, Color.Gray, if (round) OvalShape else RoundedCornerShape(2.dp)))
         }
-        Text(sizeText(l, t, round), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text ?: sizeText(l, t, round), style = MaterialTheme.typography.labelLarge, maxLines = 1)
         if (label != null) Text(stringResource(label), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -1,5 +1,8 @@
 package de.ashberg.labeldroid
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -44,6 +47,14 @@ class NelkoTest {
         assertEquals(Nelko.Label(0), Nelko.parse(roll.copyOf().also { it[11] = 50 })) // Prüfsumme falsch
     }
 
+    @Test fun endlessChip() {
+        // Am P21 gelesen: Chip einer Endlosrolle in neuer und alter Kodierung.
+        for (b in listOf("000c0122030003000012150a0f0e554f", "000c0112030003000000" + "15280f0e5ca8")) Nelko.parse(bytes(b)).let {
+            assertTrue(it.endless); assertEquals(14, it.tape); assertNull(it.size)
+        }
+        assertNull(Nelko.parse(roll).tape)
+    }
+
     @Test fun printJob() = runBlocking {
         val raster = PrintEncoder.raster(320, 96) { x, y -> x == 0 && y == 95 }
         val f = Fake(mutableListOf(roll, state(0x20), state(0x02), roll))
@@ -66,14 +77,23 @@ class NelkoTest {
     }
 
     @Test fun noticesDiscardedJob() = runBlocking {
-        val e = runCatching { Fake(mutableListOf(roll)).printer.print(ByteArray(120), 14, false, 1) {} }.exceptionOrNull()
-        assertEquals(Nelko.DISCARDED, (e as Nelko.Failure).status)
+        // Mehrere gleichzeitig, damit die Wartezeit an verschiedenen Stellen der Abfrage abläuft.
+        val all = List(20) { i -> async { delay(i * 13L); runCatching { Fake(mutableListOf(roll)).printer.print(ByteArray(120), 14, false, 1) {} }.exceptionOrNull() } }.awaitAll()
+        for (e in all) assertEquals(Nelko.DISCARDED, (e as Nelko.Failure).status)
     }
 
     @Test fun settings() = runBlocking {
         val f = Fake(mutableListOf(roll))
         f.printer.setBeep(true); f.printer.setTimer(3)
         assertArrayEquals("BEEP \u0001\r\nTIMER \u0003\r\n".toByteArray(), f.job())
+    }
+
+    @Test fun knownRolls() {
+        for (p in listOf(Paper(40, 14), Paper(50, 50, round = true), Paper(65, 14, endless = true), Paper(40, 12, endless = true, autoLength = true)))
+            assertEquals(p, Rolls.read(Rolls.write(p)))
+        // Schon vor 1.17 gespeicherte Einträge.
+        assertEquals(Paper(40, 12), Rolls.read("40x12")); assertEquals(Paper(50, 50, round = true), Rolls.read("50x50xr"))
+        for (s in listOf("", "40", "axb", "40x12xq")) assertNull(s, Rolls.read(s))
     }
 
     @Test fun names() {

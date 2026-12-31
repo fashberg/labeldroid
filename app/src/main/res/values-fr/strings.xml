@@ -508,4 +508,6 @@
     <string name="find_printers">Rechercher des imprimantes</string>
     <string name="add">Ajouter</string>
     <string name="printer_new">Nouvelle</string>
+    <string name="nfc_none">aucune puce détectée</string>
+    <string name="nfc_use">Utiliser la taille NFC</string>
 </resources>

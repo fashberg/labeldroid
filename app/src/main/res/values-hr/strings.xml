@@ -508,4 +508,6 @@
     <string name="find_printers">Traži pisače</string>
     <string name="add">Dodaj</string>
     <string name="printer_new">Novi</string>
+    <string name="nfc_none">čip nije prepoznat</string>
+    <string name="nfc_use">Koristi NFC veličinu</string>
 </resources>

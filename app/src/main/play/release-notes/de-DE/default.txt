@@ -1,10 +1,7 @@
-Neu in 1.16:
-• Phomemo M110 druckt jetzt (am echten Gerät geprüft)
-• Vorlage öffnen lässt sich rückgängig machen
-• Versandlabel aus einem PDF drucken: Seite teilen oder LabelDroid als Drucker wählen
-• Tabellen mit verbundenen Zellen
-• Breite und runde Etiketten, viele neue Drucker (experimentell)
-• Aufgeräumter Editor mit Lineal, neuen Formen und 2D-Codes
-• Neue Vorlagen: Versand, Inventar, verzierte Etiketten
-• SVG und PDF importieren, PNG und SVG exportieren
-• Neues App-Symbol
+Neu in 1.17:
+• Nelko P21 und Phomemo D450BT am echten Gerät geprüft, der P21 druckt jetzt
+• Drucker suchen, hinzufügen und wechseln ist einfacher
+• Die App merkt sich zu jedem Rollenchip die gewählte Größe
+• Rollenwechsel am Nelko wird ohne neues Verbinden erkannt
+• Größe vom Chip anzeigen und übernehmen
+• Phomemo D450BT zeigt seine Firmware

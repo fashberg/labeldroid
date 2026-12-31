@@ -1,10 +1,7 @@
-New in 1.16:
-• Phomemo M110 now prints (checked on a real device)
-• Opening a template can be undone
-• Print the shipping label out of a PDF: share the page or choose LabelDroid as the printer
-• Tables with merged cells
-• Wide and round labels, many new printers (experimental)
-• Tidier editor with a ruler, new shapes and 2D codes
-• New templates: shipping, inventory, ornate labels
-• Import SVG and PDF, export PNG and SVG
-• New app icon
+New in 1.17:
+• Nelko P21 and Phomemo D450BT checked on real devices; the P21 now prints
+• Finding, adding and switching printers is easier
+• The app remembers the size you chose for each roll chip
+• Changing the roll in a Nelko is noticed without reconnecting
+• Show the size from the chip and use it
+• Phomemo D450BT shows its firmware

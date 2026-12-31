@@ -508,4 +508,6 @@
     <string name="find_printers">Søk etter skrivere</string>
     <string name="add">Legg til</string>
     <string name="printer_new">Ny</string>
+    <string name="nfc_none">ingen brikke funnet</string>
+    <string name="nfc_use">Bruk NFC-størrelsen</string>
 </resources>

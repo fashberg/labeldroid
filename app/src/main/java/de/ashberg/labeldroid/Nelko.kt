@@ -19,8 +19,9 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
     /** Gespeichert im Drucker. [timer]: 0 nie, 1 = 15, 2 = 30, 3 = 60 Minuten. */
     data class Config(val firmware: String, val timer: Int, val beep: Boolean)
 
-    /** Statusbyte und NFC-Chip der Rolle; ohne lesbaren Chip ist [code] null. Maße (Länge, Breite) und Lücke in mm. */
-    data class Label(val status: Int, val code: String? = null, val endless: Boolean = false, val size: Pair<Int, Int>? = null, val gap: Int? = null)
+    /** Statusbyte und NFC-Chip der Rolle; ohne lesbaren Chip ist [code] null. Maße (Länge, Breite) und Lücke in mm;
+     * bei Endlosband steht nur die Breite in [tape]. */
+    data class Label(val status: Int, val code: String? = null, val endless: Boolean = false, val size: Pair<Int, Int>? = null, val gap: Int? = null, val tape: Int? = null)
 
     private val incoming = Channel<ByteArray>(Channel.UNLIMITED)
 
@@ -70,34 +71,33 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
         }
         // Ein angenommener Auftrag macht den Drucker beschäftigt. Bleibt er bereit, hat er ihn ohne Meldung verworfen.
         val started = try {
-            withTimeoutOrNull(START) {
-                while (true) {
-                    delay(200)
-                    val status = label().status
-                    if (busy(status)) break
-                    if (status != 0) throw Failure(status)
-                }
-                true
-            } ?: false
+            val end = System.nanoTime() + START * 1_000_000
+            var seen = false
+            while (!seen && System.nanoTime() < end) {
+                delay(200)
+                val status = label().status
+                if (status != 0 && !busy(status)) throw Failure(status)
+                seen = busy(status)
+            }
+            seen
         } catch (e: IOException) { if (e is Failure) throw e else true }
         if (!started) throw Failure(DISCARDED)
         // Der Drucker meldet das Ende nicht von sich aus. Bleibt er stumm, gilt der Druck nach einer Weile als erledigt.
-        try { ready(3000L + raster.size / ROW_BYTES / DOTS_PER_MM * 100L * copies) } catch (e: IOException) { if (e is Failure && !busy(e.status)) throw e }
+        try { ready(3000L + (raster.size / ROW_BYTES / DOTS_PER_MM + BLANK) * 150L * copies) } catch (e: IOException) { if (e is Failure && !busy(e.status)) throw e }
     }
 
-    /** Wartet, solange der Drucker beschäftigt ist, und meldet Fehler. */
+    /**
+     * Wartet, solange der Drucker beschäftigt ist, und meldet Fehler. Die Endzeit wird zwischen den Abfragen geprüft: Ein Abbruch
+     * mitten in einer Abfrage sähe aus wie ein stummer Drucker.
+     */
     private suspend fun ready(ms: Long): Label {
-        var last: Label? = null
-        return withTimeoutOrNull(ms) {
-            while (true) {
-                val l = label()
-                last = l
-                if (l.status == 0) return@withTimeoutOrNull l
-                if (!busy(l.status)) throw Failure(l.status)
-                delay(300)
-            }
-            @Suppress("UNREACHABLE_CODE") null
-        } ?: throw last?.let { Failure(it.status) } ?: IOException("?")
+        val end = System.nanoTime() + ms * 1_000_000
+        while (true) {
+            val l = label()
+            if (l.status == 0) return l
+            if (!busy(l.status) || System.nanoTime() >= end) throw Failure(l.status)
+            delay(300)
+        }
     }
 
     companion object {
@@ -110,6 +110,8 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
         private const val PACE = 15L
         /** So lange darf es dauern, bis der Druck beginnt; am echten P21 weniger als 1 s. */
         private const val START = 3000L
+        /** Auf Band ohne Lücken schiebt der Drucker nach jedem Etikett so viele mm leer nach. */
+        private const val BLANK = 40
         /** Kein Status des Druckers: Auftrag verworfen. */
         const val DISCARDED = -1
         /** Lücke der Originalrollen, falls der Chip nichts dazu sagt. */
@@ -134,7 +136,7 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
             val endless = (if (newer) b[7] and 15 else b[7]) == 0
             return Label(b[0], tag.joinToString("") { "%02X".format(it) }, endless,
                 (b[11] to b[13]).takeIf { !endless && it.first in Layout.LENGTHS && it.second in Layout.NARROW },
-                b[8].takeIf { newer && it in 1..20 })
+                b[8].takeIf { newer && it in 1..20 }, b[13].takeIf { endless && it in Layout.NARROW })
         }
 
         /** CRC16/MODBUS */

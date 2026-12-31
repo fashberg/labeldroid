@@ -1,6 +1,6 @@
 # LabelDroid: Entwicklernotizen
 
-Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten auf Phomemo D30, M110 und M120 und auf NIIMBOT-Druckern der D- und B-Serie über Bluetooth LE.
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten über Bluetooth LE. Am Gerät geprüft: Phomemo D30, M110 und D450BT, NIIMBOT D110, Nelko P21. Alle Drucker stehen in der README.
 
 ## Bauen
 JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
@@ -11,6 +11,7 @@ JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew te
 - `Renderer.kt` Schwarzweißbild für Vorschau und Druck
 - `PrintEncoder.kt` / `Printer.kt` Druckdaten und BLE (Dienst `ff00`, Characteristic `ff02`)
 - `Niimbot.kt` Protokoll der NIIMBOT-Drucker
+- `Rolls.kt` bekannte Rollen: gemeldeter Chip oder Barcode → von Hand gewähltes Papier (Schlüssel `label@…` in den Einstellungen). Die eigene Auswahl gilt vor dem Chip; weicht sie ab, bieten Druckereinstellungen (`LoadedLabels`) und Größendialog die Größe vom Chip an (`EditorViewModel.otherChip`)
 - `EditorViewModel.kt`, `EditorScreen.kt`, `LabelCanvas.kt`, `Dialogs.kt` Bedienung
 - Druckersuche: `NearbyPrinters` (Druckereinstellungen, Abschnitt „Sichtbare Drucker“) und der Druckdialog zeigen dieselbe `PrinterList`: bekannte Drucker „Verbinden“, unbekannte „Neu“ und „Hinzufügen“. „Drucker hinzufügen“ auf der Startseite öffnet die Einstellungen mit `search = true` und sucht sofort. Sobald ein dort ausgewählter Drucker verbunden ist, schließen sich die Einstellungen und die Startseite erscheint.
 
@@ -74,7 +75,7 @@ D110 und Fehler 20: Mit 13.15 druckte dieses Gerät nur mit RFID-Chip, mit 13.14
 `{Feld:3}` übernimmt den Inhalt des Elements mit der id 3, `{Feld:3,4}` ab dem vierten Zeichen. `Element.refs` hält die Texte der Ziele, damit Messen und Zeichnen ohne das ganze Etikett auskommen. Es wird nicht gespeichert; `Renderer.relink` hält es nach jeder Änderung aktuell. Kreise und fehlende Ziele gelten als ungültig.
 
 ## Nelko P21 (ab 1.11)
-`Nelko.kt` nach der Beschreibung in [nelko-p21-print](https://github.com/merlinschumacher/nelko-p21-print) (AGPL, daher nur das Protokoll, kein Code). Bluetooth LE, Dienst ff00: Kommandos an ff02 in Paketen bis 182 Byte mit 15 ms Pause (in 20-Byte-Paketen verwirft Firmware 4.2.14 den Druckauftrag ohne Meldung), Antworten auf ff01. TSPL-Text, im Bild ist 0 schwarz. Die Etikettenabfrage `1b 21 6f` braucht ein Zeilenende: Ein echter P21 (Firmware 4.2.14) bleibt sonst stumm, anders als dort beschrieben. Beim Drucken meldet er `20`; bleibt er nach dem Auftrag auf `00`, hat er ihn verworfen (`Nelko.DISCARDED`). Abfragen und Druck auf der Originalrolle 40 × 14 mm am echten P21 geprüft, P22 nicht. **Endlosband ohne Chip:** Er druckt, schiebt danach aber immer rund 40 mm leer nach, vermutlich auf der Suche nach einer Lücke. `GAP` ändert daran nichts (0, 5 mm, weggelassen, vor oder nach `SIZE`: jeweils 7 s für 15 mm). Auch die Sofortbefehle verwandter TSPL-Drucker brechen den Leervorschub nicht ab, geschickt 2,4 s nach `PRINT`: `1b 21 2e` (abbrechen) und `1b 21 52` (Neustart) ohne Wirkung, `1b 21 50` (Pause) ebenfalls ohne erkennbare Wirkung, dort endete die Messung nach 3 s. Vermutlich zählt nur die Papierart auf dem Chip; Endlosband mit Chip ist nicht geprüft.
+`Nelko.kt` nach der Beschreibung in [nelko-p21-print](https://github.com/merlinschumacher/nelko-p21-print) (AGPL, daher nur das Protokoll, kein Code). Bluetooth LE, Dienst ff00: Kommandos an ff02 in Paketen bis 182 Byte mit 15 ms Pause (in 20-Byte-Paketen verwirft Firmware 4.2.14 den Druckauftrag ohne Meldung), Antworten auf ff01. TSPL-Text, im Bild ist 0 schwarz. Die Etikettenabfrage `1b 21 6f` braucht ein Zeilenende: Ein echter P21 (Firmware 4.2.14) bleibt sonst stumm, anders als dort beschrieben. Beim Drucken meldet er `20`; bleibt er nach dem Auftrag auf `00`, hat er ihn verworfen (`Nelko.DISCARDED`). Abfragen und Druck auf der Originalrolle 40 × 14 mm am echten P21 geprüft, P22 nicht. **Endlosband ohne Chip:** Er druckt, schiebt danach aber immer rund 40 mm leer nach, vermutlich auf der Suche nach einer Lücke. `GAP` ändert daran nichts (0, 5 mm, weggelassen, vor oder nach `SIZE`: jeweils 7 s für 15 mm). Auch die Sofortbefehle verwandter TSPL-Drucker brechen den Leervorschub nicht ab, geschickt 2,4 s nach `PRINT`: `1b 21 2e` (abbrechen) und `1b 21 52` (Neustart) ohne Wirkung, `1b 21 50` (Pause) ebenfalls ohne erkennbare Wirkung, dort endete die Messung nach 3 s. Auch ein Chip mit Papierart „endlos“ hilft nicht: Der P21 liest ihn (mit einem Flipper emuliert, alte und neue Kodierung, `NelkoTest.endlessChip`), braucht aber genauso lange. Die App übernimmt von so einem Chip Endlosband und Breite. Einen Rollenwechsel meldet der Drucker nicht von sich aus, deshalb fragt `EditorViewModel` im Vordergrund jede Sekunde nach.
 
 ## Dateiformat `.labeldroid` (ab 1.8)
 `Exchange.kt`: ein ZIP mit

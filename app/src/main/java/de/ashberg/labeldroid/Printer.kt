@@ -320,8 +320,7 @@ class Printer(private val ctx: Context) {
             val battery = n.battery()
             val label = n.label()
             live = s
-            info.value = Info(battery = battery, firmware = config.firmware, status = true, nelko = config)
-            show(label)
+            info.value = Info(battery = battery, firmware = config.firmware, status = true, nelko = config).with(label)
             state.value = State.CONNECTED
             return s
         } catch (e: Throwable) {
@@ -351,10 +350,11 @@ class Printer(private val ctx: Context) {
         }
     }
 
-    private fun show(l: Nelko.Label) = info.update {
-        it.copy(paper = if (l.status == 0x04 || l.status == 0x24) false else if (l.status == 0) true else null,
-            roll = l.code?.let { c -> Niimbot.Roll(c, size = l.size) })
-    }
+    private fun show(l: Nelko.Label) = info.update { it.with(l) }
+
+    private fun Info.with(l: Nelko.Label) =
+        copy(paper = if (l.status == 0x04 || l.status == 0x24) false else if (l.status == 0) true else null,
+            roll = l.code?.let { c -> Niimbot.Roll(c, size = l.size, tape = l.tape) })
 
     /** Keine oder eine unverständliche Antwort; alle anderen Fehler bleiben, wie sie sind. */
     private fun silent(e: Throwable) = if (e is IOException && (e.message == "?" || e.message == "CONFIG" || e.message == "BATTERY"))

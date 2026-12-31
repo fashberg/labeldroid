@@ -508,4 +508,6 @@
     <string name="find_printers">Etsi tulostimia</string>
     <string name="add">Lisää</string>
     <string name="printer_new">Uusi</string>
+    <string name="nfc_none">sirua ei havaittu</string>
+    <string name="nfc_use">Käytä NFC-kokoa</string>
 </resources>

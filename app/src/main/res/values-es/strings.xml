@@ -508,4 +508,6 @@
     <string name="find_printers">Buscar impresoras</string>
     <string name="add">Añadir</string>
     <string name="printer_new">Nueva</string>
+    <string name="nfc_none">no se detecta ningún chip</string>
+    <string name="nfc_use">Usar el tamaño NFC</string>
 </resources>

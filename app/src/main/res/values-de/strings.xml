@@ -508,4 +508,6 @@
     <string name="find_printers">Drucker suchen</string>
     <string name="add">Hinzufügen</string>
     <string name="printer_new">Neu</string>
+    <string name="nfc_none">kein Chip erkannt</string>
+    <string name="nfc_use">NFC-Größe verwenden</string>
 </resources>
