@@ -1,7 +1,5 @@
-Neu in 1.17:
-• Nelko P21 und Phomemo D450BT am echten Gerät geprüft, der P21 druckt jetzt
-• Drucker suchen, hinzufügen und wechseln ist einfacher
-• Die App merkt sich zu jedem Rollenchip die gewählte Größe
-• Rollenwechsel am Nelko wird ohne neues Verbinden erkannt
-• Größe vom Chip anzeigen und übernehmen
-• Phomemo D450BT zeigt seine Firmware
+Neu in 1.17.1:
+• 56 neue Vorlagen für Versandetiketten um 102 × 152 mm, hoch und quer: Versand, Lager, Listen, Karten
+• Hinweise und Kennzeichen für Lithium-Akkus (schwarz gedruckt; vorgeschrieben ist eine rote Schraffur)
+• Neue Kategorie „Versand & Lager“
+• Keine riesigen Texte mehr auf großen Etiketten

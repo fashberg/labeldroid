@@ -160,6 +160,7 @@
     <string name="font">Fontti</string>
     <string name="font_load">Lataa oma fontti (TTF/OTF)…</string>
     <string name="delete_saved">”%1$s” poistetaan pysyvästi.</string>
+    <string name="cat_shipping">Lähetys ja varasto</string>
     <string name="cat_office">Toimisto</string>
     <string name="cat_party">Juhlat</string>
     <string name="cat_personal">Henkilökohtainen</string>

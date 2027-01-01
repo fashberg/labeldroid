@@ -419,3 +419,189 @@ Paket 1 von 1	Paczka 1 z 1
 Grund der Rücksendung	Powód zwrotu
 Vorsicht, zerbrechlich!	Ostrożnie, szkło!
 EXPRESS	EXPRESS
+Adressetikett groß	Duża etykieta adresowa
+Artikelnr.	Nr art.
+Versandlabel mit Packliste	Etykieta wysyłkowa z listą
+Paket-Nr.	Nr paczki
+Versandlabel zum Ausfüllen	Etykieta wysyłkowa do wypełnienia
+Zustellung bis	Doręczyć do
+Expressversand	Przesyłka ekspresowa
+SENDUNG IN TEILEN	KILKA PACZEK
+von	z
+Paket von mehreren	Paczka z kilku
+PALETTE	PALETA
+Kartons	Kartony
+Höhe	Wysokość
+Palettennr.:	Nr palety:
+Palettenschein	Karta paletowa
+Nicht werfen	Nie rzucać
+Vorsicht Glas, Paket	Uwaga szkło, paczka
+Vor Nässe schützen	Chronić przed wilgocią
+Handhabung	Postępowanie
+SCHWER	CIĘŻKIE
+Bitte zu zweit tragen	Przenosić we dwoje
+Schweres Paket	Ciężka paczka
+KÜHL LAGERN	PRZECHOWYWAĆ W CHŁODZIE
+Sofort auspacken	Rozpakować natychmiast
+Kühl lagern	Przechowywać w chłodzie
+ABHOLUNG	ODBIÓR
+Abholen bis	Odebrać do
+Anzahl	Liczba
+Bezahlt	Zapłacono
+Ja	Tak
+Nein	Nie
+Auftragsnr.:	Nr zlecenia:
+Zur Abholung	Do odbioru
+RÜCKSENDUNG	ZWROT
+Bestellnr.	Nr zamówienia
+Passt nicht	Nie pasuje
+Gefällt nicht	Nie podoba się
+Beschädigt	Uszkodzone
+Falscher Artikel	Niewłaściwy artykuł
+Anderer Grund	Inny powód
+Ich möchte	Proszę o
+Geld zurück	Zwrot pieniędzy
+Umtausch	Wymiana
+Bemerkung	Uwagi
+Rücksendeschein	Formularz zwrotu
+PACKLISTE	LISTA PAKOWANIA
+Packliste	Lista pakowania
+Höchstlast	Maks. obciążenie
+Lagerplatz groß	Duże miejsce składowania
+WARENEINGANG	PRZYJĘCIE TOWARU
+Lieferant	Dostawca
+Charge	Partia
+Lagerplatz	Miejsce
+Vollständig	Kompletne
+Geprüft von	Sprawdził(a)
+Wareneingang	Przyjęcie towaru
+KOMMISSIONIERUNG	KOMPLETACJA
+Auftragsnr.	Nr zlecenia
+Kunde	Klient
+Gepackt von	Spakował(a)
+Kommissionierung	Kompletacja
+GESPERRT	ZABLOKOWANE
+Nicht verwenden	Nie używać
+Ware gesperrt	Towar zablokowany
+Beschreibung	Opis
+Artikelnr.:	Nr artykułu:
+Artikelkarton	Karton z artykułami
+REPARATUR	NAPRAWA
+Seriennr.	Nr seryjny
+Fehler	Usterka
+Zubehör	Akcesoria
+Kostenvoranschlag	Kosztorys
+Garantie	Gwarancja
+Reparaturauftrag	Zlecenie naprawy
+Schwer	Ciężkie
+Zuerst auspacken	Rozpakować najpierw
+Umzugskarton mit Inhalt	Karton z listą rzeczy
+UMZUG	PRZEPROWADZKA
+Küche	Kuchnia
+Wohnzimmer	Salon
+Schlafzimmer	Sypialnia
+Badezimmer	Łazienka
+Büro	Biuro
+Flur	Przedpokój
+Keller	Piwnica
+Garage	Garaż
+Dachboden	Strych
+Karton-Nr.	Karton nr
+Umzugskarton zum Ankreuzen	Karton do zaznaczenia
+VERMISST	ZAGINĄŁ
+Aussehen und Merkmale	Wygląd i cechy
+Zuletzt gesehen	Ostatnio widziany
+Bitte anrufen	Proszę dzwonić
+Haustier vermisst	Zaginione zwierzę
+Medikamentenplan	Plan leków
+Ab	Od
+Mittel	Lek
+Früh	Rano
+Mittag	Południe
+Abend	Wieczór
+Nacht	Noc
+Putzplan	Plan sprzątania
+Bad	Łazienka
+Staubsaugen	Odkurzanie
+Wischen	Mycie podłóg
+Müll	Śmieci
+Wäsche	Pranie
+Fenster	Okna
+Einkaufsliste	Lista zakupów
+Sternesammler	Łowca gwiazdek
+Meine Belohnung	Moja nagroda
+Belohnungstafel	Tablica nagród
+Anlass	Okazja
+Wann	Kiedy
+Wo	Gdzie
+Ort	Miejsce
+Zusagen bis	Potwierdzić do
+Einladungskarte	Karta z zaproszeniem
+Getränke	Napoje
+Menükarte	Karta menu
+Alles Gute zum Geburtstag	Wszystkiego najlepszego
+Geburtstagskarte	Kartka urodzinowa
+Mein Wunschzettel	Moja lista życzeń
+Wunschzettel	Lista życzeń
+Weingut	Winnica
+Rebsorte und Lage	Szczep i parcela
+Weinetikett groß	Duża etykieta na wino
+ÖFFNUNGSZEITEN	GODZINY OTWARCIA
+geschlossen	nieczynne
+Öffnungszeiten	Godziny otwarcia
+Versandlabel quer	Etykieta wysyłkowa, pozioma
+VORSICHT, ZERBRECHLICH!	OSTROŻNIE, KRUCHE!
+Zerbrechlich quer	Kruche, poziome
+Lagerplatz quer	Miejsce składowania, poziome
+Umzugskarton quer	Karton na przeprowadzkę, poziomy
+Inventur	Inwentaryzacja
+Soll	Ma być
+Ist	Jest
+Inventurliste	Arkusz inwentaryzacji
+Wochenplan	Plan tygodnia
+Woche	Tydzień
+Stundenplan	Plan lekcji
+ZU VERKAUFEN	NA SPRZEDAŻ
+Zu verkaufen	Na sprzedaż
+Reserviert	Rezerwacja
+für Name	dla: imię
+Vegetarisch	Wegetariańskie
+Vegan	Wegańskie
+Buffetschild	Tabliczka bufetowa
+Gültig bis	Ważny do
+Gutschein groß	Duży bon
+Urkunde	Dyplom
+Unterschrift	Podpis
+und ein gutes neues Jahr	i szczęśliwego nowego roku
+Weihnachtskarte	Kartka świąteczna
+Portionen	Porcje
+Minuten	Minuty
+Zutaten	Składniki
+Zubereitung	Przygotowanie
+Rezeptkarte	Karta z przepisem
+Gäste-WLAN	Wi-Fi dla gości
+Besprechung	Spotkania
+Bis	Do
+Besprechungsraum	Sala konferencyjna
+Sicherungsplan	Opis bezpieczników
+Verteiler	Rozdzielnica
+Patchfeld	Panel krosowy
+Schrank	Szafa
+Ziel	Cel
+ACHTUNG	UWAGA
+LITHIUM-IONEN-AKKUS	BATERIE LITOWO-JONOWE
+Ersetzt nicht das rote Akku-Kennzeichen	Nie zastępuje czerwonego znaku baterii
+Versandlabel Lithium-Akkus	Etykieta wysyłkowa, baterie litowe
+Hier rotes Akku-Kennzeichen aufkleben	Tu nakleić czerwony znak baterii
+Lithium-Akkus mit Kennzeichenfeld	Baterie litowe z miejscem na znak
+Nicht beschädigen oder quetschen	Nie uszkadzać ani nie zgniatać
+Vor Hitze und Nässe schützen	Chronić przed ciepłem i wilgocią
+Bei Schäden nicht befördern	Nie przewozić, jeśli uszkodzone
+Achtung Lithium-Akkus	Uwaga, baterie litowe
+Akkus im Gerät	Baterie w urządzeniu
+Akkus beim Gerät	Baterie z urządzeniem
+Nur Akkus	Tylko baterie
+Lithium-Akkus quer	Baterie litowe, poziome
+Akku-Kennzeichen UN 3481	Znak baterii UN 3481
+Akku-Kennzeichen UN 3481 quer	Znak baterii UN 3481, poziomy
+Nur mit roter Schraffur gültig	Ważny tylko z czerwonym kreskowaniem

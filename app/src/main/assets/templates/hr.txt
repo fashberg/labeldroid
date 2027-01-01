@@ -419,3 +419,189 @@ Paket 1 von 1	Paket 1 od 1
 Grund der Rücksendung	Razlog povrata
 Vorsicht, zerbrechlich!	Oprez, lomljivo!
 EXPRESS	EXPRESS
+Adressetikett groß	Velika adresna naljepnica
+Artikelnr.	Br. artikla
+Versandlabel mit Packliste	Naljepnica za slanje s popisom
+Paket-Nr.	Br. paketa
+Versandlabel zum Ausfüllen	Naljepnica za slanje za ispunjavanje
+Zustellung bis	Dostava do
+Expressversand	Ekspresna dostava
+SENDUNG IN TEILEN	POŠILJKA U DIJELOVIMA
+von	od
+Paket von mehreren	Paket od više njih
+PALETTE	PALETA
+Kartons	Kutije
+Höhe	Visina
+Palettennr.:	Br. palete:
+Palettenschein	Paletni list
+Nicht werfen	Ne bacati
+Vorsicht Glas, Paket	Oprez staklo, paket
+Vor Nässe schützen	Čuvati od vlage
+Handhabung	Rukovanje
+SCHWER	TEŠKO
+Bitte zu zweit tragen	Nositi udvoje
+Schweres Paket	Težak paket
+KÜHL LAGERN	ČUVATI NA HLADNOM
+Sofort auspacken	Odmah raspakirati
+Kühl lagern	Čuvati na hladnom
+ABHOLUNG	PREUZIMANJE
+Abholen bis	Preuzeti do
+Anzahl	Broj
+Bezahlt	Plaćeno
+Ja	Da
+Nein	Ne
+Auftragsnr.:	Br. naloga:
+Zur Abholung	Za preuzimanje
+RÜCKSENDUNG	POVRAT
+Bestellnr.	Br. narudžbe
+Passt nicht	Ne odgovara veličina
+Gefällt nicht	Ne sviđa mi se
+Beschädigt	Oštećeno
+Falscher Artikel	Pogrešan artikl
+Anderer Grund	Drugi razlog
+Ich möchte	Želim
+Geld zurück	Povrat novca
+Umtausch	Zamjena
+Bemerkung	Napomena
+Rücksendeschein	Povratni obrazac
+PACKLISTE	POPIS PAKIRANJA
+Packliste	Popis pakiranja
+Höchstlast	Maks. nosivost
+Lagerplatz groß	Veliko skladišno mjesto
+WARENEINGANG	ULAZ ROBE
+Lieferant	Dobavljač
+Charge	Serija
+Lagerplatz	Mjesto
+Vollständig	Potpuno
+Geprüft von	Provjerio
+Wareneingang	Ulaz robe
+KOMMISSIONIERUNG	KOMISIONIRANJE
+Auftragsnr.	Br. naloga
+Kunde	Kupac
+Gepackt von	Pakirao
+Kommissionierung	Komisioniranje
+GESPERRT	BLOKIRANO
+Nicht verwenden	Ne koristiti
+Ware gesperrt	Blokirana roba
+Beschreibung	Opis
+Artikelnr.:	Br. artikla:
+Artikelkarton	Kutija s artiklima
+REPARATUR	POPRAVAK
+Seriennr.	Serijski br.
+Fehler	Kvar
+Zubehör	Pribor
+Kostenvoranschlag	Predračun
+Garantie	Jamstvo
+Reparaturauftrag	Nalog za popravak
+Schwer	Teško
+Zuerst auspacken	Prvo raspakirati
+Umzugskarton mit Inhalt	Kutija za selidbu s popisom
+UMZUG	SELIDBA
+Küche	Kuhinja
+Wohnzimmer	Dnevni boravak
+Schlafzimmer	Spavaća soba
+Badezimmer	Kupaonica
+Büro	Ured
+Flur	Hodnik
+Keller	Podrum
+Garage	Garaža
+Dachboden	Tavan
+Karton-Nr.	Kutija br.
+Umzugskarton zum Ankreuzen	Kutija za selidbu s kućicama
+VERMISST	NESTAO
+Aussehen und Merkmale	Izgled i obilježja
+Zuletzt gesehen	Posljednji put viđen
+Bitte anrufen	Molimo nazovite
+Haustier vermisst	Nestao ljubimac
+Medikamentenplan	Plan lijekova
+Ab	Od
+Mittel	Lijek
+Früh	Ujutro
+Mittag	Podne
+Abend	Navečer
+Nacht	Noć
+Putzplan	Raspored čišćenja
+Bad	Kupaonica
+Staubsaugen	Usisavanje
+Wischen	Brisanje poda
+Müll	Smeće
+Wäsche	Rublje
+Fenster	Prozori
+Einkaufsliste	Popis za kupnju
+Sternesammler	Skupljač zvjezdica
+Meine Belohnung	Moja nagrada
+Belohnungstafel	Ploča s nagradama
+Anlass	Povod
+Wann	Kada
+Wo	Gdje
+Ort	Mjesto
+Zusagen bis	Potvrdite do
+Einladungskarte	Pozivnica, kartica
+Getränke	Pića
+Menükarte	Karta menija
+Alles Gute zum Geburtstag	Sretan rođendan
+Geburtstagskarte	Rođendanska čestitka
+Mein Wunschzettel	Moj popis želja
+Wunschzettel	Popis želja
+Weingut	Vinarija
+Rebsorte und Lage	Sorta i položaj
+Weinetikett groß	Velika etiketa za vino
+ÖFFNUNGSZEITEN	RADNO VRIJEME
+geschlossen	zatvoreno
+Öffnungszeiten	Radno vrijeme
+Versandlabel quer	Naljepnica za slanje, vodoravna
+VORSICHT, ZERBRECHLICH!	OPREZ, LOMLJIVO!
+Zerbrechlich quer	Lomljivo, vodoravno
+Lagerplatz quer	Skladišno mjesto, vodoravno
+Umzugskarton quer	Kutija za selidbu, vodoravna
+Inventur	Inventura
+Soll	Očekivano
+Ist	Stanje
+Inventurliste	Inventurna lista
+Wochenplan	Tjedni plan
+Woche	Tjedan
+Stundenplan	Raspored sati
+ZU VERKAUFEN	PRODAJE SE
+Zu verkaufen	Prodaje se
+Reserviert	Rezervirano
+für Name	za ime
+Vegetarisch	Vegetarijansko
+Vegan	Vegansko
+Buffetschild	Natpis za bife
+Gültig bis	Vrijedi do
+Gutschein groß	Veliki poklon-bon
+Urkunde	Diploma
+Unterschrift	Potpis
+und ein gutes neues Jahr	i sretna nova godina
+Weihnachtskarte	Božićna kartica
+Portionen	Porcije
+Minuten	Minute
+Zutaten	Sastojci
+Zubereitung	Priprema
+Rezeptkarte	Kartica s receptom
+Gäste-WLAN	Wi-Fi za goste
+Besprechung	Sastanci
+Bis	Do
+Besprechungsraum	Soba za sastanke
+Sicherungsplan	Popis osigurača
+Verteiler	Razdjelnik
+Patchfeld	Patch panel
+Schrank	Ormar
+Ziel	Odredište
+ACHTUNG	PAŽNJA
+LITHIUM-IONEN-AKKUS	LITIJ-IONSKE BATERIJE
+Ersetzt nicht das rote Akku-Kennzeichen	Ne zamjenjuje crvenu oznaku za baterije
+Versandlabel Lithium-Akkus	Naljepnica za slanje, litijske baterije
+Hier rotes Akku-Kennzeichen aufkleben	Ovdje zalijepite crvenu oznaku za baterije
+Lithium-Akkus mit Kennzeichenfeld	Litijske baterije s mjestom za oznaku
+Nicht beschädigen oder quetschen	Ne oštetiti i ne gnječiti
+Vor Hitze und Nässe schützen	Čuvati od topline i vlage
+Bei Schäden nicht befördern	Ne prevoziti ako je oštećeno
+Achtung Lithium-Akkus	Pažnja, litijske baterije
+Akkus im Gerät	Baterije u uređaju
+Akkus beim Gerät	Baterije uz uređaj
+Nur Akkus	Samo baterije
+Lithium-Akkus quer	Litijske baterije, vodoravno
+Akku-Kennzeichen UN 3481	Oznaka za baterije UN 3481
+Akku-Kennzeichen UN 3481 quer	Oznaka za baterije UN 3481, vodoravno
+Nur mit roter Schraffur gültig	Vrijedi samo s crvenim šrafiranjem

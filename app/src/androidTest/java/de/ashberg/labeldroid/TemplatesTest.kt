@@ -66,15 +66,41 @@ class TemplatesTest {
         val problems = mutableListOf<String>()
         for (lang in listOf("de", "en")) for ((l, t) in listOf(30 to 50, 50 to 50, 80 to 50, 20 to 50, 30 to 40, 50 to 25, 20 to 20, 50 to 70, 100 to 80, 150 to 100)) {
             val list = build(lang, l, t)
-            assertTrue(list.all { it.doc.upright && it.doc.tapeMm == t })
+            assertTrue(list.all { (it.doc.upright || t == 100) && it.doc.tapeMm == t })
             android.util.Log.i("LabelTest", "$lang $l×$t: ${list.size} Vorlagen")
-            if (list.size < (if (t == 20 || l == 20) 90 else 190)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
+            if (list.size < (if (t == 20 || l == 20) 90 else if (t == 100) 178 else 190)) problems += "$lang $l×$t: nur ${list.size} Vorlagen"
             if (list.map { it.name }.toSet().size != list.size) problems += "$lang $l×$t: doppelte Namen ${list.groupBy { it.name }.filter { it.value.size > 1 }.keys}"
-            problems += check(list, Templates.MIN_SIZE)
+            problems += check(list.drop(if (t == 100) 56 else 0), Templates.MIN_SIZE)
             val ship = setOf("Versandlabel", "Versandlabel mit QR", "Retourenlabel", "Versandlabel zerbrechlich", "Rosmarin", "Produkt mit QR, 3 Zeilen")
             if (lang == "de") sheet("wide_${t}x$l.png", list.filter { t < 100 || it.name in ship }.map { it.name to it.doc }, 6)
             if (lang == "de" && l >= 80 && l > 1.2 * t) assertEquals("$l×$t", 4, list.count { it.name in ship.take(4) })
         }
+        assertEquals("", problems.take(40).joinToString("\n"))
+    }
+
+    /** 56 Vorlagen für 102 × 152 mm, hoch und quer. */
+    @Test fun templatesFitShippingLabels() {
+        val problems = mutableListOf<String>()
+        for (lang in ctx.assets.list("templates")!!.map { it.removeSuffix(".txt") } + "de" + "en") for ((l, t) in listOf(152 to 102, 150 to 100)) {
+            val all = build(lang, l, t)
+            val own = all.take(56)
+            assertEquals("$lang $l×$t", 36 to 20, own.count { it.doc.upright } to own.count { !it.doc.upright })
+            assertTrue(all.drop(56).all { it.doc.upright })
+            if (all.map { it.name }.toSet().size != all.size) problems += "$lang: doppelte Namen ${all.groupBy { it.name }.filter { it.value.size > 1 }.keys}"
+            // Formulare und Warnhinweise sind ohne Platzhalter brauchbar.
+            problems += check(own, 18f).filter { "kein Platzhalter" !in it }.map { "$lang $it" }
+            // Quer gestaltet kommt dasselbe aus dem Drucker wie um 90° gedreht hochkant.
+            if (t == 102 && lang == "de") own.first { !it.doc.upright }.doc.let { d ->
+                val r = renderer.raster(d, false, 0, 0, 0, head = SHIP_DOTS)
+                assertEquals(SHIP_DOTS / 8 * d.w, r.size)
+                val seen = renderer.render(d); val ink = (0 until d.w).sumOf { x -> (0 until d.h).count { y -> Color.red(seen.getPixel(x, y)) < 128 } }
+                assertEquals(ink.toFloat(), r.sumOf { Integer.bitCount(it.toInt() and 0xff) }.toFloat(), ink * 0.02f)
+            }
+            if (t == 102) for (up in listOf(true, false)) sheet("ship_$lang$up.png", own.filter { it.doc.upright == up }.map { it.name to it.doc }, if (up) 8 else 5, 0.45f)
+            if (t == 102 && lang == "de") sheet("ship_old.png", all.drop(56).map { it.name to it.doc }, 16, 0.2f)
+        }
+        File(ctx.filesDir, "missing.txt").writeText(Templates.untranslated(renderer).joinToString("\n"))
+        File(ctx.filesDir, "ship.txt").writeText(problems.joinToString("\n"))
         assertEquals("", problems.take(40).joinToString("\n"))
     }
 
@@ -135,15 +161,15 @@ class TemplatesTest {
         assertEquals("", problems.take(40).joinToString("\n"))
     }
 
-    private fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8) {
-        val p = Paint().apply { textSize = 13f }
-        val rh = docs.maxOf { it.second.h } + 26
-        val cw = docs.maxOf { it.second.w } + 10
+    private fun sheet(name: String, docs: List<Pair<String, Doc>>, cols: Int = 8, scale: Float = 1f) {
+        val p = Paint(Paint.FILTER_BITMAP_FLAG).apply { textSize = 13f }
+        val rh = (docs.maxOf { it.second.h } * scale).toInt() + 26
+        val cw = (docs.maxOf { it.second.w } * scale).toInt() + 10
         val b = Bitmap.createBitmap(cols * cw, (docs.size + cols - 1) / cols * rh, Bitmap.Config.ARGB_8888)
         val c = Canvas(b).apply { drawColor(Color.LTGRAY) }
         docs.forEachIndexed { i, (n, d) ->
             val x = i % cols * cw + 5f; val y = i / cols * rh.toFloat()
-            c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), x, y + 20, null)
+            c.drawText(n, x, y + 14, p); c.drawBitmap(renderer.render(d), null, android.graphics.RectF(x, y + 20, x + d.w * scale, y + 20 + d.h * scale), p)
         }
         File(ctx.filesDir, name).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

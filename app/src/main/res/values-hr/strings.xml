@@ -160,6 +160,7 @@
     <string name="font">Font</string>
     <string name="font_load">Učitaj vlastiti font (TTF/OTF)…</string>
     <string name="delete_saved">„%1$s” će se trajno izbrisati.</string>
+    <string name="cat_shipping">Dostava i skladište</string>
     <string name="cat_office">Ured</string>
     <string name="cat_party">Proslave</string>
     <string name="cat_personal">Osobno</string>

@@ -419,3 +419,189 @@ Paket 1 von 1	Pakke 1 av 1
 Grund der Rücksendung	Årsak til retur
 Vorsicht, zerbrechlich!	Forsiktig, skjørt!
 EXPRESS	EXPRESS
+Adressetikett groß	Adresseetikett, stor
+Artikelnr.	Varenr.
+Versandlabel mit Packliste	Fraktetikett med pakkliste
+Paket-Nr.	Pakkenr.
+Versandlabel zum Ausfüllen	Fraktetikett til utfylling
+Zustellung bis	Leveres innen
+Expressversand	Ekspressfrakt
+SENDUNG IN TEILEN	FLERE KOLLI
+von	av
+Paket von mehreren	Pakke av flere
+PALETTE	PALL
+Kartons	Kartonger
+Höhe	Høyde
+Palettennr.:	Pallnr.:
+Palettenschein	Pallseddel
+Nicht werfen	Må ikke kastes
+Vorsicht Glas, Paket	Forsiktig glass, pakke
+Vor Nässe schützen	Beskyttes mot fukt
+Handhabung	Håndtering
+SCHWER	TUNG
+Bitte zu zweit tragen	Løftes av to personer
+Schweres Paket	Tung pakke
+KÜHL LAGERN	OPPBEVARES KJØLIG
+Sofort auspacken	Pakkes ut med en gang
+Kühl lagern	Oppbevares kjølig
+ABHOLUNG	HENTING
+Abholen bis	Hentes innen
+Anzahl	Antall
+Bezahlt	Betalt
+Ja	Ja
+Nein	Nei
+Auftragsnr.:	Ordrenr.:
+Zur Abholung	Til henting
+RÜCKSENDUNG	RETUR
+Bestellnr.	Bestillingsnr.
+Passt nicht	Passer ikke
+Gefällt nicht	Liker den ikke
+Beschädigt	Skadet
+Falscher Artikel	Feil vare
+Anderer Grund	Annen grunn
+Ich möchte	Jeg ønsker
+Geld zurück	Pengene tilbake
+Umtausch	Bytte
+Bemerkung	Merknad
+Rücksendeschein	Returskjema
+PACKLISTE	PAKKLISTE
+Packliste	Pakkliste
+Höchstlast	Maks. last
+Lagerplatz groß	Lagerplass, stor
+WARENEINGANG	VAREMOTTAK
+Lieferant	Leverandør
+Charge	Parti
+Lagerplatz	Lagerplass
+Vollständig	Fullstendig
+Geprüft von	Kontrollert av
+Wareneingang	Varemottak
+KOMMISSIONIERUNG	PLUKKLISTE
+Auftragsnr.	Ordrenr.
+Kunde	Kunde
+Gepackt von	Pakket av
+Kommissionierung	Plukkliste
+GESPERRT	SPERRET
+Nicht verwenden	Må ikke brukes
+Ware gesperrt	Sperret vare
+Beschreibung	Beskrivelse
+Artikelnr.:	Varenr.:
+Artikelkarton	Varekartong
+REPARATUR	REPARASJON
+Seriennr.	Serienr.
+Fehler	Feil
+Zubehör	Tilbehør
+Kostenvoranschlag	Kostnadsoverslag
+Garantie	Garanti
+Reparaturauftrag	Reparasjonsordre
+Schwer	Tung
+Zuerst auspacken	Pakkes ut først
+Umzugskarton mit Inhalt	Flytteeske med innhold
+UMZUG	FLYTTING
+Küche	Kjøkken
+Wohnzimmer	Stue
+Schlafzimmer	Soverom
+Badezimmer	Bad
+Büro	Kontor
+Flur	Gang
+Keller	Kjeller
+Garage	Garasje
+Dachboden	Loft
+Karton-Nr.	Eske nr.
+Umzugskarton zum Ankreuzen	Flytteeske med avkryssing
+VERMISST	SAVNET
+Aussehen und Merkmale	Utseende og kjennetegn
+Zuletzt gesehen	Sist sett
+Bitte anrufen	Vennligst ring
+Haustier vermisst	Savnet kjæledyr
+Medikamentenplan	Medisinliste
+Ab	Fra
+Mittel	Medisin
+Früh	Morgen
+Mittag	Middag
+Abend	Kveld
+Nacht	Natt
+Putzplan	Vaskeliste
+Bad	Bad
+Staubsaugen	Støvsuging
+Wischen	Gulvvask
+Müll	Søppel
+Wäsche	Klesvask
+Fenster	Vinduer
+Einkaufsliste	Handleliste
+Sternesammler	Stjernesamler
+Meine Belohnung	Min belønning
+Belohnungstafel	Belønningstavle
+Anlass	Anledning
+Wann	Når
+Wo	Hvor
+Ort	Sted
+Zusagen bis	Svar innen
+Einladungskarte	Invitasjonskort
+Getränke	Drikke
+Menükarte	Menykort
+Alles Gute zum Geburtstag	Gratulerer med dagen
+Geburtstagskarte	Bursdagskort
+Mein Wunschzettel	Min ønskeliste
+Wunschzettel	Ønskeliste
+Weingut	Vingård
+Rebsorte und Lage	Drue og vinmark
+Weinetikett groß	Vinetikett, stor
+ÖFFNUNGSZEITEN	ÅPNINGSTIDER
+geschlossen	stengt
+Öffnungszeiten	Åpningstider
+Versandlabel quer	Fraktetikett, liggende
+VORSICHT, ZERBRECHLICH!	FORSIKTIG, KNUSELIG!
+Zerbrechlich quer	Knuselig, liggende
+Lagerplatz quer	Lagerplass, liggende
+Umzugskarton quer	Flytteeske, liggende
+Inventur	Varetelling
+Soll	Forventet
+Ist	Talt
+Inventurliste	Telleliste
+Wochenplan	Ukeplan
+Woche	Uke
+Stundenplan	Timeplan
+ZU VERKAUFEN	TIL SALGS
+Zu verkaufen	Til salgs
+Reserviert	Reservert
+für Name	for navn
+Vegetarisch	Vegetarisk
+Vegan	Vegansk
+Buffetschild	Buffetskilt
+Gültig bis	Gyldig til
+Gutschein groß	Gavekort, stort
+Urkunde	Diplom
+Unterschrift	Underskrift
+und ein gutes neues Jahr	og godt nytt år
+Weihnachtskarte	Julekort
+Portionen	Porsjoner
+Minuten	Minutter
+Zutaten	Ingredienser
+Zubereitung	Fremgangsmåte
+Rezeptkarte	Oppskriftskort
+Gäste-WLAN	Gjeste-Wi-Fi
+Besprechung	Møter
+Bis	Til
+Besprechungsraum	Møterom
+Sicherungsplan	Kursfortegnelse
+Verteiler	Tavle
+Patchfeld	Patchepanel
+Schrank	Skap
+Ziel	Mål
+ACHTUNG	OBS!
+LITHIUM-IONEN-AKKUS	LITIUM-ION-BATTERIER
+Ersetzt nicht das rote Akku-Kennzeichen	Erstatter ikke det røde batterimerket
+Versandlabel Lithium-Akkus	Fraktetikett, litiumbatterier
+Hier rotes Akku-Kennzeichen aufkleben	Fest det røde batterimerket her
+Lithium-Akkus mit Kennzeichenfeld	Litiumbatterier, plass til merke
+Nicht beschädigen oder quetschen	Må ikke skades eller klemmes
+Vor Hitze und Nässe schützen	Beskyttes mot varme og fukt
+Bei Schäden nicht befördern	Må ikke sendes ved skade
+Achtung Lithium-Akkus	Obs, litiumbatterier
+Akkus im Gerät	Batterier i enheten
+Akkus beim Gerät	Batterier med enheten
+Nur Akkus	Bare batterier
+Lithium-Akkus quer	Litiumbatterier, liggende
+Akku-Kennzeichen UN 3481	Batterimerke UN 3481
+Akku-Kennzeichen UN 3481 quer	Batterimerke UN 3481, liggende
+Nur mit roter Schraffur gültig	Bare gyldig med rød skravering

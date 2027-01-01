@@ -419,3 +419,189 @@ Paket 1 von 1	Paketti 1/1
 Grund der Rücksendung	Palautuksen syy
 Vorsicht, zerbrechlich!	Varo, särkyvää!
 EXPRESS	EXPRESS
+Adressetikett groß	Osoitetarra, suuri
+Artikelnr.	Tuotenro
+Versandlabel mit Packliste	Lähetystarra ja pakkausluettelo
+Paket-Nr.	Paketin nro
+Versandlabel zum Ausfüllen	Täytettävä lähetystarra
+Zustellung bis	Toimitettava viimeistään
+Expressversand	Pikalähetys
+SENDUNG IN TEILEN	USEITA PAKETTEJA
+von	/
+Paket von mehreren	Paketti useasta
+PALETTE	LAVA
+Kartons	Laatikot
+Höhe	Korkeus
+Palettennr.:	Lavan nro:
+Palettenschein	Lavalappu
+Nicht werfen	Älä heitä
+Vorsicht Glas, Paket	Varo lasia, paketti
+Vor Nässe schützen	Suojattava kosteudelta
+Handhabung	Käsittely
+SCHWER	PAINAVA
+Bitte zu zweit tragen	Kantakaa kahdestaan
+Schweres Paket	Painava paketti
+KÜHL LAGERN	SÄILYTÄ VIILEÄSSÄ
+Sofort auspacken	Pura heti
+Kühl lagern	Säilytä viileässä
+ABHOLUNG	NOUTO
+Abholen bis	Noudettava viimeistään
+Anzahl	Määrä
+Bezahlt	Maksettu
+Ja	Kyllä
+Nein	Ei
+Auftragsnr.:	Tilausnro:
+Zur Abholung	Noudettavaksi
+RÜCKSENDUNG	PALAUTUS
+Bestellnr.	Tilausnro
+Passt nicht	Ei sovi
+Gefällt nicht	En pidä siitä
+Beschädigt	Vaurioitunut
+Falscher Artikel	Väärä tuote
+Anderer Grund	Muu syy
+Ich möchte	Haluan
+Geld zurück	Rahat takaisin
+Umtausch	Vaihto
+Bemerkung	Huomautus
+Rücksendeschein	Palautuslomake
+PACKLISTE	PAKKAUSLUETTELO
+Packliste	Pakkausluettelo
+Höchstlast	Enimmäiskuorma
+Lagerplatz groß	Varastopaikka, suuri
+WARENEINGANG	TAVARAN VASTAANOTTO
+Lieferant	Toimittaja
+Charge	Erä
+Lagerplatz	Varastopaikka
+Vollständig	Täydellinen
+Geprüft von	Tarkastanut
+Wareneingang	Tavaran vastaanotto
+KOMMISSIONIERUNG	KERÄILYLISTA
+Auftragsnr.	Tilauksen nro
+Kunde	Asiakas
+Gepackt von	Pakannut
+Kommissionierung	Keräilylista
+GESPERRT	KÄYTTÖKIELTO
+Nicht verwenden	Älä käytä
+Ware gesperrt	Tavara käyttökiellossa
+Beschreibung	Kuvaus
+Artikelnr.:	Tuotenro:
+Artikelkarton	Tuotelaatikko
+REPARATUR	KORJAUS
+Seriennr.	Sarjanro
+Fehler	Vika
+Zubehör	Lisävarusteet
+Kostenvoranschlag	Kustannusarvio
+Garantie	Takuu
+Reparaturauftrag	Korjaustilaus
+Schwer	Painava
+Zuerst auspacken	Pura ensin
+Umzugskarton mit Inhalt	Muuttolaatikko ja sisältö
+UMZUG	MUUTTO
+Küche	Keittiö
+Wohnzimmer	Olohuone
+Schlafzimmer	Makuuhuone
+Badezimmer	Kylpyhuone
+Büro	Työhuone
+Flur	Eteinen
+Keller	Kellari
+Garage	Autotalli
+Dachboden	Ullakko
+Karton-Nr.	Laatikko nro
+Umzugskarton zum Ankreuzen	Muuttolaatikko, rastitettava
+VERMISST	KADONNUT
+Aussehen und Merkmale	Ulkonäkö ja tuntomerkit
+Zuletzt gesehen	Nähty viimeksi
+Bitte anrufen	Soita, kiitos
+Haustier vermisst	Kadonnut lemmikki
+Medikamentenplan	Lääkeluettelo
+Ab	Alkaen
+Mittel	Lääke
+Früh	Aamu
+Mittag	Päivä
+Abend	Ilta
+Nacht	Yö
+Putzplan	Siivousvuorot
+Bad	Kylpyhuone
+Staubsaugen	Imurointi
+Wischen	Moppaus
+Müll	Roskat
+Wäsche	Pyykki
+Fenster	Ikkunat
+Einkaufsliste	Ostoslista
+Sternesammler	Tähtien kerääjä
+Meine Belohnung	Palkintoni
+Belohnungstafel	Palkintotaulu
+Anlass	Juhlan aihe
+Wann	Milloin
+Wo	Missä
+Ort	Paikka
+Zusagen bis	Vastaa viimeistään
+Einladungskarte	Kutsukortti
+Getränke	Juomat
+Menükarte	Menukortti
+Alles Gute zum Geburtstag	Hyvää syntymäpäivää
+Geburtstagskarte	Syntymäpäiväkortti
+Mein Wunschzettel	Toivelistani
+Wunschzettel	Toivelista
+Weingut	Viinitila
+Rebsorte und Lage	Rypäle ja tarha
+Weinetikett groß	Viinietiketti, suuri
+ÖFFNUNGSZEITEN	AUKIOLOAJAT
+geschlossen	suljettu
+Öffnungszeiten	Aukioloajat
+Versandlabel quer	Lähetystarra, vaaka
+VORSICHT, ZERBRECHLICH!	VAROVASTI, SÄRKYVÄÄ!
+Zerbrechlich quer	Särkyvää, vaaka
+Lagerplatz quer	Varastopaikka, vaaka
+Umzugskarton quer	Muuttolaatikko, vaaka
+Inventur	Inventaario
+Soll	Odotettu
+Ist	Laskettu
+Inventurliste	Inventaariolista
+Wochenplan	Viikkosuunnitelma
+Woche	Viikko
+Stundenplan	Lukujärjestys
+ZU VERKAUFEN	MYYDÄÄN
+Zu verkaufen	Myydään
+Reserviert	Varattu
+für Name	nimelle
+Vegetarisch	Kasvis
+Vegan	Vegaaninen
+Buffetschild	Buffetkyltti
+Gültig bis	Voimassa asti
+Gutschein groß	Lahjakortti, suuri
+Urkunde	Kunniakirja
+Unterschrift	Allekirjoitus
+und ein gutes neues Jahr	ja onnellista uutta vuotta
+Weihnachtskarte	Joulukortti
+Portionen	Annosta
+Minuten	Minuuttia
+Zutaten	Ainekset
+Zubereitung	Valmistus
+Rezeptkarte	Reseptikortti
+Gäste-WLAN	Vieras-Wi-Fi
+Besprechung	Kokoukset
+Bis	Asti
+Besprechungsraum	Kokoushuone
+Sicherungsplan	Sulakeluettelo
+Verteiler	Keskus
+Patchfeld	Kytkentäpaneeli
+Schrank	Kaappi
+Ziel	Kohde
+ACHTUNG	HUOMIO
+LITHIUM-IONEN-AKKUS	LITIUMIONIAKKUJA
+Ersetzt nicht das rote Akku-Kennzeichen	Ei korvaa punaista akkumerkintää
+Versandlabel Lithium-Akkus	Lähetystarra, litiumakut
+Hier rotes Akku-Kennzeichen aufkleben	Kiinnitä punainen akkumerkintä tähän
+Lithium-Akkus mit Kennzeichenfeld	Litiumakut, tila merkinnälle
+Nicht beschädigen oder quetschen	Älä vaurioita tai purista
+Vor Hitze und Nässe schützen	Suojattava kuumuudelta ja kosteudelta
+Bei Schäden nicht befördern	Älä kuljeta vaurioituneena
+Achtung Lithium-Akkus	Huomio, litiumakkuja
+Akkus im Gerät	Akut laitteessa
+Akkus beim Gerät	Akut laitteen mukana
+Nur Akkus	Vain akkuja
+Lithium-Akkus quer	Litiumakut, vaaka
+Akku-Kennzeichen UN 3481	Akkumerkintä UN 3481
+Akku-Kennzeichen UN 3481 quer	Akkumerkintä UN 3481, vaaka
+Nur mit roter Schraffur gültig	Voimassa vain punaisella viivoituksella

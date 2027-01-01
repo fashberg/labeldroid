@@ -1,7 +1,5 @@
-New in 1.17:
-• Nelko P21 and Phomemo D450BT checked on real devices; the P21 now prints
-• Finding, adding and switching printers is easier
-• The app remembers the size you chose for each roll chip
-• Changing the roll in a Nelko is noticed without reconnecting
-• Show the size from the chip and use it
-• Phomemo D450BT shows its firmware
+New in 1.17.1:
+• 56 new templates for shipping labels around 4 × 6 in, portrait and landscape: shipping, storage, lists, cards
+• Notices and mark for lithium batteries (printed in black; the rules require red hatching)
+• New category "Shipping & storage"
+• No more giant texts on large labels

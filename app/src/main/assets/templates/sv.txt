@@ -419,3 +419,189 @@ Paket 1 von 1	Paket 1 av 1
 Grund der Rücksendung	Orsak till retur
 Vorsicht, zerbrechlich!	Varning, ömtåligt!
 EXPRESS	EXPRESS
+Adressetikett groß	Adressetikett, stor
+Artikelnr.	Artikelnr
+Versandlabel mit Packliste	Fraktetikett med packlista
+Paket-Nr.	Paketnr
+Versandlabel zum Ausfüllen	Fraktetikett att fylla i
+Zustellung bis	Levereras senast
+Expressversand	Expressfrakt
+SENDUNG IN TEILEN	FLERA KOLLIN
+von	av
+Paket von mehreren	Paket av flera
+PALETTE	PALL
+Kartons	Kartonger
+Höhe	Höjd
+Palettennr.:	Pallnr:
+Palettenschein	Pallsedel
+Nicht werfen	Får ej kastas
+Vorsicht Glas, Paket	Varning glas, paket
+Vor Nässe schützen	Skyddas mot väta
+Handhabung	Hantering
+SCHWER	TUNGT
+Bitte zu zweit tragen	Bärs av två personer
+Schweres Paket	Tungt paket
+KÜHL LAGERN	FÖRVARAS SVALT
+Sofort auspacken	Packas upp genast
+Kühl lagern	Förvaras svalt
+ABHOLUNG	AVHÄMTNING
+Abholen bis	Hämtas senast
+Anzahl	Antal
+Bezahlt	Betalt
+Ja	Ja
+Nein	Nej
+Auftragsnr.:	Ordernr:
+Zur Abholung	För avhämtning
+RÜCKSENDUNG	RETUR
+Bestellnr.	Beställningsnr
+Passt nicht	Passar inte
+Gefällt nicht	Gillar inte
+Beschädigt	Skadad
+Falscher Artikel	Fel artikel
+Anderer Grund	Annan orsak
+Ich möchte	Jag önskar
+Geld zurück	Pengarna tillbaka
+Umtausch	Byte
+Bemerkung	Anmärkning
+Rücksendeschein	Retursedel
+PACKLISTE	PACKLISTA
+Packliste	Packlista
+Höchstlast	Maxlast
+Lagerplatz groß	Lagerplats, stor
+WARENEINGANG	GODSMOTTAGNING
+Lieferant	Leverantör
+Charge	Parti
+Lagerplatz	Lagerplats
+Vollständig	Komplett
+Geprüft von	Kontrollerad av
+Wareneingang	Godsmottagning
+KOMMISSIONIERUNG	PLOCKLISTA
+Auftragsnr.	Ordernr
+Kunde	Kund
+Gepackt von	Packad av
+Kommissionierung	Plocklista
+GESPERRT	SPÄRRAD
+Nicht verwenden	Får ej användas
+Ware gesperrt	Spärrad vara
+Beschreibung	Beskrivning
+Artikelnr.:	Artikelnr:
+Artikelkarton	Artikelkartong
+REPARATUR	REPARATION
+Seriennr.	Serienr
+Fehler	Fel
+Zubehör	Tillbehör
+Kostenvoranschlag	Kostnadsförslag
+Garantie	Garanti
+Reparaturauftrag	Reparationsorder
+Schwer	Tungt
+Zuerst auspacken	Packas upp först
+Umzugskarton mit Inhalt	Flyttkartong med innehåll
+UMZUG	FLYTT
+Küche	Kök
+Wohnzimmer	Vardagsrum
+Schlafzimmer	Sovrum
+Badezimmer	Badrum
+Büro	Kontor
+Flur	Hall
+Keller	Källare
+Garage	Garage
+Dachboden	Vind
+Karton-Nr.	Kartong nr
+Umzugskarton zum Ankreuzen	Flyttkartong med kryssrutor
+VERMISST	SAKNAS
+Aussehen und Merkmale	Utseende och kännetecken
+Zuletzt gesehen	Sågs senast
+Bitte anrufen	Ring gärna
+Haustier vermisst	Saknat husdjur
+Medikamentenplan	Medicinlista
+Ab	Från
+Mittel	Medicin
+Früh	Morgon
+Mittag	Middag
+Abend	Kväll
+Nacht	Natt
+Putzplan	Städschema
+Bad	Badrum
+Staubsaugen	Dammsugning
+Wischen	Moppning
+Müll	Sopor
+Wäsche	Tvätt
+Fenster	Fönster
+Einkaufsliste	Inköpslista
+Sternesammler	Stjärnsamlare
+Meine Belohnung	Min belöning
+Belohnungstafel	Belöningstavla
+Anlass	Tillfälle
+Wann	När
+Wo	Var
+Ort	Plats
+Zusagen bis	Svara senast
+Einladungskarte	Inbjudningskort
+Getränke	Drycker
+Menükarte	Menykort
+Alles Gute zum Geburtstag	Grattis på födelsedagen
+Geburtstagskarte	Födelsedagskort
+Mein Wunschzettel	Min önskelista
+Wunschzettel	Önskelista
+Weingut	Vingård
+Rebsorte und Lage	Druva och läge
+Weinetikett groß	Vinetikett, stor
+ÖFFNUNGSZEITEN	ÖPPETTIDER
+geschlossen	stängt
+Öffnungszeiten	Öppettider
+Versandlabel quer	Fraktetikett, liggande
+VORSICHT, ZERBRECHLICH!	VARNING, ÖMTÅLIGT!
+Zerbrechlich quer	Ömtåligt, liggande
+Lagerplatz quer	Lagerplats, liggande
+Umzugskarton quer	Flyttkartong, liggande
+Inventur	Inventering
+Soll	Förväntat
+Ist	Räknat
+Inventurliste	Inventeringslista
+Wochenplan	Veckoplan
+Woche	Vecka
+Stundenplan	Skolschema
+ZU VERKAUFEN	TILL SALU
+Zu verkaufen	Till salu
+Reserviert	Reserverat
+für Name	för namn
+Vegetarisch	Vegetariskt
+Vegan	Veganskt
+Buffetschild	Bufféskylt
+Gültig bis	Giltig till
+Gutschein groß	Presentkort, stort
+Urkunde	Diplom
+Unterschrift	Underskrift
+und ein gutes neues Jahr	och gott nytt år
+Weihnachtskarte	Julkort
+Portionen	Portioner
+Minuten	Minuter
+Zutaten	Ingredienser
+Zubereitung	Tillagning
+Rezeptkarte	Receptkort
+Gäste-WLAN	Gäst-wifi
+Besprechung	Möten
+Bis	Till
+Besprechungsraum	Mötesrum
+Sicherungsplan	Säkringsschema
+Verteiler	Central
+Patchfeld	Patchpanel
+Schrank	Skåp
+Ziel	Mål
+ACHTUNG	OBS!
+LITHIUM-IONEN-AKKUS	LITIUMJONBATTERIER
+Ersetzt nicht das rote Akku-Kennzeichen	Ersätter inte den röda batterimärkningen
+Versandlabel Lithium-Akkus	Fraktetikett, litiumbatterier
+Hier rotes Akku-Kennzeichen aufkleben	Fäst den röda batterimärkningen här
+Lithium-Akkus mit Kennzeichenfeld	Litiumbatterier, plats för märkning
+Nicht beschädigen oder quetschen	Får ej skadas eller klämmas
+Vor Hitze und Nässe schützen	Skyddas mot värme och väta
+Bei Schäden nicht befördern	Får ej transporteras vid skada
+Achtung Lithium-Akkus	Obs, litiumbatterier
+Akkus im Gerät	Batterier i enheten
+Akkus beim Gerät	Batterier med enheten
+Nur Akkus	Endast batterier
+Lithium-Akkus quer	Litiumbatterier, liggande
+Akku-Kennzeichen UN 3481	Batterimärkning UN 3481
+Akku-Kennzeichen UN 3481 quer	Batterimärkning UN 3481, liggande
+Nur mit roter Schraffur gültig	Gäller endast med röd skraffering

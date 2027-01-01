@@ -626,8 +626,54 @@ object Decor {
                     c.restore()
                 }
             }
+            // Die beiden letzten braucht nur das Akku-Kennzeichen, in der Auswahl stehen sie nicht.
+            "hatch" -> {
+                c.save()
+                c.clipPath(Path().apply { fillType = Path.FillType.EVEN_ODD; addRect(0f, 0f, w, h, Path.Direction.CW); addRect(s, s, w - s, h - s, Path.Direction.CW) })
+                val bar = stroke(p, s * 0.45f).apply { strokeCap = Paint.Cap.BUTT }
+                val step = (w + h) / ((w + h) / (s * 1.25f)).roundToInt()
+                var x = -h + step / 2
+                while (x < w) { c.drawLine(x - s, h + s, x + h + s, -s, bar); x += step }
+                c.restore()
+            }
+            "cells" -> c.drawPath(cells(w, h), solid)
             else -> plain(c, w, h, 0f, s, p)
         }
+    }
+
+    /** Mehrere Batterien, eine davon bricht auf und brennt. Vordere Teile sind durch einen hellen Spalt abgesetzt. */
+    private fun cells(w: Float, h: Float): Path {
+        val all = Path()
+        fun cut(part: Path) { all.op(part, Path.Op.DIFFERENCE) }
+        fun add(part: Path) { all.op(part, Path.Op.UNION) }
+        fun wide(part: Path, by: Float) = Path().also { Paint().apply { style = Paint.Style.STROKE; strokeWidth = by; strokeJoin = Paint.Join.ROUND }.getFillPath(part, it) }
+        fun front(part: Path) { cut(wide(part, 7f)); cut(part); add(part) }
+        fun oval(x: Float, y: Float, rx: Float, ry: Float) = Path().apply { addOval(x - rx, y - ry, x + rx, y + ry, Path.Direction.CW) }
+        fun pole(x: Float, y: Float, rx: Float, ry: Float, deep: Float) {
+            cut(Path().apply { addRect(x - rx, y, x + rx, y + deep, Path.Direction.CW); op(oval(x, y, rx, ry), Path.Op.UNION); op(oval(x, y + deep, rx, ry), Path.Op.UNION) })
+            add(oval(x, y, rx - 2.5f, ry - 2f))
+        }
+        fun standing(x: Float, top: Float, rx: Float, ry: Float, bottom: Float) {
+            front(Path().apply { addRect(x - rx, top, x + rx, bottom, Path.Direction.CW); op(oval(x, top, rx, ry), Path.Op.UNION); op(oval(x, bottom, rx, ry), Path.Op.UNION) })
+            cut(wide(Path().apply { addArc(x - rx, top - ry, x + rx, top + ry, 0f, 180f) }, 3f))
+            pole(x, top - ry * 0.25f, rx * 0.34f, ry * 0.4f, ry * 0.4f)
+        }
+        standing(70f, 22f, 54f, 18f, 224f)
+        front(Path().apply { addRect(196f, 126f, 352f, 238f, Path.Direction.CW); op(oval(352f, 182f, 20f, 56f), Path.Op.UNION) })
+        cut(wide(Path().apply { addArc(332f, 126f, 372f, 238f, 90f, 180f) }, 3f))
+        cut(Path().apply { addRect(346f, 165f, 356f, 199f, Path.Direction.CW); op(oval(346f, 182f, 7f, 17f), Path.Op.UNION); op(oval(356f, 182f, 7f, 17f), Path.Op.UNION) }); add(oval(356f, 182f, 4.5f, 14.5f))
+        front(Path().apply {
+            moveTo(262f, 122f); cubicTo(232f, 116f, 220f, 92f, 228f, 66f); cubicTo(234f, 76f, 240f, 80f, 246f, 80f); cubicTo(240f, 58f, 250f, 46f, 252f, 30f)
+            cubicTo(260f, 38f, 264f, 46f, 265f, 56f); cubicTo(274f, 40f, 268f, 18f, 280f, 2f); cubicTo(280f, 24f, 300f, 34f, 296f, 62f); cubicTo(302f, 58f, 305f, 52f, 306f, 46f)
+            cubicTo(318f, 76f, 318f, 110f, 288f, 122f); close()
+        })
+        // Riss: unten in der Batterie gezackt, oben in den Flammen verzweigt.
+        cut(poly(262f, 78f, 273f, 92f, 276f, 74f, 282f, 92f, 294f, 80f, 285f, 108f, 290f, 136f, 306f, 150f, 312f, 190f, 296f, 160f, 286f, 153f, 276f, 164f, 284f, 168f, 262f, 190f, 270f, 172f, 262f, 167f, 278f, 146f, 273f, 112f))
+        front(poly(108f, 132f, 166f, 108f, 198f, 126f, 198f, 264f, 138f, 288f, 108f, 270f))
+        cut(wide(Path().apply { moveTo(108f, 133f); lineTo(138f, 151f); lineTo(198f, 127f) }, 3f))
+        pole(137f, 130f, 11f, 5.5f, 5f); pole(168f, 118f, 11f, 5.5f, 5f)
+        standing(68f, 122f, 23f, 9f, 274f); standing(16f, 118f, 14f, 7f, 248f)
+        return all.apply { transform(android.graphics.Matrix().apply { setScale(w / 374f, h / 290f) }) }
     }
 
     fun line(c: Canvas, w: Float, h: Float, style: String, s: Float, p: Paint) {

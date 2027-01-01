@@ -419,3 +419,189 @@ Paket 1 von 1	1/1. csomag
 Grund der Rücksendung	Visszaküldés oka
 Vorsicht, zerbrechlich!	Vigyázat, törékeny!
 EXPRESS	EXPRESS
+Adressetikett groß	Címke címzéssel, nagy
+Artikelnr.	Cikkszám
+Versandlabel mit Packliste	Szállítási címke tartalomlistával
+Paket-Nr.	Csomagszám
+Versandlabel zum Ausfüllen	Kitölthető szállítási címke
+Zustellung bis	Kézbesítés eddig
+Expressversand	Expressz küldemény
+SENDUNG IN TEILEN	TÖBB CSOMAG
+von	/
+Paket von mehreren	Csomag a többből
+PALETTE	RAKLAP
+Kartons	Dobozok
+Höhe	Magasság
+Palettennr.:	Raklapszám:
+Palettenschein	Raklapcímke
+Nicht werfen	Ne dobálja
+Vorsicht Glas, Paket	Vigyázat, üveg, csomag
+Vor Nässe schützen	Nedvességtől óvni
+Handhabung	Kezelés
+SCHWER	NEHÉZ
+Bitte zu zweit tragen	Ketten emeljék
+Schweres Paket	Nehéz csomag
+KÜHL LAGERN	HŰVÖS HELYEN TARTANDÓ
+Sofort auspacken	Azonnal kicsomagolni
+Kühl lagern	Hűvös helyen tartandó
+ABHOLUNG	ÁTVÉTEL
+Abholen bis	Átvehető eddig
+Anzahl	Darab
+Bezahlt	Fizetve
+Ja	Igen
+Nein	Nem
+Auftragsnr.:	Megrendelésszám:
+Zur Abholung	Átvételre vár
+RÜCKSENDUNG	VISSZAKÜLDÉS
+Bestellnr.	Rendelésszám
+Passt nicht	Nem jó a méret
+Gefällt nicht	Nem tetszik
+Beschädigt	Sérült
+Falscher Artikel	Téves termék
+Anderer Grund	Más ok
+Ich möchte	Ezt kérem
+Geld zurück	Pénzvisszatérítés
+Umtausch	Csere
+Bemerkung	Megjegyzés
+Rücksendeschein	Visszaküldési lap
+PACKLISTE	CSOMAGOLÁSI LISTA
+Packliste	Csomagolási lista
+Höchstlast	Max. terhelés
+Lagerplatz groß	Raktárhely, nagy
+WARENEINGANG	ÁRUÁTVÉTEL
+Lieferant	Szállító
+Charge	Tétel
+Lagerplatz	Raktárhely
+Vollständig	Hiánytalan
+Geprüft von	Ellenőrizte
+Wareneingang	Áruátvétel
+KOMMISSIONIERUNG	KOMISSIÓZÁS
+Auftragsnr.	Megrendelésszám
+Kunde	Ügyfél
+Gepackt von	Csomagolta
+Kommissionierung	Komissiózás
+GESPERRT	ZÁROLVA
+Nicht verwenden	Ne használja
+Ware gesperrt	Zárolt áru
+Beschreibung	Leírás
+Artikelnr.:	Cikkszám:
+Artikelkarton	Termékdoboz
+REPARATUR	JAVÍTÁS
+Seriennr.	Sorozatszám
+Fehler	Hiba
+Zubehör	Tartozékok
+Kostenvoranschlag	Árajánlat
+Garantie	Garancia
+Reparaturauftrag	Javítási megbízás
+Schwer	Nehéz
+Zuerst auspacken	Először kicsomagolni
+Umzugskarton mit Inhalt	Költöztető doboz tartalommal
+UMZUG	KÖLTÖZÉS
+Küche	Konyha
+Wohnzimmer	Nappali
+Schlafzimmer	Hálószoba
+Badezimmer	Fürdőszoba
+Büro	Dolgozószoba
+Flur	Előszoba
+Keller	Pince
+Garage	Garázs
+Dachboden	Padlás
+Karton-Nr.	Doboz száma
+Umzugskarton zum Ankreuzen	Költöztető doboz jelölőnégyzetekkel
+VERMISST	ELVESZETT
+Aussehen und Merkmale	Külső és ismertetőjelek
+Zuletzt gesehen	Utoljára látták
+Bitte anrufen	Kérjük, hívjon
+Haustier vermisst	Elveszett kisállat
+Medikamentenplan	Gyógyszerlista
+Ab	Ettől
+Mittel	Gyógyszer
+Früh	Reggel
+Mittag	Dél
+Abend	Este
+Nacht	Éjjel
+Putzplan	Takarítási terv
+Bad	Fürdő
+Staubsaugen	Porszívózás
+Wischen	Felmosás
+Müll	Szemét
+Wäsche	Mosás
+Fenster	Ablakok
+Einkaufsliste	Bevásárlólista
+Sternesammler	Csillaggyűjtő
+Meine Belohnung	Az én jutalmam
+Belohnungstafel	Jutalomtábla
+Anlass	Alkalom
+Wann	Mikor
+Wo	Hol
+Ort	Helyszín
+Zusagen bis	Visszajelzés eddig
+Einladungskarte	Meghívókártya
+Getränke	Italok
+Menükarte	Menükártya
+Alles Gute zum Geburtstag	Boldog születésnapot
+Geburtstagskarte	Születésnapi kártya
+Mein Wunschzettel	Az én kívánságlistám
+Wunschzettel	Kívánságlista
+Weingut	Pincészet
+Rebsorte und Lage	Szőlőfajta és dűlő
+Weinetikett groß	Boroscímke, nagy
+ÖFFNUNGSZEITEN	NYITVATARTÁS
+geschlossen	zárva
+Öffnungszeiten	Nyitvatartás
+Versandlabel quer	Szállítási címke, fekvő
+VORSICHT, ZERBRECHLICH!	VIGYÁZAT, TÖRÉKENY!
+Zerbrechlich quer	Törékeny, fekvő
+Lagerplatz quer	Raktárhely, fekvő
+Umzugskarton quer	Költöztető doboz, fekvő
+Inventur	Leltár
+Soll	Elvárt
+Ist	Tényleges
+Inventurliste	Leltárív
+Wochenplan	Heti terv
+Woche	Hét
+Stundenplan	Órarend
+ZU VERKAUFEN	ELADÓ
+Zu verkaufen	Eladó
+Reserviert	Foglalt
+für Name	név részére
+Vegetarisch	Vegetáriánus
+Vegan	Vegán
+Buffetschild	Büfétábla
+Gültig bis	Érvényes eddig
+Gutschein groß	Utalvány, nagy
+Urkunde	Oklevél
+Unterschrift	Aláírás
+und ein gutes neues Jahr	és boldog új évet
+Weihnachtskarte	Karácsonyi üdvözlőlap
+Portionen	Adag
+Minuten	Perc
+Zutaten	Hozzávalók
+Zubereitung	Elkészítés
+Rezeptkarte	Receptkártya
+Gäste-WLAN	Vendég wifi
+Besprechung	Megbeszélés
+Bis	Eddig
+Besprechungsraum	Tárgyaló
+Sicherungsplan	Biztosítéklista
+Verteiler	Elosztó
+Patchfeld	Patch panel
+Schrank	Szekrény
+Ziel	Cél
+ACHTUNG	FIGYELEM
+LITHIUM-IONEN-AKKUS	LÍTIUMION-AKKUMULÁTOROK
+Ersetzt nicht das rote Akku-Kennzeichen	Nem helyettesíti a piros akkumulátorjelölést
+Versandlabel Lithium-Akkus	Szállítási címke, lítiumakkumulátor
+Hier rotes Akku-Kennzeichen aufkleben	Ide ragassza a piros akkumulátorjelölést
+Lithium-Akkus mit Kennzeichenfeld	Lítiumakkumulátor, hely a jelölésnek
+Nicht beschädigen oder quetschen	Ne sértse meg, ne nyomja össze
+Vor Hitze und Nässe schützen	Hőtől és nedvességtől óvni
+Bei Schäden nicht befördern	Sérülten nem szállítható
+Achtung Lithium-Akkus	Figyelem, lítiumakkumulátor
+Akkus im Gerät	Akku a készülékben
+Akkus beim Gerät	Akku a készülék mellett
+Nur Akkus	Csak akku
+Lithium-Akkus quer	Lítiumakkumulátor, fekvő
+Akku-Kennzeichen UN 3481	Akkumulátorjelölés UN 3481
+Akku-Kennzeichen UN 3481 quer	Akkumulátorjelölés UN 3481, fekvő
+Nur mit roter Schraffur gültig	Csak piros sávozással érvényes

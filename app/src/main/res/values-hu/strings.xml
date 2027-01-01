@@ -160,6 +160,7 @@
     <string name="font">Betűtípus</string>
     <string name="font_load">Saját betűtípus betöltése (TTF/OTF)…</string>
     <string name="delete_saved">„%1$s” véglegesen törlődik.</string>
+    <string name="cat_shipping">Szállítás és raktár</string>
     <string name="cat_office">Iroda</string>
     <string name="cat_party">Ünneplés</string>
     <string name="cat_personal">Személyes</string>

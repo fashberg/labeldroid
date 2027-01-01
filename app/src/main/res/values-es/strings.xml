@@ -160,6 +160,7 @@
     <string name="font">Fuente</string>
     <string name="font_load">Cargar una fuente propia (TTF/OTF)…</string>
     <string name="delete_saved">«%1$s» se eliminará definitivamente.</string>
+    <string name="cat_shipping">Envíos y almacén</string>
     <string name="cat_office">Oficina</string>
     <string name="cat_party">Celebraciones</string>
     <string name="cat_personal">Personal</string>

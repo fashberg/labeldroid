@@ -21,6 +21,8 @@ internal class TemplatesLarge(private val b: Templates.Builder) {
     private val dx = if (round) (b.base.w - w) / 2 else 0f
     private val dy = if (round) (b.base.h - h) / 2 else 0f
     private val unit = min(w, h) / 100f
+    /** Auf Versandetiketten würden wenige Zeilen sonst riesig: höchstens 14 mm hoch. Große Zahlen und Symbole bleiben. */
+    private val most = if (TemplatesShip.fits(b.base)) h * 0.095f else Float.MAX_VALUE
     private val flat = !round && h < 0.62f * w
 
     /** Bereich für Zeilen; [ring] ist der Abstand zur Rundung. */
@@ -47,7 +49,7 @@ internal class TemplatesLarge(private val b: Templates.Builder) {
         val set = rows.map { r ->
             val rh = free * r.weight / sum
             val rw = if (round) min(area.w, chord(y, y + rh, area.ring)) else area.w
-            val e = if (r.line) b.fitLine(r.text, rw * 0.86f, max(2f, 1.2f * unit).coerceAtMost(3f)) else b.fit(r.text, r.font, r.bold, white, max(8f, rw), rh, r.bend)
+            val e = if (r.line) b.fitLine(r.text, rw * 0.86f, max(2f, 1.2f * unit).coerceAtMost(3f)) else b.fit(r.text, r.font, r.bold, white, max(8f, rw), if (r.symbol || r.text.startsWith("~#") || r.bend != 0f) rh else min(rh, most), r.bend)
             (e to y + rh / 2).also { y += rh + gap }
         }
         // Übriger Platz verteilt sich gleichmäßig, statt einzelne Zeilen zu trennen.
@@ -362,12 +364,13 @@ internal class TemplatesLarge(private val b: Templates.Builder) {
         strip("Kuchenschild", "🍰", "🍓", t("~Kuchen", "courgette", 1.4f), t("~Allergene", "raleway", 0.8f))
         card("Vorgekocht", "round", t("~Gericht", "poppins", 1.4f, true), t("~gekocht am", "poppins", 0.8f), t("~haltbar bis", "poppins", 0.8f))
 
-        b.cat = Templates.OFFICE
+        b.cat = Templates.SHIPPING
         shipping()
         card("Versandetikett", "", t("~Absender", "archivonarrow", 0.6f), t("An", "archivonarrow", 0.6f, true), t("~Vor- und Nachname", "archivonarrow", 1.2f, true), t("~Straße, PLZ Ort", "archivonarrow", 1.1f, true))
         head("Vorsicht Glas", "VORSICHT GLAS", "bebasneue", s("🍷", 1.8f), t("~Inhalt", "oswald"))
         card("Diese Seite oben", "", s("⬆", 1.8f), t("DIESE SEITE OBEN", "anton"), t("~Inhalt", "oswald", 0.7f))
         head("Nicht stapeln", "NICHT STAPELN", "anton", s("🚫", 1.6f), t("~Inhalt", "oswald"))
+        b.cat = Templates.OFFICE
         head("Ordner groß", "~Ordnername", "oswald", s("📁", 1.2f), t("~Thema", "archivonarrow"), t("~#2026", "oswald", 1.1f, true))
         head("Besucherausweis", "BESUCHER", "montserrat", t("~Vor- und Nachname", "montserrat", 1.3f, true), t("~Firma", "montserrat", 0.9f))
         card("Mitarbeiterausweis", "round", s("👤", 1.3f), t("~Vor- und Nachname", "poppins", 1.1f, true), t("~Abteilung", "poppins", 0.8f))

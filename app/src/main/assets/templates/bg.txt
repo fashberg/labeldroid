@@ -419,3 +419,189 @@ Paket 1 von 1	Пакет 1 от 1
 Grund der Rücksendung	Причина за връщане
 Vorsicht, zerbrechlich!	Внимание, чупливо!
 EXPRESS	EXPRESS
+Adressetikett groß	Адресен етикет, голям
+Artikelnr.	Арт. №
+Versandlabel mit Packliste	Етикет за пратка с опис
+Paket-Nr.	Пакет №
+Versandlabel zum Ausfüllen	Етикет за пратка за попълване
+Zustellung bis	Доставка до
+Expressversand	Експресна пратка
+SENDUNG IN TEILEN	ПРАТКА НА ЧАСТИ
+von	от
+Paket von mehreren	Пакет от няколко
+PALETTE	ПАЛЕТ
+Kartons	Кашони
+Höhe	Височина
+Palettennr.:	Палет №:
+Palettenschein	Палетен лист
+Nicht werfen	Не хвърляйте
+Vorsicht Glas, Paket	Внимание, стъкло, пакет
+Vor Nässe schützen	Да се пази от влага
+Handhabung	Указания за пренасяне
+SCHWER	ТЕЖКО
+Bitte zu zweit tragen	Носете по двама
+Schweres Paket	Тежък пакет
+KÜHL LAGERN	ДА СЕ ПАЗИ ХЛАДНО
+Sofort auspacken	Разопаковайте веднага
+Kühl lagern	Да се пази хладно
+ABHOLUNG	ЗА ВЗЕМАНЕ
+Abholen bis	Вземане до
+Anzahl	Брой
+Bezahlt	Платено
+Ja	Да
+Nein	Не
+Auftragsnr.:	Поръчка №:
+Zur Abholung	За вземане от клиент
+RÜCKSENDUNG	ВРЪЩАНЕ
+Bestellnr.	Поръчка №
+Passt nicht	Не става по размер
+Gefällt nicht	Не ми харесва
+Beschädigt	Повредено
+Falscher Artikel	Грешен артикул
+Anderer Grund	Друга причина
+Ich möchte	Желая
+Geld zurück	Връщане на пари
+Umtausch	Замяна
+Bemerkung	Бележка
+Rücksendeschein	Формуляр за връщане
+PACKLISTE	ОПИС НА СЪДЪРЖАНИЕТО
+Packliste	Опис на съдържанието
+Höchstlast	Макс. товар
+Lagerplatz groß	Складово място, голямо
+WARENEINGANG	ПРИЕТА СТОКА
+Lieferant	Доставчик
+Charge	Партида
+Lagerplatz	Място
+Vollständig	Пълна доставка
+Geprüft von	Проверил
+Wareneingang	Приета стока
+KOMMISSIONIERUNG	КОМПЛЕКТОВАНЕ
+Auftragsnr.	Поръчка №
+Kunde	Клиент
+Gepackt von	Опаковал
+Kommissionierung	Комплектоване
+GESPERRT	БЛОКИРАНО
+Nicht verwenden	Не използвайте
+Ware gesperrt	Блокирана стока
+Beschreibung	Описание
+Artikelnr.:	Арт. №:
+Artikelkarton	Кашон с артикули
+REPARATUR	РЕМОНТ
+Seriennr.	Сериен №
+Fehler	Повреда
+Zubehör	Принадлежности
+Kostenvoranschlag	Оферта за ремонт
+Garantie	Гаранция
+Reparaturauftrag	Поръчка за ремонт
+Schwer	Тежко
+Zuerst auspacken	Разопаковай първо
+Umzugskarton mit Inhalt	Кашон за преместване с опис
+UMZUG	ПРЕМЕСТВАНЕ
+Küche	Кухня
+Wohnzimmer	Дневна
+Schlafzimmer	Спалня
+Badezimmer	Баня
+Büro	Кабинет
+Flur	Коридор
+Keller	Мазе
+Garage	Гараж
+Dachboden	Таван
+Karton-Nr.	Кашон №
+Umzugskarton zum Ankreuzen	Кашон за преместване с отметки
+VERMISST	ИЗЧЕЗНАЛ
+Aussehen und Merkmale	Външен вид и белези
+Zuletzt gesehen	Последно видян
+Bitte anrufen	Моля, обадете се
+Haustier vermisst	Изчезнал любимец
+Medikamentenplan	План за лекарства
+Ab	От
+Mittel	Лекарство
+Früh	Сутрин
+Mittag	Обед
+Abend	Вечер
+Nacht	Нощ
+Putzplan	График за чистене
+Bad	Баня
+Staubsaugen	Прахосмукачка
+Wischen	Миене на пода
+Müll	Боклук
+Wäsche	Пране
+Fenster	Прозорци
+Einkaufsliste	Списък за пазаруване
+Sternesammler	Събирач на звезди
+Meine Belohnung	Моята награда
+Belohnungstafel	Табло за награди
+Anlass	Повод
+Wann	Кога
+Wo	Къде
+Ort	Място
+Zusagen bis	Потвърдете до
+Einladungskarte	Покана, картичка
+Getränke	Напитки
+Menükarte	Карта с меню
+Alles Gute zum Geburtstag	Честит рожден ден
+Geburtstagskarte	Картичка за рожден ден
+Mein Wunschzettel	Моите желания
+Wunschzettel	Списък с желания
+Weingut	Винарна
+Rebsorte und Lage	Сорт и район
+Weinetikett groß	Етикет за вино, голям
+ÖFFNUNGSZEITEN	РАБОТНО ВРЕМЕ
+geschlossen	затворено
+Öffnungszeiten	Работно време
+Versandlabel quer	Етикет за пратка, хоризонтален
+VORSICHT, ZERBRECHLICH!	ВНИМАНИЕ, ЧУПЛИВО!
+Zerbrechlich quer	Чупливо, хоризонтално
+Lagerplatz quer	Складово място, хоризонтално
+Umzugskarton quer	Кашон за преместване, хоризонтален
+Inventur	Инвентаризация
+Soll	Очаквано
+Ist	Налично
+Inventurliste	Инвентарен опис
+Wochenplan	Седмичен план
+Woche	Седмица
+Stundenplan	Седмично разписание
+ZU VERKAUFEN	ПРОДАВА СЕ
+Zu verkaufen	Продава се
+Reserviert	Запазено
+für Name	за име
+Vegetarisch	Вегетарианско
+Vegan	Веган
+Buffetschild	Табелка за бюфет
+Gültig bis	Валидно до
+Gutschein groß	Ваучер, голям
+Urkunde	Грамота
+Unterschrift	Подпис
+und ein gutes neues Jahr	и щастлива нова година
+Weihnachtskarte	Коледна картичка
+Portionen	Порции
+Minuten	Минути
+Zutaten	Съставки
+Zubereitung	Приготвяне
+Rezeptkarte	Карта с рецепта
+Gäste-WLAN	Wi-Fi за гости
+Besprechung	Срещи
+Bis	До
+Besprechungsraum	Заседателна зала
+Sicherungsplan	Схема на предпазителите
+Verteiler	Табло
+Patchfeld	Пач панел
+Schrank	Шкаф
+Ziel	Цел
+ACHTUNG	ВНИМАНИЕ
+LITHIUM-IONEN-AKKUS	ЛИТИЕВО-ЙОННИ БАТЕРИИ
+Ersetzt nicht das rote Akku-Kennzeichen	Не замества червения знак за батерии
+Versandlabel Lithium-Akkus	Етикет за пратка, литиеви батерии
+Hier rotes Akku-Kennzeichen aufkleben	Залепете тук червения знак за батерии
+Lithium-Akkus mit Kennzeichenfeld	Литиеви батерии с място за знак
+Nicht beschädigen oder quetschen	Не повреждайте и не притискайте
+Vor Hitze und Nässe schützen	Да се пази от топлина и влага
+Bei Schäden nicht befördern	При повреда не транспортирайте
+Achtung Lithium-Akkus	Внимание, литиеви батерии
+Akkus im Gerät	Батерии в уреда
+Akkus beim Gerät	Батерии към уреда
+Nur Akkus	Само батерии
+Lithium-Akkus quer	Литиеви батерии, хоризонтално
+Akku-Kennzeichen UN 3481	Знак за батерии UN 3481
+Akku-Kennzeichen UN 3481 quer	Знак за батерии UN 3481, хоризонтално
+Nur mit roter Schraffur gültig	Валиден само с червено щриховане

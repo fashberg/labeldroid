@@ -160,6 +160,7 @@
     <string name="font">Skrift</string>
     <string name="font_load">Last inn egen skrift (TTF/OTF)…</string>
     <string name="delete_saved">«%1$s» slettes permanent.</string>
+    <string name="cat_shipping">Frakt og lager</string>
     <string name="cat_office">Kontor</string>
     <string name="cat_party">Fest</string>
     <string name="cat_personal">Personlig</string>

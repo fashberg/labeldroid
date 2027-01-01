@@ -17,14 +17,21 @@ object Templates {
     val XMAS = R.string.cat_xmas
     val JAR = R.string.cat_jar
     val CABLE = R.string.cat_cable
-    val CATEGORIES = listOf(OFFICE, CABLE, PERSONAL, PARTY, XMAS, JAR)
+    /** Nur für breite Etiketten. */
+    val SHIPPING = R.string.cat_shipping
+    val CATEGORIES = listOf(SHIPPING, OFFICE, CABLE, PERSONAL, PARTY, XMAS, JAR)
 
     fun build(r: Renderer, lang: String, lengthMm: Int, tapeMm: Int, round: Boolean = false): List<Template> =
-        Builder(r, lang, Doc(lengthMm, tapeMm, upright = isWide(tapeMm), round = round)).apply { all() }.out
+        Doc(lengthMm, tapeMm, upright = isWide(tapeMm), round = round).let { d -> special(r, lang, d).flatMap { it.out } + Builder(r, lang, d).apply { all() }.out }
+
+    /** Vorlagen für Versandetiketten, hoch und quer. */
+    private fun special(r: Renderer, lang: String, d: Doc) =
+        if (TemplatesShip.fits(d)) listOf(true, false).map { up -> Builder(r, lang, d.copy(upright = up)).apply { TemplatesShip(this).all() } } else emptyList()
 
     /** Vorlagentexte ohne Übersetzung; der Gerätetest erwartet eine leere Liste. */
     fun untranslated(r: Renderer, lang: String = "en"): Set<String> =
-        listOf(Doc(), Doc(50, 50, upright = true), Doc(50, 50, upright = true, round = true)).flatMapTo(mutableSetOf()) { d -> Builder(r, lang, d).apply { all() }.missing }
+        listOf(Doc(), Doc(50, 50, upright = true), Doc(50, 50, upright = true, round = true)).flatMapTo(mutableSetOf()) { d -> Builder(r, lang, d).apply { all() }.missing } +
+            special(r, lang, Doc(152, 102, upright = true)).flatMap { it.missing }
 
     /** Englisch steht im Programm, die übrigen Sprachen in assets/templates: je Zeile der deutsche Text, ein Tabulator, die Übersetzung. */
     private fun texts(r: Renderer, lang: String): Map<String, String> = if (lang == "en") TemplatesEn.TEXTS else
@@ -145,9 +152,9 @@ object Templates {
         }
 
         /** Bausteine für [TemplatesLarge]: Text und Code in passender Größe, noch ohne Platz. */
-        fun fit(s: String, font: String, bold: Boolean, white: Boolean, w: Float, h: Float, bend: Float = 0f): Element {
+        fun fit(s: String, font: String, bold: Boolean, white: Boolean, w: Float, h: Float, bend: Float = 0f, cap: Float = h * 1.6f): Element {
             val text = tr(s.removePrefix("~"))
-            val e = r.fitInto(Element(0, Kind.TEXT, text = text, bend = bend, font = letters[font] ?: font, bold = bold, white = white), w, h, h * 1.6f)
+            val e = r.fitInto(Element(0, Kind.TEXT, text = text, bend = bend, font = letters[font] ?: font, bold = bold, white = white), w, h, cap)
             return e.copy(placeholder = s.startsWith("~"), maxW = w, maxH = h, maxSize = e.size)
         }
         /** Text aus übersetzter Bezeichnung und Beispielwert: „Produkt: 4711“. */
@@ -165,6 +172,11 @@ object Templates {
             val text = "{field:$id,${tr(label).length + 2}}"
             return r.fitSize(Element(0, Kind.BARCODE, w = w, h = h, text = text, refs = links(text), maxW = w, caption = false))
         }
+        /** Code mit [text], der auf andere Elemente verweist. */
+        fun mirror(kind: Kind, text: String, w: Float, h: Float): Element =
+            r.fitSize(Element(0, kind, w = w, h = h, text = text, refs = links(text), maxW = w, maxH = if (kind == Kind.QR) h else 0f, caption = false))
+        fun word(s: String) = tr(s)
+        fun letters(font: String) = letters[font] ?: font
         val next get() = els.size + 1L
         fun fitLine(style: String, w: Float, stroke: Float) = r.fitSize(Element(0, Kind.LINE, w = w, style = style, stroke = stroke))
 
@@ -189,6 +201,8 @@ object Templates {
         fun all() {
             if (base.round) return TemplatesLarge(this).circular()
             if (base.wide) TemplatesLarge(this).rectangular() else small()
+            // Für Versandetiketten passt das für schmales Band Entworfene nicht, dafür gibt es TemplatesShip.
+            if (TemplatesShip.fits(base)) return
             if (!base.wide) { inventory(); ornate() }
             office(); cables(); party(); xmas(); jars()
         }

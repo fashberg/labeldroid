@@ -419,3 +419,189 @@ Paket 1 von 1	Paquete 1 de 1
 Grund der Rücksendung	Motivo de la devolución
 Vorsicht, zerbrechlich!	¡Atención, frágil!
 EXPRESS	EXPRESS
+Adressetikett groß	Etiqueta de dirección grande
+Artikelnr.	N.º art.
+Versandlabel mit Packliste	Etiqueta de envío con lista
+Paket-Nr.	N.º de paquete
+Versandlabel zum Ausfüllen	Etiqueta de envío para rellenar
+Zustellung bis	Entregar antes de
+Expressversand	Envío exprés
+SENDUNG IN TEILEN	ENVÍO EN PARTES
+von	de
+Paket von mehreren	Paquete de varios
+PALETTE	PALÉ
+Kartons	Cajas
+Höhe	Altura
+Palettennr.:	N.º de palé:
+Palettenschein	Hoja de palé
+Nicht werfen	No lanzar
+Vorsicht Glas, Paket	Cuidado cristal, paquete
+Vor Nässe schützen	Proteger de la humedad
+Handhabung	Manipulación
+SCHWER	PESADO
+Bitte zu zweit tragen	Llevar entre dos personas
+Schweres Paket	Paquete pesado
+KÜHL LAGERN	CONSERVAR EN FRÍO
+Sofort auspacken	Desembalar de inmediato
+Kühl lagern	Conservar en frío
+ABHOLUNG	RECOGIDA
+Abholen bis	Recoger antes de
+Anzahl	Cantidad
+Bezahlt	Pagado
+Ja	Sí
+Nein	No
+Auftragsnr.:	N.º de pedido:
+Zur Abholung	Para recoger
+RÜCKSENDUNG	DEVOLUCIÓN
+Bestellnr.	N.º de pedido
+Passt nicht	No me queda bien
+Gefällt nicht	No me gusta
+Beschädigt	Dañado
+Falscher Artikel	Artículo equivocado
+Anderer Grund	Otro motivo
+Ich möchte	Deseo
+Geld zurück	Reembolso
+Umtausch	Cambio
+Bemerkung	Observaciones
+Rücksendeschein	Formulario de devolución
+PACKLISTE	LISTA DE EMBALAJE
+Packliste	Lista de embalaje
+Höchstlast	Carga máx.
+Lagerplatz groß	Ubicación de almacén grande
+WARENEINGANG	ENTRADA DE MERCANCÍA
+Lieferant	Proveedor
+Charge	Lote
+Lagerplatz	Ubicación
+Vollständig	Completo
+Geprüft von	Comprobado por
+Wareneingang	Entrada de mercancía
+KOMMISSIONIERUNG	PREPARACIÓN DE PEDIDO
+Auftragsnr.	N.º de orden
+Kunde	Cliente
+Gepackt von	Empaquetado por
+Kommissionierung	Preparación de pedido
+GESPERRT	BLOQUEADO
+Nicht verwenden	No utilizar
+Ware gesperrt	Mercancía bloqueada
+Beschreibung	Descripción
+Artikelnr.:	N.º de artículo:
+Artikelkarton	Caja de artículos
+REPARATUR	REPARACIÓN
+Seriennr.	N.º de serie
+Fehler	Avería
+Zubehör	Accesorios
+Kostenvoranschlag	Presupuesto
+Garantie	Garantía
+Reparaturauftrag	Orden de reparación
+Schwer	Pesado
+Zuerst auspacken	Desembalar primero
+Umzugskarton mit Inhalt	Caja de mudanza con contenido
+UMZUG	MUDANZA
+Küche	Cocina
+Wohnzimmer	Salón
+Schlafzimmer	Dormitorio
+Badezimmer	Baño
+Büro	Despacho
+Flur	Pasillo
+Keller	Sótano
+Garage	Garaje
+Dachboden	Desván
+Karton-Nr.	Caja n.º
+Umzugskarton zum Ankreuzen	Caja de mudanza con casillas
+VERMISST	SE BUSCA
+Aussehen und Merkmale	Aspecto y rasgos
+Zuletzt gesehen	Visto por última vez
+Bitte anrufen	Por favor, llamar
+Haustier vermisst	Mascota perdida
+Medikamentenplan	Plan de medicación
+Ab	Desde
+Mittel	Medicamento
+Früh	Mañana
+Mittag	Mediodía
+Abend	Tarde
+Nacht	Noche
+Putzplan	Plan de limpieza
+Bad	Baño
+Staubsaugen	Aspirar
+Wischen	Fregar
+Müll	Basura
+Wäsche	Colada
+Fenster	Ventanas
+Einkaufsliste	Lista de la compra
+Sternesammler	Cazador de estrellas
+Meine Belohnung	Mi premio
+Belohnungstafel	Tabla de premios
+Anlass	Motivo
+Wann	Cuándo
+Wo	Dónde
+Ort	Lugar
+Zusagen bis	Confirmar antes de
+Einladungskarte	Tarjeta de invitación
+Getränke	Bebidas
+Menükarte	Tarjeta de menú
+Alles Gute zum Geburtstag	Feliz cumpleaños
+Geburtstagskarte	Tarjeta de cumpleaños
+Mein Wunschzettel	Mi lista de deseos
+Wunschzettel	Lista de deseos
+Weingut	Bodega
+Rebsorte und Lage	Uva y viñedo
+Weinetikett groß	Etiqueta de vino grande
+ÖFFNUNGSZEITEN	HORARIO
+geschlossen	cerrado
+Öffnungszeiten	Horario
+Versandlabel quer	Etiqueta de envío horizontal
+VORSICHT, ZERBRECHLICH!	¡CUIDADO, FRÁGIL!
+Zerbrechlich quer	Frágil horizontal
+Lagerplatz quer	Ubicación horizontal
+Umzugskarton quer	Caja de mudanza horizontal
+Inventur	Inventario
+Soll	Previsto
+Ist	Contado
+Inventurliste	Lista de inventario
+Wochenplan	Plan semanal
+Woche	Semana
+Stundenplan	Horario escolar
+ZU VERKAUFEN	SE VENDE
+Zu verkaufen	Se vende
+Reserviert	Reservado
+für Name	para nombre
+Vegetarisch	Vegetariano
+Vegan	Vegano
+Buffetschild	Cartel de bufé
+Gültig bis	Válido hasta
+Gutschein groß	Vale grande
+Urkunde	Diploma
+Unterschrift	Firma
+und ein gutes neues Jahr	y próspero año nuevo
+Weihnachtskarte	Tarjeta de Navidad
+Portionen	Raciones
+Minuten	Minutos
+Zutaten	Ingredientes
+Zubereitung	Preparación
+Rezeptkarte	Ficha de receta
+Gäste-WLAN	Wi-Fi de invitados
+Besprechung	Reuniones
+Bis	Hasta
+Besprechungsraum	Sala de reuniones
+Sicherungsplan	Cuadro de fusibles
+Verteiler	Cuadro
+Patchfeld	Panel de parcheo
+Schrank	Armario
+Ziel	Destino
+ACHTUNG	ATENCIÓN
+LITHIUM-IONEN-AKKUS	BATERÍAS DE IONES DE LITIO
+Ersetzt nicht das rote Akku-Kennzeichen	No sustituye la marca roja de baterías
+Versandlabel Lithium-Akkus	Etiqueta de envío, baterías de litio
+Hier rotes Akku-Kennzeichen aufkleben	Pegar aquí la marca roja de baterías
+Lithium-Akkus mit Kennzeichenfeld	Baterías de litio con espacio para la marca
+Nicht beschädigen oder quetschen	No dañar ni aplastar
+Vor Hitze und Nässe schützen	Proteger del calor y la humedad
+Bei Schäden nicht befördern	No transportar si está dañado
+Achtung Lithium-Akkus	Atención, baterías de litio
+Akkus im Gerät	Baterías en el equipo
+Akkus beim Gerät	Baterías con el equipo
+Nur Akkus	Solo baterías
+Lithium-Akkus quer	Baterías de litio horizontal
+Akku-Kennzeichen UN 3481	Marca de baterías UN 3481
+Akku-Kennzeichen UN 3481 quer	Marca de baterías UN 3481 horizontal
+Nur mit roter Schraffur gültig	Solo válida con rayado rojo

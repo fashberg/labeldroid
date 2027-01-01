@@ -161,6 +161,7 @@
     <string name="font">Font</string>
     <string name="font_load">Load your own font (TTF/OTF)…</string>
     <string name="delete_saved">“%1$s” will be permanently deleted.</string>
+    <string name="cat_shipping">Shipping &amp; storage</string>
     <string name="cat_office">Office</string>
     <string name="cat_party">Celebrations</string>
     <string name="cat_personal">Personal</string>

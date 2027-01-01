@@ -160,6 +160,7 @@
     <string name="font">Schrift</string>
     <string name="font_load">Eigene Schrift laden (TTF/OTF) …</string>
     <string name="delete_saved">„%1$s“ wird endgültig gelöscht.</string>
+    <string name="cat_shipping">Versand &amp; Lager</string>
     <string name="cat_office">Büro</string>
     <string name="cat_party">Feier</string>
     <string name="cat_personal">Persönlich</string>

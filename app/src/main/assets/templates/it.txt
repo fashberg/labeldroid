@@ -419,3 +419,189 @@ Paket 1 von 1	Collo 1 di 1
 Grund der Rücksendung	Motivo del reso
 Vorsicht, zerbrechlich!	Attenzione, fragile!
 EXPRESS	EXPRESS
+Adressetikett groß	Etichetta indirizzo grande
+Artikelnr.	N. articolo
+Versandlabel mit Packliste	Etichetta di spedizione con lista
+Paket-Nr.	N. pacco
+Versandlabel zum Ausfüllen	Etichetta di spedizione da compilare
+Zustellung bis	Consegna entro
+Expressversand	Spedizione espressa
+SENDUNG IN TEILEN	PIÙ COLLI
+von	di
+Paket von mehreren	Pacco di più colli
+PALETTE	PALLET
+Kartons	Scatole
+Höhe	Altezza
+Palettennr.:	N. pallet:
+Palettenschein	Scheda pallet
+Nicht werfen	Non gettare
+Vorsicht Glas, Paket	Attenzione vetro, pacco
+Vor Nässe schützen	Teme l'umidità
+Handhabung	Movimentazione
+SCHWER	PESANTE
+Bitte zu zweit tragen	Trasportare in due
+Schweres Paket	Pacco pesante
+KÜHL LAGERN	CONSERVARE AL FRESCO
+Sofort auspacken	Disimballare subito
+Kühl lagern	Conservare al fresco
+ABHOLUNG	RITIRO
+Abholen bis	Ritirare entro
+Anzahl	Quantità
+Bezahlt	Pagato
+Ja	Sì
+Nein	No
+Auftragsnr.:	N. ordine:
+Zur Abholung	Da ritirare
+RÜCKSENDUNG	RESO
+Bestellnr.	N. ordine
+Passt nicht	Taglia sbagliata
+Gefällt nicht	Non mi piace
+Beschädigt	Danneggiato
+Falscher Artikel	Articolo sbagliato
+Anderer Grund	Altro motivo
+Ich möchte	Desidero
+Geld zurück	Rimborso
+Umtausch	Cambio
+Bemerkung	Note
+Rücksendeschein	Modulo di reso
+PACKLISTE	LISTA DI IMBALLAGGIO
+Packliste	Lista di imballaggio
+Höchstlast	Carico max.
+Lagerplatz groß	Ubicazione grande
+WARENEINGANG	ENTRATA MERCI
+Lieferant	Fornitore
+Charge	Lotto
+Lagerplatz	Ubicazione
+Vollständig	Completo
+Geprüft von	Controllato da
+Wareneingang	Entrata merci
+KOMMISSIONIERUNG	PRELIEVO
+Auftragsnr.	N. commessa
+Kunde	Cliente
+Gepackt von	Imballato da
+Kommissionierung	Lista di prelievo
+GESPERRT	BLOCCATO
+Nicht verwenden	Non utilizzare
+Ware gesperrt	Merce bloccata
+Beschreibung	Descrizione
+Artikelnr.:	N. articolo:
+Artikelkarton	Scatola articoli
+REPARATUR	RIPARAZIONE
+Seriennr.	N. di serie
+Fehler	Guasto
+Zubehör	Accessori
+Kostenvoranschlag	Preventivo
+Garantie	Garanzia
+Reparaturauftrag	Ordine di riparazione
+Schwer	Pesante
+Zuerst auspacken	Aprire per primo
+Umzugskarton mit Inhalt	Scatola trasloco con contenuto
+UMZUG	TRASLOCO
+Küche	Cucina
+Wohnzimmer	Soggiorno
+Schlafzimmer	Camera
+Badezimmer	Bagno
+Büro	Studio
+Flur	Corridoio
+Keller	Cantina
+Garage	Garage
+Dachboden	Soffitta
+Karton-Nr.	Scatola n.
+Umzugskarton zum Ankreuzen	Scatola trasloco con caselle
+VERMISST	SMARRITO
+Aussehen und Merkmale	Aspetto e segni particolari
+Zuletzt gesehen	Visto l'ultima volta
+Bitte anrufen	Si prega di chiamare
+Haustier vermisst	Animale smarrito
+Medikamentenplan	Piano dei farmaci
+Ab	Dal
+Mittel	Farmaco
+Früh	Mattina
+Mittag	Mezzogiorno
+Abend	Sera
+Nacht	Notte
+Putzplan	Turni di pulizia
+Bad	Bagno
+Staubsaugen	Aspirapolvere
+Wischen	Lavare i pavimenti
+Müll	Spazzatura
+Wäsche	Bucato
+Fenster	Finestre
+Einkaufsliste	Lista della spesa
+Sternesammler	Raccogli le stelle
+Meine Belohnung	Il mio premio
+Belohnungstafel	Tabella dei premi
+Anlass	Occasione
+Wann	Quando
+Wo	Dove
+Ort	Luogo
+Zusagen bis	Confermare entro
+Einladungskarte	Biglietto d'invito
+Getränke	Bevande
+Menükarte	Carta del menu
+Alles Gute zum Geburtstag	Buon compleanno
+Geburtstagskarte	Biglietto di compleanno
+Mein Wunschzettel	La mia lista dei desideri
+Wunschzettel	Lista dei desideri
+Weingut	Cantina
+Rebsorte und Lage	Vitigno e vigneto
+Weinetikett groß	Etichetta vino grande
+ÖFFNUNGSZEITEN	ORARI DI APERTURA
+geschlossen	chiuso
+Öffnungszeiten	Orari di apertura
+Versandlabel quer	Etichetta di spedizione orizzontale
+VORSICHT, ZERBRECHLICH!	ATTENZIONE, FRAGILE!
+Zerbrechlich quer	Fragile orizzontale
+Lagerplatz quer	Ubicazione orizzontale
+Umzugskarton quer	Scatola trasloco orizzontale
+Inventur	Inventario
+Soll	Previsto
+Ist	Contato
+Inventurliste	Lista inventario
+Wochenplan	Piano settimanale
+Woche	Settimana
+Stundenplan	Orario scolastico
+ZU VERKAUFEN	VENDESI
+Zu verkaufen	Vendesi
+Reserviert	Riservato
+für Name	per nome
+Vegetarisch	Vegetariano
+Vegan	Vegano
+Buffetschild	Cartello buffet
+Gültig bis	Valido fino al
+Gutschein groß	Buono grande
+Urkunde	Attestato
+Unterschrift	Firma
+und ein gutes neues Jahr	e felice anno nuovo
+Weihnachtskarte	Biglietto di Natale
+Portionen	Porzioni
+Minuten	Minuti
+Zutaten	Ingredienti
+Zubereitung	Preparazione
+Rezeptkarte	Scheda ricetta
+Gäste-WLAN	Wi-Fi ospiti
+Besprechung	Riunioni
+Bis	Fine
+Besprechungsraum	Sala riunioni
+Sicherungsplan	Elenco interruttori
+Verteiler	Quadro
+Patchfeld	Pannello patch
+Schrank	Armadio
+Ziel	Destinazione
+ACHTUNG	ATTENZIONE
+LITHIUM-IONEN-AKKUS	BATTERIE AGLI IONI DI LITIO
+Ersetzt nicht das rote Akku-Kennzeichen	Non sostituisce il marchio rosso per batterie
+Versandlabel Lithium-Akkus	Etichetta di spedizione, batterie al litio
+Hier rotes Akku-Kennzeichen aufkleben	Applicare qui il marchio rosso per batterie
+Lithium-Akkus mit Kennzeichenfeld	Batterie al litio, spazio per il marchio
+Nicht beschädigen oder quetschen	Non danneggiare né schiacciare
+Vor Hitze und Nässe schützen	Proteggere da calore e umidità
+Bei Schäden nicht befördern	Non trasportare se danneggiato
+Achtung Lithium-Akkus	Attenzione, batterie al litio
+Akkus im Gerät	Batterie nel dispositivo
+Akkus beim Gerät	Batterie con il dispositivo
+Nur Akkus	Solo batterie
+Lithium-Akkus quer	Batterie al litio, orizzontale
+Akku-Kennzeichen UN 3481	Marchio per batterie UN 3481
+Akku-Kennzeichen UN 3481 quer	Marchio per batterie UN 3481, orizzontale
+Nur mit roter Schraffur gültig	Valido solo con tratteggio rosso

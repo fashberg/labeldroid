@@ -419,3 +419,189 @@ Paket 1 von 1	Colis 1 sur 1
 Grund der Rücksendung	Motif du retour
 Vorsicht, zerbrechlich!	Attention, fragile !
 EXPRESS	EXPRESS
+Adressetikett groß	Grande étiquette d'adresse
+Artikelnr.	N° article
+Versandlabel mit Packliste	Étiquette d'envoi avec liste
+Paket-Nr.	N° de colis
+Versandlabel zum Ausfüllen	Étiquette d'envoi à remplir
+Zustellung bis	Livraison avant
+Expressversand	Envoi express
+SENDUNG IN TEILEN	ENVOI EN PLUSIEURS COLIS
+von	sur
+Paket von mehreren	Colis parmi plusieurs
+PALETTE	PALETTE
+Kartons	Cartons
+Höhe	Hauteur
+Palettennr.:	N° de palette :
+Palettenschein	Fiche palette
+Nicht werfen	Ne pas jeter
+Vorsicht Glas, Paket	Attention verre, colis
+Vor Nässe schützen	Craint l'humidité
+Handhabung	Manutention
+SCHWER	LOURD
+Bitte zu zweit tragen	À porter à deux
+Schweres Paket	Colis lourd
+KÜHL LAGERN	CONSERVER AU FRAIS
+Sofort auspacken	À déballer immédiatement
+Kühl lagern	Conserver au frais
+ABHOLUNG	RETRAIT
+Abholen bis	À retirer avant
+Anzahl	Nombre
+Bezahlt	Payé
+Ja	Oui
+Nein	Non
+Auftragsnr.:	N° de commande :
+Zur Abholung	À retirer
+RÜCKSENDUNG	RETOUR
+Bestellnr.	N° de commande
+Passt nicht	Mauvaise taille
+Gefällt nicht	Ne me plaît pas
+Beschädigt	Endommagé
+Falscher Artikel	Mauvais article
+Anderer Grund	Autre raison
+Ich möchte	Je souhaite
+Geld zurück	Remboursement
+Umtausch	Échange
+Bemerkung	Remarque
+Rücksendeschein	Bon de retour
+PACKLISTE	LISTE DE COLISAGE
+Packliste	Liste de colisage
+Höchstlast	Charge max.
+Lagerplatz groß	Grand emplacement de stock
+WARENEINGANG	RÉCEPTION
+Lieferant	Fournisseur
+Charge	Lot
+Lagerplatz	Emplacement
+Vollständig	Complet
+Geprüft von	Vérifié par
+Wareneingang	Réception de marchandises
+KOMMISSIONIERUNG	PRÉPARATION
+Auftragsnr.	N° d'ordre
+Kunde	Client
+Gepackt von	Emballé par
+Kommissionierung	Préparation de commande
+GESPERRT	BLOQUÉ
+Nicht verwenden	Ne pas utiliser
+Ware gesperrt	Marchandise bloquée
+Beschreibung	Description
+Artikelnr.:	N° d'article :
+Artikelkarton	Carton d'articles
+REPARATUR	RÉPARATION
+Seriennr.	N° de série
+Fehler	Panne
+Zubehör	Accessoires
+Kostenvoranschlag	Devis
+Garantie	Garantie
+Reparaturauftrag	Ordre de réparation
+Schwer	Lourd
+Zuerst auspacken	À déballer en premier
+Umzugskarton mit Inhalt	Carton de déménagement, contenu
+UMZUG	DÉMÉNAGEMENT
+Küche	Cuisine
+Wohnzimmer	Salon
+Schlafzimmer	Chambre
+Badezimmer	Salle de bains
+Büro	Bureau
+Flur	Entrée
+Keller	Cave
+Garage	Garage
+Dachboden	Grenier
+Karton-Nr.	Carton n°
+Umzugskarton zum Ankreuzen	Carton de déménagement à cocher
+VERMISST	PERDU
+Aussehen und Merkmale	Apparence et signes distinctifs
+Zuletzt gesehen	Vu pour la dernière fois
+Bitte anrufen	Merci d'appeler
+Haustier vermisst	Animal perdu
+Medikamentenplan	Plan de prise
+Ab	Dès le
+Mittel	Médicament
+Früh	Matin
+Mittag	Midi
+Abend	Soir
+Nacht	Nuit
+Putzplan	Planning de ménage
+Bad	Salle de bains
+Staubsaugen	Aspirateur
+Wischen	Serpillière
+Müll	Poubelles
+Wäsche	Lessive
+Fenster	Fenêtres
+Einkaufsliste	Liste de courses
+Sternesammler	Chasseur d'étoiles
+Meine Belohnung	Ma récompense
+Belohnungstafel	Tableau de récompenses
+Anlass	Occasion
+Wann	Quand
+Wo	Où
+Ort	Lieu
+Zusagen bis	Réponse avant le
+Einladungskarte	Carte d'invitation
+Getränke	Boissons
+Menükarte	Carte de menu
+Alles Gute zum Geburtstag	Joyeux anniversaire
+Geburtstagskarte	Carte d'anniversaire
+Mein Wunschzettel	Ma liste de souhaits
+Wunschzettel	Liste de souhaits
+Weingut	Domaine
+Rebsorte und Lage	Cépage et terroir
+Weinetikett groß	Grande étiquette de vin
+ÖFFNUNGSZEITEN	HORAIRES
+geschlossen	fermé
+Öffnungszeiten	Horaires d'ouverture
+Versandlabel quer	Étiquette d'envoi, paysage
+VORSICHT, ZERBRECHLICH!	ATTENTION, FRAGILE !
+Zerbrechlich quer	Fragile, paysage
+Lagerplatz quer	Emplacement, paysage
+Umzugskarton quer	Carton de déménagement, paysage
+Inventur	Inventaire
+Soll	Prévu
+Ist	Compté
+Inventurliste	Liste d'inventaire
+Wochenplan	Planning de la semaine
+Woche	Semaine
+Stundenplan	Emploi du temps
+ZU VERKAUFEN	À VENDRE
+Zu verkaufen	À vendre
+Reserviert	Réservé
+für Name	pour prénom
+Vegetarisch	Végétarien
+Vegan	Végan
+Buffetschild	Panneau de buffet
+Gültig bis	Valable jusqu'au
+Gutschein groß	Grand bon cadeau
+Urkunde	Certificat d'honneur
+Unterschrift	Signature
+und ein gutes neues Jahr	et bonne année
+Weihnachtskarte	Carte de Noël
+Portionen	Portions
+Minuten	Minutes
+Zutaten	Ingrédients
+Zubereitung	Préparation
+Rezeptkarte	Fiche recette
+Gäste-WLAN	Wi-Fi invités
+Besprechung	Réunions
+Bis	Fin
+Besprechungsraum	Salle de réunion
+Sicherungsplan	Plan des fusibles
+Verteiler	Tableau
+Patchfeld	Panneau de brassage
+Schrank	Armoire
+Ziel	Destination
+ACHTUNG	ATTENTION
+LITHIUM-IONEN-AKKUS	BATTERIES LITHIUM-ION
+Ersetzt nicht das rote Akku-Kennzeichen	Ne remplace pas la marque rouge pour batteries
+Versandlabel Lithium-Akkus	Étiquette d'envoi, batteries au lithium
+Hier rotes Akku-Kennzeichen aufkleben	Coller ici la marque rouge pour batteries
+Lithium-Akkus mit Kennzeichenfeld	Batteries au lithium, zone pour la marque
+Nicht beschädigen oder quetschen	Ne pas endommager ni écraser
+Vor Hitze und Nässe schützen	Protéger de la chaleur et de l'humidité
+Bei Schäden nicht befördern	Ne pas transporter si endommagé
+Achtung Lithium-Akkus	Attention, batteries au lithium
+Akkus im Gerät	Batteries dans l'appareil
+Akkus beim Gerät	Batteries avec l'appareil
+Nur Akkus	Batteries seules
+Lithium-Akkus quer	Batteries au lithium, paysage
+Akku-Kennzeichen UN 3481	Marque pour batteries UN 3481
+Akku-Kennzeichen UN 3481 quer	Marque pour batteries UN 3481, paysage
+Nur mit roter Schraffur gültig	Valable uniquement avec hachures rouges

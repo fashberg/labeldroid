@@ -111,7 +111,7 @@ fun LibraryDialog(vm: EditorViewModel, close: () -> Unit) {
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
                         FilterChip(category == null, { category = null }, { Text(stringResource(R.string.all)) })
-                        for (c in listOf(OWN) + Templates.CATEGORIES) FilterChip(category == c, { category = c }, { Text(stringResource(c)) })
+                        for (c in listOf(OWN) + Templates.CATEGORIES.filter { it != Templates.SHIPPING || isWide(mine.second) && !vm.templateRound }) FilterChip(category == c, { category = c }, { Text(stringResource(c)) })
                     }
                 }
                 val empty = when (page) {

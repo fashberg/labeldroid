@@ -160,6 +160,7 @@
     <string name="font">Czcionka</string>
     <string name="font_load">Wczytaj własną czcionkę (TTF/OTF)…</string>
     <string name="delete_saved">„%1$s” zostanie trwale usunięte.</string>
+    <string name="cat_shipping">Wysyłka i magazyn</string>
     <string name="cat_office">Biuro</string>
     <string name="cat_party">Uroczystości</string>
     <string name="cat_personal">Osobiste</string>

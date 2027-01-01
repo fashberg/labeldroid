@@ -160,6 +160,7 @@
     <string name="font">Police</string>
     <string name="font_load">Charger une police (TTF/OTF)…</string>
     <string name="delete_saved">« %1$s » sera supprimé définitivement.</string>
+    <string name="cat_shipping">Envois et stockage</string>
     <string name="cat_office">Bureau</string>
     <string name="cat_party">Fêtes</string>
     <string name="cat_personal">Personnel</string>

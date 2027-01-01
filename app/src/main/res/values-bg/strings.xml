@@ -160,6 +160,7 @@
     <string name="font">Шрифт</string>
     <string name="font_load">Зареждане на собствен шрифт (TTF/OTF)…</string>
     <string name="delete_saved">„%1$s“ ще бъде изтрито окончателно.</string>
+    <string name="cat_shipping">Доставка и склад</string>
     <string name="cat_office">Офис</string>
     <string name="cat_party">Празници</string>
     <string name="cat_personal">Лични</string>
