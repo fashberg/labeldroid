@@ -113,6 +113,7 @@
     <string name="label_size">Format d\'étiquette</string>
     <string name="length_mm">Longueur %1$s</string>
     <string name="width_mm">Largeur %1$s</string>
+    <string name="tape_width_mm">Largeur du ruban %1$s</string>
     <string name="margin">Marge</string>
     <string name="apply">Appliquer</string>
     <string name="cancel">Annuler</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Latéral</string>
     <string name="offset_y">Hauteur</string>
     <string name="copies">Copies</string>
+    <string name="blank_feed">Sur ruban continu, cette imprimante fait avancer environ %s de ruban vierge après chaque impression. L\'application ne peut pas l\'empêcher. Plusieurs copies sortent donc en une seule bande avec des lignes de coupe.</string>
+    <string name="darkness">Intensité d\'impression</string>
+    <string name="darkness_normal">%d (standard)</string>
     <string name="less">Moins</string>
     <string name="fine_tuning">Réglage fin</string>
     <string name="printing">Impression…</string>
     <string name="close">Fermer</string>
     <string name="label_empty">L\'étiquette est vide.</string>
     <string name="battery">Batterie %1$d %%</string>
+    <string name="hardware">Matériel</string>
+    <string name="serial_number">Numéro de série</string>
+    <string name="battery_label">Batterie</string>
+    <string name="battery_charging">%1$d %% (en charge)</string>
     <string name="loaded_is">Chargé : %1$s</string>
     <string name="roll_ask">Ce papier est-il chargé : %1$s ? L\'imprimante n\'indique pas le format.</string>
     <string name="roll_mismatch">Le papier ne correspond pas : %1$s est chargé, cette étiquette est prévue pour %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">À propos</string>
     <string name="tagline">Imprimer des étiquettes – hors ligne et open source</string>
     <string name="printer">Imprimante</string>
+    <string name="rename_printer">Renommer l\'imprimante</string>
     <string name="forget">Supprimer l\'imprimante</string>
     <string name="loaded_labels">Étiquettes chargées</string>
     <string name="not_set">Pas encore défini</string>

@@ -113,6 +113,7 @@
     <string name="label_size">Etikettstørrelse</string>
     <string name="length_mm">Lengde %1$s</string>
     <string name="width_mm">Bredde %1$s</string>
+    <string name="tape_width_mm">Tapebredde %1$s</string>
     <string name="margin">Marg</string>
     <string name="apply">Bruk</string>
     <string name="cancel">Avbryt</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Sideveis</string>
     <string name="offset_y">Høyde</string>
     <string name="copies">Kopier</string>
+    <string name="blank_feed">På løpende tape mater denne skriveren ut omtrent %s tom tape etter hver utskrift. Appen kan ikke hindre det. Flere kopier kommer derfor som én remse med klippelinjer.</string>
+    <string name="darkness">Utskriftsstyrke</string>
+    <string name="darkness_normal">%d (standard)</string>
     <string name="less">Mindre</string>
     <string name="fine_tuning">Finjustering</string>
     <string name="printing">Skriver ut…</string>
     <string name="close">Lukk</string>
     <string name="label_empty">Etiketten er tom.</string>
     <string name="battery">Batteri %1$d %%</string>
+    <string name="hardware">Maskinvare</string>
+    <string name="serial_number">Serienummer</string>
+    <string name="battery_label">Batteri</string>
+    <string name="battery_charging">%1$d %% (lader)</string>
     <string name="loaded_is">Satt inn: %1$s</string>
     <string name="roll_ask">Er dette papiret satt inn: %1$s? Skriveren oppgir ikke størrelsen.</string>
     <string name="roll_mismatch">Papiret passer ikke: %1$s er satt inn, etiketten er for %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Om</string>
     <string name="tagline">Skriv ut etiketter – offline og åpen kildekode</string>
     <string name="printer">Skriver</string>
+    <string name="rename_printer">Gi skriveren nytt navn</string>
     <string name="forget">Slett skriveren</string>
     <string name="loaded_labels">Etiketter i skriveren</string>
     <string name="not_set">Ikke angitt ennå</string>

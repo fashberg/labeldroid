@@ -114,6 +114,7 @@
     <string name="label_size">Label size</string>
     <string name="length_mm">Length %1$s</string>
     <string name="width_mm">Width %1$s</string>
+    <string name="tape_width_mm">Tape width %1$s</string>
     <string name="margin">Margin</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
@@ -130,12 +131,19 @@
     <string name="offset_x">Sideways</string>
     <string name="offset_y">Height</string>
     <string name="copies">Copies</string>
+    <string name="blank_feed">On continuous tape, this printer feeds about %s of blank tape after every print. The app cannot prevent that. Several copies therefore come out as one strip with cut lines.</string>
+    <string name="darkness">Print darkness</string>
+    <string name="darkness_normal">%d (default)</string>
     <string name="less">Less</string>
     <string name="fine_tuning">Fine-tuning</string>
     <string name="printing">Printing…</string>
     <string name="close">Close</string>
     <string name="label_empty">The label is empty.</string>
     <string name="battery">Battery %1$d%%</string>
+    <string name="hardware">Hardware</string>
+    <string name="serial_number">Serial number</string>
+    <string name="battery_label">Battery</string>
+    <string name="battery_charging">%1$d%% (charging)</string>
     <string name="loaded_is">Loaded: %1$s</string>
     <string name="roll_ask">Is this paper loaded: %1$s? The printer does not report the size.</string>
     <string name="roll_mismatch">Paper does not match: %1$s is loaded, this label is for %2$s.</string>
@@ -176,6 +184,7 @@
     <string name="about">About</string>
     <string name="tagline">Print labels – offline &amp; open source</string>
     <string name="printer">Printer</string>
+    <string name="rename_printer">Rename printer</string>
     <string name="forget">Delete printer</string>
     <string name="loaded_labels">Loaded labels</string>
     <string name="not_set">Not set yet</string>

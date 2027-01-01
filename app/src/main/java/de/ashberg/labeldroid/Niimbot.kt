@@ -25,7 +25,8 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     /** Die Modelle unterscheiden sich im Ablauf des Drucks; Namen wie in niimbluelib. */
     enum class Task { D11_V1, D110, B1, D110M_V4, B21_V1, B21_L2B }
 
-    data class Model(val name: String, val dpi: Int, val density: Int)
+    /** [density] ist die übliche Druckstärke; die Modelle mit 2 kennen drei Stufen, die mit 3 fünf. */
+    data class Model(val name: String, val dpi: Int, val density: Int) { val darkness get() = Darkness(1..2 * density - 1, density) }
 
     data class Details(val id: Int, val model: Model, val task: Task, val headDots: Int, val serial: String?, val battery: Int?,
         val firmware: Firmware.Version? = null, val hardware: Firmware.Version? = null)
@@ -157,14 +158,14 @@ class Niimbot(private val send: suspend (ByteArray) -> Unit) {
     // ---- Drucken ------------------------------------------------------------------------------
 
     /** [raster]: Zeilen zu [dots] Punkten bei 203 dpi, siehe [PrintEncoder.raster]. */
-    suspend fun print(raster: ByteArray, copies: Int, dots: Int = HEAD_DOTS, onProgress: (Float) -> Unit) {
+    suspend fun print(raster: ByteArray, copies: Int, dots: Int = HEAD_DOTS, density: Int? = null, onProgress: (Float) -> Unit) {
         val d = details ?: throw Failure(Failure.TIMEOUT)
         val image = image(raster, d.model.dpi, dots)
         val b21 = d.task == Task.B21_V1 || d.task == Task.B21_L2B
         val rows = rowPackets(image, if (b21) 0 else d.headDots, check = b21)
         pageIndex.value = 0
         try {
-            val density = suspend { ask(0x21, bytes(d.model.density), setOf(0x31)) }
+            val density = suspend { ask(0x21, bytes(d.model.darkness.of(density)), setOf(0x31)) }
             val label = suspend { ask(0x23, bytes(LABEL_WITH_GAPS), setOf(0x33)) }
             if (d.task == Task.D110M_V4) { label(); density() } else { density(); label() }
             ask(0x01, when (d.task) {

@@ -151,17 +151,20 @@ private fun PrinterSettings(vm: EditorViewModel, search: Boolean = false, connec
     val scroll = rememberScrollState()
     var nearby by remember { mutableIntStateOf(0) }
     var tuning by rememberSaveable { mutableStateOf(false) }
+    // Eingeklappt, damit die Suche darunter ohne Scrollen sichtbar bleibt.
+    var inside by rememberSaveable { mutableStateOf(false) }
     var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (search && !started) { started = true; withBluetooth { vm.startScan() } } }
     // Der Abschnitt steht unten; mit jedem Treffer wird die Seite länger. Beim Aufklappen soll sie stehen bleiben.
-    if (search && !tuning) LaunchedEffect(nearby, scroll.maxValue) {
+    if (search && !tuning && !inside) LaunchedEffect(nearby, scroll.maxValue) {
         if (nearby > 0 && scroll.maxValue != Int.MAX_VALUE) scroll.animateScrollTo(minOf(nearby, scroll.maxValue))
     }
     FullScreen(stringResource(R.string.printer_settings), dismiss) {
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(16.dp), Arrangement.spacedBy(8.dp)) {
             Heading(R.string.printer)
-            CurrentPrinter(vm, withBluetooth, { picked = it.address })
-            if (vm.device != null && !vm.printing) TextButton({ vm.forgetPrinter() }) { Text(stringResource(R.string.forget)) }
+            CurrentPrinter(vm, withBluetooth, { picked = it.address }, full = true) {
+                if (vm.device != null && !vm.printing) TextButton({ vm.forgetPrinter() }) { Text(stringResource(R.string.forget)) }
+            }
             HorizontalDivider()
 
             Heading(R.string.loaded_labels)
@@ -182,18 +185,19 @@ private fun PrinterSettings(vm: EditorViewModel, search: Boolean = false, connec
             }
             HorizontalDivider()
 
-            if (vm.device?.nelko == true) {
-                NelkoSettings(vm)
-                HorizontalDivider()
-            }
-            if (vm.device?.niimbot == true) {
-                DeviceSettings(vm)
-                HorizontalDivider()
-                var firmware by rememberSaveable { mutableStateOf(false) }
-                Heading(R.string.firmware)
-                Text(stringResource(R.string.fw_short), style = MaterialTheme.typography.bodySmall)
-                OutlinedButton({ vm.printError = null; firmware = true }, enabled = !vm.printing) { Text(stringResource(R.string.fw_open)) }
-                if (firmware) FirmwareDialog(vm) { firmware = false }
+            val nelko = vm.device?.nelko == true
+            val niimbot = vm.device?.niimbot == true
+            if (nelko || niimbot) {
+                FoldHeading(R.string.settings, inside) { inside = !inside }
+                if (inside && nelko) NelkoSettings(vm)
+                if (inside && niimbot) {
+                    DeviceSettings(vm)
+                    var firmware by rememberSaveable { mutableStateOf(false) }
+                    Heading(R.string.firmware)
+                    Text(stringResource(R.string.fw_short), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton({ vm.printError = null; firmware = true }, enabled = !vm.printing) { Text(stringResource(R.string.fw_open)) }
+                    if (firmware) FirmwareDialog(vm) { firmware = false }
+                }
                 HorizontalDivider()
             }
 

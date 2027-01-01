@@ -1,5 +1,7 @@
-New in 1.17.1:
-• 56 new templates for shipping labels around 4 × 6 in, portrait and landscape: shipping, storage, lists, cards
+New in 1.17.2:
+• Set the print darkness in the print dialog, remembered per printer (not for the D30)
+• Rename printers: pen in the printer settings
+• Printer settings show firmware, hardware, serial number and battery level
+• 56 templates for shipping labels around 4 × 6 in, portrait and landscape
 • Notices and mark for lithium batteries (printed in black; the rules require red hatching)
-• New category "Shipping & storage"
-• No more giant texts on large labels
+• P21 on continuous tape: copies as one strip, saves tape

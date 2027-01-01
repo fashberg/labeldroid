@@ -5,7 +5,9 @@ import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -31,21 +33,31 @@ class PrintersTest {
             assertEquals(listOf(a.address), vm.printers.map { it.address })
             assertEquals(50 to 14, vm.roll); assertEquals(9, vm.feed)
 
-            main { vm.setPrintOptions(x = 3); vm.choose(b) }
+            main { vm.setPrintOptions(x = 3); vm.chooseDensity(7); vm.choose(b) }
+            assertNull(vm.density)
             assertNull(vm.roll); assertEquals(5, vm.feed); assertEquals(0, vm.offsetX)
             main { vm.chooseRoll(Paper(40, 12)); vm.choose(c) }
             main { vm.chooseRoll(Paper(60, 12, endless = true)); vm.choose(a) }
             assertEquals(50 to 14, vm.roll); assertEquals(false, vm.rollEndless); assertEquals(3, vm.offsetX); assertEquals(9, vm.feed)
             assertEquals("D30 (44:01)", vm.printerName(a)); assertEquals("D110-TEST", vm.printerName(b))
 
+            main { vm.renamePrinter(a, "  Küche ") }
+            assertEquals("Küche", vm.printerName(a)); assertEquals("D30", vm.device?.name)
+
             // Neustart der App.
             main { vm.disconnect() }
             vm = model()
-            assertEquals(a.address, vm.device?.address); assertEquals(3, vm.printers.size); assertEquals(50 to 14, vm.roll)
+            assertEquals(7, vm.density); assertEquals(a.address, vm.device?.address); assertEquals(3, vm.printers.size); assertEquals(50 to 14, vm.roll)
             assertEquals(40 to 12, vm.paperOf(b)?.let { it.lengthMm to it.tapeMm }); assertEquals(true, vm.paperOf(c)?.endless)
+
+            assertEquals("Küche", vm.printerName(a))
+            main { vm.renamePrinter(a, " ") }
+            assertEquals("D30 (44:01)", vm.printerName(a)); assertFalse(vm.renamed(a))
+            main { vm.renamePrinter(a, "Büro") }
 
             // Vergessen betrifft nur den einen.
             main { vm.forgetPrinter() }
+            assertFalse(vm.renamed(a)); assertTrue(prefs.all.keys.none { it == "alias@${a.address}" })
             assertEquals(2, vm.printers.size); assertNull(vm.paperOf(a)); assertEquals(vm.paperOf(vm.device), vm.rollPaper)
             main { vm.disconnect() }
         } finally {

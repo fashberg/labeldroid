@@ -947,9 +947,21 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         for (k in listOf("rollE", "rollA", "rollR", "wasEndless")) if (prefs.contains(k)) putBoolean(own(k, d), prefs.getBoolean(k, false))
     }
 
-    /** Baugleiche Drucker melden denselben Namen, dann hilft das Ende der Adresse. */
+    /** Selbst vergebene Namen nach Adresse. [Found.name] bleibt der Gerätename, denn an ihm hängt das Modell. */
+    private var aliases by mutableStateOf(printers.mapNotNull { p -> prefs.getString(own("alias", p), null)?.let { p.address to it } }.toMap())
+
+    fun renamed(d: Found) = d.address in aliases
+
+    /** Ein leerer Name oder der Gerätename stellt den ursprünglichen wieder her. */
+    fun renamePrinter(d: Found, name: String) {
+        val n = name.trim().take(40).takeIf { it.isNotEmpty() && it != d.name }
+        aliases = if (n == null) aliases - d.address else aliases + (d.address to n)
+        prefs.edit { if (n == null) remove(own("alias", d)) else putString(own("alias", d), n) }
+    }
+
+    /** Der eigene Name, sonst der des Geräts. Baugleiche Drucker melden denselben, dann hilft das Ende der Adresse. */
     fun printerName(d: Found) =
-        if (printers.any { it.name == d.name && it.address != d.address }) "${d.name} (${d.address.takeLast(5)})" else d.name
+        aliases[d.address] ?: if (printers.any { it.name == d.name && it.address != d.address }) "${d.name} (${d.address.takeLast(5)})" else d.name
 
     /** Zuletzt eingelegtes Papier eines Druckers. */
     fun paperOf(d: Found?): Paper? = prefs.getInt(own("rollL", d), 0).takeIf { it > 0 }?.let {
@@ -1055,6 +1067,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     fun chooseFeed(mm: Int) { feed = mm; prefs.edit { putInt(own("feed"), mm) } }
+
+    /** Gewählte Druckstärke des Druckers, null = die übliche. */
+    var density by mutableStateOf(storedDensity())
+        private set
+    private fun storedDensity() = prefs.getInt(own("density"), 0).takeIf { it > 0 }
+
+    fun chooseDensity(level: Int?) { density = level; prefs.edit { if (level == null) remove(own("density")) else putInt(own("density"), level) } }
 
     /** Ein Code ragt über den Rand des runden Etiketts und wäre nicht lesbar. */
     val cutCode get() = doc.round && doc.elements.any { (it.kind == Kind.QR || it.kind == Kind.BARCODE) && !Layout.inOval(it.box, doc) }
@@ -1219,6 +1238,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         loadTuning()
         rollPaper = paperOf(d)
         feed = prefs.getInt(own("feed"), 5)
+        density = storedDensity()
         prefs.edit { if (d == null) { remove("addr"); remove("name") } else { putString("addr", d.address); putString("name", d.name) } }
     }
 
@@ -1261,7 +1281,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         disconnect()
         reported.remove(d.address)
         storePrinters(printers.filter { it.address != d.address })
-        prefs.edit { for (k in listOf("rollL", "rollT", "rollE", "rollA", "feed", "wasEndless")) remove(own(k, d)) }
+        renamePrinter(d, "")
+        prefs.edit { for (k in listOf("rollL", "rollT", "rollE", "rollA", "feed", "wasEndless", "density")) remove(own(k, d)) }
         select(printers.firstOrNull())
     }
 
@@ -1381,12 +1402,27 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 // Bei Etiketten mit Lücken nur nötig, um einen früheren Endlosdruck zurückzunehmen.
                 val mode = if (!d.phomemo) printed.endless else if (printed.endless) true else if (prefs.getBoolean(own("wasEndless"), false)) false else null
                 if (mode == true && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), true) }
-                pages.forEachIndexed { i, page ->
+                // Der P21 schiebt auf Endlosband nach jedem Druck rund 3 bis 4 cm leer nach: alles in möglichst wenigen langen Drucken.
+                if (d.blankFeed && printed.endless && pages.size * copies > 1) {
+                    val head = d.row(printed.tapeMm)
+                    val images = pages.map { renderer.raster(it, rotate180, offsetX, offsetY, skew, 0, head, d.shift) }.flatMap { r -> List(copies) { r } }
+                    val tail = feed * DOTS_PER_MM
+                    val rows = images.map { it.size / (head / 8) }
+                    if (rows.max() + tail > d.maxRows) throw java.io.IOException(str(R.string.too_long, Units.length(d.maxRows / DOTS_PER_MM)))
+                    val strips = Nelko.strips(rows, minOf(Nelko.STRIP, d.maxRows) - tail)
+                    var from = 0
+                    strips.forEachIndexed { i, n ->
+                        printer.print(d, Nelko.strip(images.subList(from, from + n), tail), 1, mode, printed.tapeMm, density) { progress = (i + it) / strips.size }
+                        // Gleiche Kopien zählen wie sonst als eine Seite, fertig mit der letzten.
+                        repeat((from + n) / copies - from / copies) { onDone() }
+                        from += n
+                    }
+                } else pages.forEachIndexed { i, page ->
                     // NIIMBOT und TSPL bekommen das Bild in Etikettbreite, die anderen immer in Kopfbreite.
                     val head = d.row(page.tapeMm)
                     val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0, head, d.shift)
                     if (data.size / (head / 8) > d.maxRows) throw java.io.IOException(str(R.string.too_long, Units.length(d.maxRows / DOTS_PER_MM)))
-                    printer.print(d, data, copies, mode, page.tapeMm) { progress = (i + it) / pages.size }
+                    printer.print(d, data, copies, mode, page.tapeMm, density) { progress = (i + it) / pages.size }
                     if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), false) }
                     onDone()
                 }
@@ -1406,6 +1442,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     var settingsBusy by mutableStateOf(false)
         private set
+
+    /** Wartet, bis der Ladestand neu gelesen ist; läuft auch zu Ende, wenn der Aufrufer verschwindet. */
+    suspend fun refreshBattery() { if (!printing) viewModelScope.launch { printer.refreshBattery() }.join() }
 
     fun printerSettings(change: (suspend (Niimbot) -> Unit)? = null) = setPrinter(change != null) { printer.settings(change) }
     fun nelkoSettings(change: suspend (Nelko) -> Unit) = setPrinter(true) { printer.nelkoSettings(change) }

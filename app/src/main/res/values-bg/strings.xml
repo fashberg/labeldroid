@@ -113,6 +113,7 @@
     <string name="label_size">Размер на етикета</string>
     <string name="length_mm">Дължина в %1$s</string>
     <string name="width_mm">Ширина в %1$s</string>
+    <string name="tape_width_mm">Ширина на лентата (%1$s)</string>
     <string name="margin">Поле</string>
     <string name="apply">Прилагане</string>
     <string name="cancel">Отказ</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Встрани</string>
     <string name="offset_y">Височина</string>
     <string name="copies">Копия</string>
+    <string name="blank_feed">При непрекъсната лента този принтер подава около %s празна лента след всеки печат. Приложението не може да го предотврати. Затова няколко копия излизат като една лента с линии за рязане.</string>
+    <string name="darkness">Плътност на печата</string>
+    <string name="darkness_normal">%d (стандартно)</string>
     <string name="less">По-малко</string>
     <string name="fine_tuning">Фина настройка</string>
     <string name="printing">Печата се…</string>
     <string name="close">Затваряне</string>
     <string name="label_empty">Етикетът е празен.</string>
     <string name="battery">Батерия %1$d%%</string>
+    <string name="hardware">Хардуер</string>
+    <string name="serial_number">Сериен номер</string>
+    <string name="battery_label">Батерия</string>
+    <string name="battery_charging">%1$d %% (зарежда се)</string>
     <string name="loaded_is">Заредено: %1$s</string>
     <string name="roll_ask">Тази хартия ли е заредена: %1$s? Принтерът не съобщава размера.</string>
     <string name="roll_mismatch">Хартията не съответства: заредено е %1$s, а този етикет е за %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Информация</string>
     <string name="tagline">Печат на етикети – офлайн и с отворен код</string>
     <string name="printer">Принтер</string>
+    <string name="rename_printer">Преименуване на принтера</string>
     <string name="forget">Изтриване на принтера</string>
     <string name="loaded_labels">Заредени етикети</string>
     <string name="not_set">Още не е зададено</string>

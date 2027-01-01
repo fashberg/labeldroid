@@ -160,7 +160,7 @@ fun SizeDialog(vm: EditorViewModel, title: String, paper: Paper, marginDots: Int
                         label = { Text(stringResource(label, Units.sign)) }, isError = !ok, supportingText = { Text("${Units.number(range.first)}–${Units.number(range.last)}") }, singleLine = true, keyboardOptions = num)
                     if (target.wide) number(tape, R.string.width_mm, t != null, tapes) { tape = it }
                     if (!endless || !auto) number(length, R.string.length_mm, l != null, lengths) { length = it }
-                    if (!target.wide) number(tape, R.string.width_mm, t != null, tapes) { tape = it }
+                    if (!target.wide) number(tape, R.string.tape_width_mm, t != null, tapes) { tape = it }
                 }
             }
             if (own) Fold(R.string.margin, edge, { edge = it }) {

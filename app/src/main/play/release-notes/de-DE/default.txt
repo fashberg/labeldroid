@@ -1,5 +1,7 @@
-Neu in 1.17.1:
-• 56 neue Vorlagen für Versandetiketten um 102 × 152 mm, hoch und quer: Versand, Lager, Listen, Karten
+Neu in 1.17.2:
+• Druckstärke im Druckdialog einstellbar, je Drucker gespeichert (nicht beim D30)
+• Drucker umbenennen: Stift in den Druckereinstellungen
+• Druckereinstellungen zeigen Firmware, Hardware, Seriennummer und Akkustand
+• 56 Vorlagen für Versandetiketten um 102 × 152 mm, hoch und quer
 • Hinweise und Kennzeichen für Lithium-Akkus (schwarz gedruckt; vorgeschrieben ist eine rote Schraffur)
-• Neue Kategorie „Versand & Lager“
-• Keine riesigen Texte mehr auf großen Etiketten
+• P21 auf Endlosband: Kopien als ein Streifen, spart Band

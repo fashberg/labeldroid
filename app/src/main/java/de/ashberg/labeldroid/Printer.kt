@@ -34,6 +34,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.UUID
 
+/** Einstellbare Druckstärke: Stufen und die übliche. */
+data class Darkness(val range: IntRange, val normal: Int) { fun of(wanted: Int?) = (wanted ?: normal).coerceIn(range) }
+
 data class Found(val address: String, val name: String, val rssi: Int) {
     companion object {
         /** Modelle mit gleichem Protokoll: D30, D30S, D35, Q30, Q30S. */
@@ -51,6 +54,9 @@ data class Found(val address: String, val name: String, val rssi: Int) {
         /** Versanddrucker, die Text-Kommandos (TSPL) verstehen. Der D450BT meldet sich mit seiner Seriennummer, etwa „Q356E…“. */
         private val TSPL = Regex("^(((Phomemo|ETIKEZ|Omezizy)[ _-]?)?(PM[ _-]?241|D450|D520|PL[ _-]?50E)([ _-]?BT)?([ _-].*)?|Q356[A-Z0-9]{5,})$", RegexOption.IGNORE_CASE)
         private val M421 = Regex("^(Phomemo[ _-]?)?M-?421([ _-].*)?$", RegexOption.IGNORE_CASE)
+        private val SERIAL_NAME = Regex("^Q\\d{3}[A-Z0-9]{5,}$", RegexOption.IGNORE_CASE)
+        /** NIIMBOT-Modelle mit fünf Stufen der Druckstärke, die übrigen haben drei. */
+        private val FIVE_STEPS = Regex("^(B.*|D11[ _]?(H|PRO)([ _-].*)?|D110[ _]?M([ _-].*)?)$", RegexOption.IGNORE_CASE)
         fun isCompatible(name: String) = MODELS.matches(name.trim()) || M_SERIES.matches(name.trim()) || BROAD.matches(name.trim()) || TSPL.matches(name.trim()) || M421.matches(name.trim()) || isNiimbot(name) || isNelko(name)
     }
 
@@ -80,6 +86,12 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     val endless get() = !niimbot
     val niimbot get() = isNiimbot(name)
     val nelko get() = isNelko(name)
+    /** Der P21 schiebt auf Endlosband nach jedem Druck leeres Band nach, mit keinem Kommando abzustellen; der P22 soll es nicht tun. */
+    val blankFeed get() = nelko && !name.contains("P22", ignoreCase = true)
+    /** Manche Phomemo melden sich unter ihrer Seriennummer, etwa „Q356E…“. */
+    val serial get() = name.trim().takeIf { SERIAL_NAME.matches(it) }
+    /** Druckstärke, soweit am Namen erkennbar; null = kein Kommando dafür bekannt (D30). Genauer weiß es [Niimbot.Model]. */
+    val darkness get() = if (nelko) Nelko.DARKNESS else if (mSeries) PrintEncoder.DARKNESS else if (niimbot) (if (FIVE_STEPS.matches(name.trim())) 3 else 2).let { Darkness(1..2 * it - 1, it) } else null
     /** Phomemo D30 und Verwandte, ohne die M-Serie. */
     val phomemo get() = !niimbot && !nelko && !mSeries
 }
@@ -123,7 +135,9 @@ class Printer(private val ctx: Context) {
         /** Eingelegte Rolle, bei NIIMBOT und Nelko. */
         val roll: Niimbot.Roll? = null, val niimbot: Niimbot.Details? = null,
         /** Erst nach [settings] bekannt. */
-        val settings: Niimbot.Settings? = null, val nelko: Nelko.Config? = null)
+        val settings: Niimbot.Settings? = null, val nelko: Nelko.Config? = null,
+        /** Hardware-Version, bei NIIMBOT und Nelko. */
+        val hardware: String? = null, val charging: Boolean? = null)
 
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
@@ -278,7 +292,7 @@ class Printer(private val ctx: Context) {
         val s = niimbotSession(device, attempts)
         val i = s.niimbot!!.details!!
         live = s
-        info.value = Info(battery = i.battery, firmware = i.firmware?.toString(), serial = i.serial, status = true, niimbot = i)
+        info.value = Info(battery = i.battery, firmware = i.firmware?.toString(), serial = i.serial, status = true, niimbot = i, hardware = i.hardware?.toString())
         state.value = State.CONNECTED
         val roll = s.niimbot.roll()
         info.update { it.copy(roll = roll) }
@@ -320,7 +334,7 @@ class Printer(private val ctx: Context) {
             val battery = n.battery()
             val label = n.label()
             live = s
-            info.value = Info(battery = battery, firmware = config.firmware, status = true, nelko = config).with(label)
+            info.value = Info(battery = battery, firmware = config.firmware, status = true, nelko = config, hardware = config.hardware, charging = n.charging).with(label)
             state.value = State.CONNECTED
             return s
         } catch (e: Throwable) {
@@ -391,6 +405,18 @@ class Printer(private val ctx: Context) {
         try {
             val roll = n.roll()
             if (live === s) info.update { it.copy(roll = roll) }
+        } catch (_: IOException) { /* Der nächste Druck verbindet neu. */ }
+    }
+
+    /** Fragt den Ladestand neu ab; ohne Antwort bleibt der alte stehen. */
+    suspend fun refreshBattery() = mutex.withLock {
+        val s = live ?: return@withLock
+        try {
+            val n = s.nelko
+            if (n != null || s.niimbot != null) {
+                val b = n?.battery() ?: s.niimbot?.battery()
+                if (live === s && b != null) info.update { it.copy(battery = b, charging = n?.charging) }
+            } else if (s.status) query(s, 0x08)
         } catch (_: IOException) { /* Der nächste Druck verbindet neu. */ }
     }
 
@@ -477,9 +503,9 @@ class Printer(private val ctx: Context) {
 
     /**
      * [raster] kommt von [PrintEncoder.raster]. [endless] stellt die Papierart um; null lässt sie, wie sie ist. Die Kommandos sind vom M110 bekannt (0a = Lücken,
-     * 0b = endlos), die Original-App schickt 0a auch an den D30.
+     * 0b = endlos), die Original-App schickt 0a auch an den D30. [density]: Druckstärke, null = die übliche.
      */
-    suspend fun print(d: Found, raster: ByteArray, copies: Int, endless: Boolean?, tapeMm: Int, onProgress: (Float) -> Unit) = mutex.withLock {
+    suspend fun print(d: Found, raster: ByteArray, copies: Int, endless: Boolean?, tapeMm: Int, density: Int? = null, onProgress: (Float) -> Unit) = mutex.withLock {
         if (d.niimbot && endless == true) throw IOException(ctx.getString(R.string.no_endless))
         var s = live?.takeIf { it.address == d.address } ?: open(d, 3)
         try {
@@ -487,7 +513,7 @@ class Printer(private val ctx: Context) {
                 // War eine alte Verbindung unbemerkt tot, wird einmal neu verbunden.
                 val battery = try { s.niimbot.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
                 info.update { it.copy(battery = battery) }
-                try { s.niimbot!!.print(raster, copies, Niimbot.columns(tapeMm), onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
+                try { s.niimbot!!.print(raster, copies, Niimbot.columns(tapeMm), density, onProgress) } catch (e: Niimbot.Failure) { throw translate(e) }
                 // Der Druck ist fertig; scheitert nur noch das Nachlesen des Zählers, ist das kein Fehler.
                 if (info.value.roll?.barcode != null) runCatching { s.niimbot.tag() }.getOrNull()?.let { t ->
                     info.update { it.copy(roll = t.copy(size = it.roll?.size)) }
@@ -495,16 +521,16 @@ class Printer(private val ctx: Context) {
                 currentCoroutineContext().ensureActive()
             } else if (s.nelko != null) {
                 val battery = try { s.nelko.battery() } catch (_: IOException) { s = open(d, 3); info.value.battery }
-                info.update { it.copy(battery = battery) }
-                try { s.nelko!!.print(raster, tapeMm, endless == true, copies, onProgress) }
+                info.update { it.copy(battery = battery, charging = s.nelko?.charging) }
+                try { s.nelko!!.print(raster, tapeMm, endless == true, copies, density, onProgress) }
                 catch (e: Nelko.Failure) { throw translate(e) }
                 catch (e: IOException) { throw silent(e) }
             } else {
                 s = checkPaper(s, d)
                 val row = d.row(tapeMm) / 8
                 trace { "print ${d.name}: $row bytes x ${raster.size / row} rows, black ${raster.sumOf { Integer.bitCount(it.toInt() and 0xFF) }}, tape $tapeMm, endless $endless, status ${s.status}, chunk ${s.chunk}" }
-                if (d.tspl) send(s, PrintEncoder.tspl(raster, endless == true, row, tapeMm), copies, onProgress, d)
-                else if (d.wide) send(s, PrintEncoder.m110(raster, endless == true, row), copies, onProgress, d)
+                if (d.tspl) send(s, PrintEncoder.tspl(raster, endless == true, row, tapeMm, PrintEncoder.DARKNESS.of(density)), copies, onProgress, d)
+                else if (d.wide) send(s, PrintEncoder.m110(raster, endless == true, row, PrintEncoder.DARKNESS.of(density)), copies, onProgress, d)
                 else {
                     if (endless != null) query(s, if (endless) 0x0b else 0x0a)
                     send(s, PrintEncoder.d30(raster), copies, onProgress, d)

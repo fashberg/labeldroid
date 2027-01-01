@@ -113,6 +113,7 @@
     <string name="label_size">Etikettstorlek</string>
     <string name="length_mm">Längd %1$s</string>
     <string name="width_mm">Bredd %1$s</string>
+    <string name="tape_width_mm">Tejpbredd %1$s</string>
     <string name="margin">Marginal</string>
     <string name="apply">Använd</string>
     <string name="cancel">Avbryt</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">I sidled</string>
     <string name="offset_y">Höjd</string>
     <string name="copies">Kopior</string>
+    <string name="blank_feed">På löpande tejp matar skrivaren fram ungefär %s tom tejp efter varje utskrift. Appen kan inte förhindra det. Flera kopior skrivs därför ut som en remsa med klipplinjer.</string>
+    <string name="darkness">Utskriftens svärta</string>
+    <string name="darkness_normal">%d (standard)</string>
     <string name="less">Mindre</string>
     <string name="fine_tuning">Finjustering</string>
     <string name="printing">Skriver ut…</string>
     <string name="close">Stäng</string>
     <string name="label_empty">Etiketten är tom.</string>
     <string name="battery">Batteri %1$d %%</string>
+    <string name="hardware">Hårdvara</string>
+    <string name="serial_number">Serienummer</string>
+    <string name="battery_label">Batteri</string>
+    <string name="battery_charging">%1$d %% (laddar)</string>
     <string name="loaded_is">Isatt: %1$s</string>
     <string name="roll_ask">Är det här papperet isatt: %1$s? Skrivaren meddelar inte storleken.</string>
     <string name="roll_mismatch">Papperet passar inte: %1$s är isatt, etiketten är för %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Om</string>
     <string name="tagline">Skriv ut etiketter – offline &amp; öppen källkod</string>
     <string name="printer">Skrivare</string>
+    <string name="rename_printer">Byt namn på skrivaren</string>
     <string name="forget">Ta bort skrivaren</string>
     <string name="loaded_labels">Isatta etiketter</string>
     <string name="not_set">Inte angivet än</string>

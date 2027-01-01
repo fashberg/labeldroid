@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /** Kurzname der Papiergröße. */
 @Composable
@@ -75,7 +76,7 @@ fun OpeningDialog(vm: EditorViewModel) {
 
 /** Verbindung und Meldungen des Druckers in einer Zeile. */
 @Composable
-fun printerStatus(vm: EditorViewModel): String {
+fun printerStatus(vm: EditorViewModel, battery: Boolean = true): String {
     val state by vm.printer.state.collectAsState()
     val info by vm.printer.info.collectAsState()
     return listOfNotNull(
@@ -84,7 +85,7 @@ fun printerStatus(vm: EditorViewModel): String {
             Printer.State.CONNECTING -> R.string.connecting
             Printer.State.DISCONNECTED -> R.string.disconnected
         }),
-        info.battery?.let { stringResource(R.string.battery, it) },
+        info.battery?.takeIf { battery }?.let { stringResource(R.string.battery, it) },
         info.paper?.let { stringResource(if (it) R.string.paper_ok else R.string.paper_out) },
         info.roll?.let { r -> r.left?.let { stringResource(R.string.labels_left, it, r.total) } },
     ).joinToString(" · ")
@@ -335,21 +336,58 @@ private fun PrinterName(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit
     }
 }
 
-/** Gewählter Drucker mit Zustand; [action] steht rechts daneben. */
+/** Eigener Name für [d]; leer gilt wieder der Gerätename. */
 @Composable
-fun CurrentPrinter(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, onPick: (Found) -> Unit = {}, action: @Composable () -> Unit = {}) {
+private fun RenamePrinter(vm: EditorViewModel, d: Found, close: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(vm.printerName(d)) }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.rename_printer)) },
+        text = { OutlinedTextField(name, { name = it.take(40) }, label = { Text(stringResource(R.string.name)) }, placeholder = { Text(d.name) }, singleLine = true) },
+        confirmButton = { TextButton({ vm.renamePrinter(d, name); close() }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Gewählter Drucker mit Zustand; [action] steht rechts daneben. [full]: mit allem, was der Drucker über sich meldet. */
+@Composable
+fun CurrentPrinter(vm: EditorViewModel, withBluetooth: (() -> Unit) -> Unit, onPick: (Found) -> Unit = {}, full: Boolean = false, action: @Composable () -> Unit = {}) {
     val info by vm.printer.info.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            PrinterName(vm, withBluetooth, onPick = onPick)
+            if (full) Row(verticalAlignment = Alignment.CenterVertically) {
+                var rename by rememberSaveable { mutableStateOf(false) }
+                Box(Modifier.weight(1f, fill = false)) { PrinterName(vm, withBluetooth, onPick = onPick) }
+                vm.device?.let { d ->
+                    IconButton({ rename = true }) { Icon(Icons.Default.Edit, stringResource(R.string.rename_printer), Modifier.size(20.dp)) }
+                    if (rename) RenamePrinter(vm, d) { rename = false }
+                }
+            } else PrinterName(vm, withBluetooth, onPick = onPick)
             vm.device?.let {
-                Text(listOfNotNull(it.address, info.serial?.takeIf { n -> n.isNotEmpty() }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                info.firmware?.let { v -> Text("${stringResource(R.string.firmware)}: $v", style = MaterialTheme.typography.bodySmall) }
-                Text(printerStatus(vm), style = MaterialTheme.typography.bodySmall)
+                Text(listOfNotNull(it.name.takeIf { _ -> full && vm.renamed(it) }, it.address, info.serial?.takeIf { n -> n.isNotEmpty() && !full }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                if (!full) info.firmware?.let { v -> Text("${stringResource(R.string.firmware)}: $v", style = MaterialTheme.typography.bodySmall) }
+                Text(printerStatus(vm, battery = !full), style = MaterialTheme.typography.bodySmall)
             }
         }
         action()
     }
+    val d = vm.device
+    if (full && d != null) {
+        val state by vm.printer.state.collectAsState()
+        LaunchedEffect(state) { while (state == Printer.State.CONNECTED) { vm.refreshBattery(); delay(30_000) } }
+        DeviceInfo(d, info)
+    }
+}
+
+/** Versionen, Seriennummer und Ladestand; was der Drucker nicht meldet, steht als Strich da. */
+@Composable
+fun DeviceInfo(d: Found, info: Printer.Info) = Column {
+    val battery = info.battery?.let { if (info.charging == true) stringResource(R.string.battery_charging, it) else "$it %" }
+    for ((label, value) in listOf(R.string.firmware to info.firmware, R.string.hardware to info.hardware, R.string.serial_number to (info.serial?.takeIf { it.isNotEmpty() } ?: d.serial), R.string.battery_label to battery))
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text(value ?: "–", style = MaterialTheme.typography.bodyMedium)
+        }
 }
 
 /** Gewählter Drucker und Suche in einem, für den Druckdialog. */
@@ -467,11 +505,13 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
                 PrinterPicker(vm, withBluetooth)
                 HorizontalDivider()
                 PrintChecks(vm)
+                if (vm.device?.blankFeed == true && vm.doc.endless) Text(stringResource(R.string.blank_feed, Units.length(30)), style = MaterialTheme.typography.bodySmall)
                 Stepper(stringResource(R.string.copies), copies, 1..50) { copies = it }
                 val counters = if (vm.printing) emptyList() else vm.doc.elements.flatMap { e -> Fields.find(e.text) }
                     .filter { it.type == Fields.Type.COUNTER && Fields.valid(it) }.map { it.value }.distinct()
                 for (v in counters) Text(stringResource(R.string.counter_prints,
                     if (copies == 1) v else "$v – ${Fields.expand("{counter:$v}", step = copies - 1)}"), style = MaterialTheme.typography.bodySmall)
+                DarknessStepper(vm)
                 TextButton({ options = !options }) { Text(if (options) stringResource(R.string.less) else stringResource(R.string.fine_tuning)) }
                 if (options) PrintTuning(vm)
                 PrintStatus(vm)
@@ -488,6 +528,15 @@ fun PrintDialog(vm: EditorViewModel, close: () -> Unit) {
             else TextButton(dismiss) { Text(stringResource(R.string.close)) }
         },
     )
+}
+
+/** Druckstärke; fehlt bei Druckern ohne bekanntes Kommando. */
+@Composable
+private fun DarknessStepper(vm: EditorViewModel) {
+    val info by vm.printer.info.collectAsState()
+    val d = info.niimbot?.takeIf { vm.device?.niimbot == true }?.model?.darkness ?: vm.device?.darkness ?: return
+    val normal = stringResource(R.string.darkness_normal, d.normal)
+    Stepper(stringResource(R.string.darkness), d.of(vm.density), d.range, { if (it == d.normal) normal else "$it" }) { vm.chooseDensity(it.takeIf { v -> v != d.normal }) }
 }
 
 /** Hinweise, die den Druck sperren: falsche Etikettmaße und unausgefüllte Vorlagenfelder. */

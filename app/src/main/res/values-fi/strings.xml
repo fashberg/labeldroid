@@ -113,6 +113,7 @@
     <string name="label_size">Tarran koko</string>
     <string name="length_mm">Pituus %1$s</string>
     <string name="width_mm">Leveys %1$s</string>
+    <string name="tape_width_mm">Nauhan leveys %1$s</string>
     <string name="margin">Marginaali</string>
     <string name="apply">Käytä</string>
     <string name="cancel">Peruuta</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Sivusuunta</string>
     <string name="offset_y">Korkeus</string>
     <string name="copies">Kopiot</string>
+    <string name="blank_feed">Jatkuvalla nauhalla tämä tulostin syöttää jokaisen tulosteen jälkeen noin %s tyhjää nauhaa. Sovellus ei voi estää sitä. Siksi useat kopiot tulostuvat yhtenä liuskana, jossa on leikkausviivat.</string>
+    <string name="darkness">Tulostuksen tummuus</string>
+    <string name="darkness_normal">%d (oletus)</string>
     <string name="less">Vähemmän</string>
     <string name="fine_tuning">Hienosäätö</string>
     <string name="printing">Tulostetaan…</string>
     <string name="close">Sulje</string>
     <string name="label_empty">Tarra on tyhjä.</string>
     <string name="battery">Akku %1$d %%</string>
+    <string name="hardware">Laitteisto</string>
+    <string name="serial_number">Sarjanumero</string>
+    <string name="battery_label">Akku</string>
+    <string name="battery_charging">%1$d %% (latautuu)</string>
     <string name="loaded_is">Ladattuna: %1$s</string>
     <string name="roll_ask">Onko tämä paperi ladattuna: %1$s? Tulostin ei ilmoita kokoa.</string>
     <string name="roll_mismatch">Paperi ei täsmää. Ladattuna: %1$s, tarra vaatii: %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Tietoja</string>
     <string name="tagline">Tulosta tarroja – offline &amp; avoin lähdekoodi</string>
     <string name="printer">Tulostin</string>
+    <string name="rename_printer">Nimeä tulostin uudelleen</string>
     <string name="forget">Poista tulostin</string>
     <string name="loaded_labels">Ladatut tarrat</string>
     <string name="not_set">Ei vielä asetettu</string>

@@ -17,7 +17,7 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
     class Failure(val status: Int) : IOException("Status $status")
 
     /** Gespeichert im Drucker. [timer]: 0 nie, 1 = 15, 2 = 30, 3 = 60 Minuten. */
-    data class Config(val firmware: String, val timer: Int, val beep: Boolean)
+    data class Config(val firmware: String, val timer: Int, val beep: Boolean, val hardware: String? = null)
 
     /** Statusbyte und NFC-Chip der Rolle; ohne lesbaren Chip ist [code] null. Maße (Länge, Breite) und Lücke in mm;
      * bei Endlosband steht nur die Breite in [tape]. */
@@ -48,10 +48,14 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
         return a.drop(name.length + 1).map { it.toInt() and 0xFF }
     }
 
-    suspend fun config() = ask("CONFIG", 10).let { c -> Config("${c[5]}.${c[6]}.${c[7]}", c[8], c[9] != 0) }
+    suspend fun config() = ask("CONFIG", 10).let { c -> Config("${c[5]}.${c[6]}.${c[7]}", c[8], c[9] != 0, "${c[2]}.${c[3]}.${c[4]}") }
+
+    /** Ob der Akku gerade lädt; Stand der letzten Frage nach [battery]. Beim Laden meldet der Drucker immer 99 %. */
+    var charging: Boolean? = null
+        private set
 
     /** Ladung in Prozent, als zwei Dezimalziffern übertragen. */
-    suspend fun battery() = ask("BATTERY", 2)[0].let { (it shr 4) * 10 + (it and 15) }.takeIf { it <= 100 }
+    suspend fun battery() = ask("BATTERY", 2).also { charging = it[1] == 1 }[0].let { (it shr 4) * 10 + (it and 15) }.takeIf { it <= 100 }
 
     /** Firmware 4.2.14 antwortet nur mit Zeilenende, anders als dokumentiert. */
     suspend fun label(): Label = parse(ask(byteArrayOf(0x1b, 0x21, 0x6f) + CRLF, 16))
@@ -60,10 +64,10 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
     suspend fun setTimer(step: Int) = write("TIMER ".toByteArray() + step.toByte() + CRLF)
 
     /** [raster] kommt von [PrintEncoder.raster]; [tapeMm] ist die Breite des Etiketts. */
-    suspend fun print(raster: ByteArray, tapeMm: Int, endless: Boolean, copies: Int, onProgress: (Float) -> Unit) {
+    suspend fun print(raster: ByteArray, tapeMm: Int, endless: Boolean, copies: Int, density: Int? = null, onProgress: (Float) -> Unit) {
         val label = ready(4000)
         val gap = if (endless) 0 else label.gap ?: DEFAULT_GAP
-        val job = job(raster, tapeMm, gap, copies)
+        val job = job(raster, tapeMm, gap, copies, DARKNESS.of(density))
         for (i in job.indices step chunk) {
             write(job.copyOfRange(i, minOf(i + chunk, job.size)))
             delay(PACE)
@@ -116,16 +120,36 @@ class Nelko(private val chunk: Int = CHUNK, private val write: suspend (ByteArra
         const val DISCARDED = -1
         /** Lücke der Originalrollen, falls der Chip nichts dazu sagt. */
         const val DEFAULT_GAP = 5
+        val DARKNESS = Darkness(1..15, 15)
         private val CRLF = "\r\n".toByteArray()
 
         /** Vorschub oder Druck läuft noch. */
         fun busy(status: Int) = status == 0x02 || status == 0x20
 
         /** Ein Druckauftrag. Gesetzte Punkte sind dort 0, hier 1. */
-        fun job(raster: ByteArray, tapeMm: Int, gap: Int, copies: Int): ByteArray {
+        fun job(raster: ByteArray, tapeMm: Int, gap: Int, copies: Int, density: Int = DARKNESS.normal): ByteArray {
             val rows = raster.size / ROW_BYTES
-            val head = "\r\nSIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm\r\nGAP $gap mm,0 mm\r\nDIRECTION 1,1\r\nDENSITY 15\r\nCLS\r\nBITMAP 0,0,$ROW_BYTES,$rows,1,"
+            val head = "\r\nSIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm\r\nGAP $gap mm,0 mm\r\nDIRECTION 1,1\r\nDENSITY $density\r\nCLS\r\nBITMAP 0,0,$ROW_BYTES,$rows,1,"
             return head.toByteArray() + ByteArray(raster.size) { raster[it].toInt().inv().toByte() } + "\r\nPRINT $copies\r\n".toByteArray()
+        }
+
+        /** So lang (Zeilen) darf ein zusammengefasster Druck werden: wie das längste einzelne Etikett. */
+        const val STRIP = 200 * DOTS_PER_MM
+
+        /** Verteilt Druckbilder mit je [rows] Zeilen der Reihe nach auf möglichst lange Streifen; liefert je Streifen die Anzahl. */
+        fun strips(rows: List<Int>, limit: Int = STRIP): List<Int> {
+            val out = ArrayList<Int>()
+            var used = 0
+            for (r in rows) {
+                if (out.isNotEmpty() && used + 1 + r <= limit) { out[out.lastIndex]++; used += 1 + r } else { out += 1; used = r }
+            }
+            return out
+        }
+
+        /** Ein Streifen aus mehreren Druckbildern, dazwischen eine gepunktete Schnittlinie, am Ende [tail] leere Zeilen. */
+        fun strip(pages: List<ByteArray>, tail: Int): ByteArray {
+            val cut = ByteArray(ROW_BYTES) { 0xCC.toByte() }
+            return pages.reduce { a, b -> a + cut + b } + ByteArray(tail * ROW_BYTES)
         }
 
         fun parse(a: ByteArray): Label {

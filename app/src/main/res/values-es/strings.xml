@@ -113,6 +113,7 @@
     <string name="label_size">Tamaño de etiqueta</string>
     <string name="length_mm">Largo (%1$s)</string>
     <string name="width_mm">Ancho (%1$s)</string>
+    <string name="tape_width_mm">Ancho de cinta (%1$s)</string>
     <string name="margin">Margen</string>
     <string name="apply">Aplicar</string>
     <string name="cancel">Cancelar</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Lateral</string>
     <string name="offset_y">Altura</string>
     <string name="copies">Copias</string>
+    <string name="blank_feed">Con cinta continua, esta impresora avanza unos %s de cinta vacía después de cada impresión. La aplicación no puede evitarlo. Por eso, varias copias salen en una sola tira con líneas de corte.</string>
+    <string name="darkness">Intensidad de impresión</string>
+    <string name="darkness_normal">%d (estándar)</string>
     <string name="less">Menos</string>
     <string name="fine_tuning">Ajuste fino</string>
     <string name="printing">Imprimiendo…</string>
     <string name="close">Cerrar</string>
     <string name="label_empty">La etiqueta está vacía.</string>
     <string name="battery">Batería: %1$d %%</string>
+    <string name="hardware">Hardware</string>
+    <string name="serial_number">Número de serie</string>
+    <string name="battery_label">Batería</string>
+    <string name="battery_charging">%1$d %% (cargando)</string>
     <string name="loaded_is">Papel cargado: %1$s</string>
     <string name="roll_ask">¿Está cargado este papel: %1$s? La impresora no indica el tamaño.</string>
     <string name="roll_mismatch">El papel no coincide: está cargado %1$s y esta etiqueta es para %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Información</string>
     <string name="tagline">Imprime etiquetas: sin conexión y código abierto</string>
     <string name="printer">Impresora</string>
+    <string name="rename_printer">Cambiar nombre de la impresora</string>
     <string name="forget">Eliminar impresora</string>
     <string name="loaded_labels">Etiquetas cargadas</string>
     <string name="not_set">Sin definir</string>

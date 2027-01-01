@@ -47,7 +47,7 @@ class PrinterListTest {
     }
 
     private fun click(text: String) {
-        fun find(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? = if (n == null || n.text?.toString() == text) n else
+        fun find(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? = if (n == null || n.text?.toString() == text || n.contentDescription?.toString() == text) n else
             (0 until n.childCount).firstNotNullOfOrNull { find(n.getChild(it)) }
         await(text) { find(root()) != null }
         var n = find(root())
@@ -81,6 +81,33 @@ class PrinterListTest {
         ins.runOnMainSync { a.setContent { MaterialTheme { Surface { Column { PrinterList(vm, listOf(known, new), withBluetooth = {}) } } } } }
         val want = listOf("D30", "${known.address} · -50 dBm", "Connect", "D110-TEST", "New", "${new.address} · -60 dBm", "Add")
         await("$want") { seen() == want }
+    }
+
+    @Test fun deviceInfoIsAlwaysComplete() = run { a, _ ->
+        fun show(d: Found, i: Printer.Info) = ins.runOnMainSync { a.setContent { MaterialTheme { Surface { Column { DeviceInfo(d, i) } } } } }
+        show(Found("", "P21", 0), Printer.Info(battery = 99, firmware = "4.2.14", hardware = "0.0.3", charging = true))
+        listOf("Firmware", "4.2.14", "Hardware", "0.0.3", "Serial number", "–", "Battery", "99% (charging)").let { want -> await("$want") { seen() == want } }
+        show(Found("", "Q356E12B3456789", 0), Printer.Info())
+        listOf("Firmware", "–", "Hardware", "–", "Serial number", "Q356E12B3456789", "Battery", "–").let { want -> await("$want") { seen() == want } }
+    }
+
+    @Test fun darknessInPrintDialog() = run { a, vm ->
+        ins.runOnMainSync { vm.choose(Found("00:11:22:33:44:05", "P21", 0)); vm.disconnect(); a.setContent { MaterialTheme { Surface { PrintDialog(vm) {} } } } }
+        await("Standard") { "Print darkness" in seen() && "15 (default)" in seen() }
+        ins.runOnMainSync { vm.chooseDensity(8) }
+        await("8") { "8" in seen() }; shot("darkness")
+        // Hinweis auf den Leervorschub: nur P21 mit Endlosband.
+        fun hint() = seen().any { "of blank tape" in it }
+        assertTrue("Lücken", !hint())
+        ins.runOnMainSync { vm.chooseRoll(Paper(40, 12, endless = true)); vm.adaptToRoll() }
+        await("Endlosband") { hint() }; shot("blank-feed")
+        ins.runOnMainSync { vm.choose(Found("00:11:22:33:44:07", "P22", 0)); vm.disconnect() }
+        await("P22") { !hint() }
+        // Für den D30 ist kein Kommando bekannt.
+        ins.runOnMainSync { vm.choose(known); vm.disconnect() }
+        await("D30") { "Print darkness" !in seen() }
+        ins.runOnMainSync { vm.choose(Found("00:11:22:33:44:05", "P21", 0)); vm.disconnect() }
+        await("gemerkt") { "8" in seen() }
     }
 
     @Test fun chipSizeCanBeOverriddenAndRestored() = run { a, vm ->
@@ -151,7 +178,13 @@ class PrinterListTest {
             click("Fine-tuning"); await("Zugeklappt") { "Rotate by 180°" !in seen() && "Add" in seen() }
             click("Add")
             await("Auswahl") { vm.device?.address == new.address }
-            assertTrue("Visible printers" in seen())
+            // Die Angaben zum Drucker kommen oben dazu; die Seite rollt zur Suche nach.
+            await("Suche bleibt offen") { "Visible printers" in seen() }
+            shot("printer-info")
+            click("Rename printer"); await("Dialog") { "Save" in seen() }; click("Save"); await("Dialog zu") { "Save" !in seen() }
+            assertTrue("eingeklappt", "Sound and power" !in seen())
+            click("Settings"); await("Einstellungen") { "Sound and power" in seen() && "Flash firmware …" in seen() }
+            click("Settings"); await("wieder zu") { "Sound and power" !in seen() }
             ins.runOnMainSync { vm.printer.state.value = Printer.State.CONNECTED }
             await("Startseite") { "New label" in seen() && "Visible printers" !in seen() }
             shot("printer-home")

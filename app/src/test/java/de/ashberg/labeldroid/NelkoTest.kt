@@ -35,7 +35,7 @@ class NelkoTest {
     @Test fun readsPrinter() = runBlocking {
         for (chunk in listOf(1, 7, 20)) {
             val n = Fake(mutableListOf(roll), chunk).printer
-            assertEquals(Nelko.Config("4.2.4", 1, true), n.config())
+            assertEquals(Nelko.Config("4.2.4", 1, true, "0.0.3"), n.config())
             assertEquals(87, n.battery())
             assertEquals(Nelko.Label(0, "011203000301121215280F0E", false, 40 to 14), n.label())
         }
@@ -82,6 +82,16 @@ class NelkoTest {
         for (e in all) assertEquals(Nelko.DISCARDED, (e as Nelko.Failure).status)
     }
 
+    @Test fun endlessStrips() {
+        assertEquals(listOf(5), Nelko.strips(List(5) { 120 }))
+        assertEquals(listOf(4, 4, 2), Nelko.strips(List(10) { 399 }))
+        assertEquals(listOf(1, 1), Nelko.strips(listOf(1600, 10)))
+        assertEquals(listOf(1, 2), Nelko.strips(listOf(2000, 10, 10)))
+        val a = ByteArray(24) { 1 }; val b = ByteArray(12) { 2 }
+        assertArrayEquals(a + ByteArray(12) { 0xCC.toByte() } + b + ByteArray(36), Nelko.strip(listOf(a, b), 3))
+        assertArrayEquals(a, Nelko.strip(listOf(a), 0))
+    }
+
     @Test fun settings() = runBlocking {
         val f = Fake(mutableListOf(roll))
         f.printer.setBeep(true); f.printer.setTimer(3)
@@ -99,6 +109,7 @@ class NelkoTest {
     @Test fun names() {
         for (n in listOf("P21", "P22", "Nelko P21", "P21-1234")) assertTrue(n, Found("", n, 0).nelko && Found.isCompatible(n))
         for (n in listOf("P210", "XP21", "P2", "D110")) assertFalse(n, Found.isNelko(n))
+        assertTrue(Found("", "Nelko P21", 0).blankFeed); assertFalse(Found("", "P22", 0).blankFeed); assertFalse(Found("", "D30", 0).blankFeed)
         assertTrue(Found("", "D30", 0).phomemo)
     }
 }

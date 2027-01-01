@@ -98,6 +98,19 @@ class WideTest {
         assertEquals(480, r.size); assertTrue(row.take(9).all { it.toInt() == 0 }); assertTrue(row.drop(9).take(30).all { it == 0xff.toByte() }); assertTrue(row.drop(39).all { it.toInt() == 0 })
     }
 
+    @Test fun darkness() {
+        fun of(n: String) = Found("", n, 0).darkness
+        for (n in listOf("M110", "M220", "M421", "D450BT", "PM-241-BT")) assertEquals(n, Darkness(1..15, 10), of(n))
+        assertEquals(Darkness(1..15, 15), of("P21")); assertEquals(null, of("D30"))
+        for (n in listOf("D110-G123", "D11-G123", "D11S-1", "D101-1", "D110")) assertEquals(n, Darkness(1..3, 2), of(n))
+        for (n in listOf("D110_M-G123", "D11_H-G1", "D11_PRO-1", "B1-G1", "B21", "B21_C2B-1")) assertEquals(n, Darkness(1..5, 3), of(n))
+        assertEquals(listOf("Q356E12B3456789", null, null), listOf("Q356E12B3456789", "D450BT", "P21").map { Found("", it, 0).serial })
+        assertEquals(listOf(2, 1, 3), listOf(null, 0, 9).map { Darkness(1..3, 2).of(it) })
+        assertEquals(listOf(0x1b, 0x4e, 4, 15), PrintEncoder.m110(ByteArray(48), false, density = 15).setup[1].map { it.toInt() })
+        assertEquals("DENSITY 3\r\n", String(PrintEncoder.tspl(ByteArray(100), false, 100, 100, 3).setup[2]))
+        assertTrue("DENSITY 7\r\n" in String(Nelko.job(ByteArray(12), 12, 5, 1, 7), Charsets.ISO_8859_1))
+    }
+
     @Test fun phomemoCommands() {
         fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
         val j = PrintEncoder.m110(ByteArray(48 * 300), false)

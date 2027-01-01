@@ -113,6 +113,7 @@
     <string name="label_size">Formato etichetta</string>
     <string name="length_mm">Lunghezza (%1$s)</string>
     <string name="width_mm">Larghezza (%1$s)</string>
+    <string name="tape_width_mm">Larghezza nastro (%1$s)</string>
     <string name="margin">Margine</string>
     <string name="apply">Applica</string>
     <string name="cancel">Annulla</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Laterale</string>
     <string name="offset_y">Altezza</string>
     <string name="copies">Copie</string>
+    <string name="blank_feed">Con il nastro continuo questa stampante fa avanzare circa %s di nastro vuoto dopo ogni stampa. L\'app non può impedirlo. Più copie escono quindi come un\'unica striscia con linee di taglio.</string>
+    <string name="darkness">Intensità di stampa</string>
+    <string name="darkness_normal">%d (standard)</string>
     <string name="less">Meno</string>
     <string name="fine_tuning">Regolazione fine</string>
     <string name="printing">Stampa in corso…</string>
     <string name="close">Chiudi</string>
     <string name="label_empty">L\'etichetta è vuota.</string>
     <string name="battery">Batteria: %1$d%%</string>
+    <string name="hardware">Hardware</string>
+    <string name="serial_number">Numero di serie</string>
+    <string name="battery_label">Batteria</string>
+    <string name="battery_charging">%1$d%% (in carica)</string>
     <string name="loaded_is">Carta inserita: %1$s</string>
     <string name="roll_ask">È inserita questa carta: %1$s? La stampante non comunica il formato.</string>
     <string name="roll_mismatch">La carta non corrisponde: è inserita %1$s, questa etichetta è per %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Informazioni</string>
     <string name="tagline">Stampa etichette – offline e open source</string>
     <string name="printer">Stampante</string>
+    <string name="rename_printer">Rinomina stampante</string>
     <string name="forget">Elimina stampante</string>
     <string name="loaded_labels">Etichette inserite</string>
     <string name="not_set">Non ancora impostato</string>

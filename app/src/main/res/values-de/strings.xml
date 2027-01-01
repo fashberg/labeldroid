@@ -113,6 +113,7 @@
     <string name="label_size">Etikettgröße</string>
     <string name="length_mm">Länge %1$s</string>
     <string name="width_mm">Breite %1$s</string>
+    <string name="tape_width_mm">Bandbreite %1$s</string>
     <string name="margin">Rand</string>
     <string name="apply">Übernehmen</string>
     <string name="cancel">Abbrechen</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Seitlich</string>
     <string name="offset_y">Höhe</string>
     <string name="copies">Kopien</string>
+    <string name="blank_feed">Auf Endlosband schiebt dieser Drucker nach jedem Druck etwa %s leeres Band nach. Die App kann das nicht verhindern. Mehrere Kopien kommen deshalb als ein Streifen mit Schnittlinien.</string>
+    <string name="darkness">Druckstärke</string>
+    <string name="darkness_normal">%d (Standard)</string>
     <string name="less">Weniger</string>
     <string name="fine_tuning">Feinabstimmung</string>
     <string name="printing">Druckt …</string>
     <string name="close">Schließen</string>
     <string name="label_empty">Das Etikett ist leer.</string>
     <string name="battery">Akku %1$d %%</string>
+    <string name="hardware">Hardware</string>
+    <string name="serial_number">Seriennummer</string>
+    <string name="battery_label">Akku</string>
+    <string name="battery_charging">%1$d %% (lädt)</string>
     <string name="loaded_is">Eingelegt: %1$s</string>
     <string name="roll_ask">Ist dieses Papier eingelegt: %1$s? Der Drucker meldet die Größe nicht.</string>
     <string name="roll_mismatch">Papier passt nicht: Eingelegt ist %1$s, dieses Etikett ist für %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Über</string>
     <string name="tagline">Etiketten drucken – offline &amp; Open Source</string>
     <string name="printer">Drucker</string>
+    <string name="rename_printer">Drucker umbenennen</string>
     <string name="forget">Drucker löschen</string>
     <string name="loaded_labels">Eingelegte Etiketten</string>
     <string name="not_set">Noch nicht festgelegt</string>

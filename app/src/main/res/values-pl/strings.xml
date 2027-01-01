@@ -113,6 +113,7 @@
     <string name="label_size">Rozmiar etykiety</string>
     <string name="length_mm">Długość %1$s</string>
     <string name="width_mm">Szerokość %1$s</string>
+    <string name="tape_width_mm">Szerokość taśmy %1$s</string>
     <string name="margin">Margines</string>
     <string name="apply">Zastosuj</string>
     <string name="cancel">Anuluj</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">W bok</string>
     <string name="offset_y">Wysokość</string>
     <string name="copies">Kopie</string>
+    <string name="blank_feed">Na taśmie ciągłej ta drukarka po każdym wydruku wysuwa około %s pustej taśmy. Aplikacja nie może temu zapobiec. Dlatego kilka kopii drukuje się jako jeden pasek z liniami cięcia.</string>
+    <string name="darkness">Intensywność druku</string>
+    <string name="darkness_normal">%d (domyślnie)</string>
     <string name="less">Mniej</string>
     <string name="fine_tuning">Dostrajanie</string>
     <string name="printing">Drukowanie…</string>
     <string name="close">Zamknij</string>
     <string name="label_empty">Etykieta jest pusta.</string>
     <string name="battery">Bateria %1$d%%</string>
+    <string name="hardware">Sprzęt</string>
+    <string name="serial_number">Numer seryjny</string>
+    <string name="battery_label">Bateria</string>
+    <string name="battery_charging">%1$d%% (ładowanie)</string>
     <string name="loaded_is">Włożono: %1$s</string>
     <string name="roll_ask">Czy włożono ten papier: %1$s? Drukarka nie podaje rozmiaru.</string>
     <string name="roll_mismatch">Papier nie pasuje: włożono %1$s, a ta etykieta jest na %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">O aplikacji</string>
     <string name="tagline">Drukuj etykiety – offline i open source</string>
     <string name="printer">Drukarka</string>
+    <string name="rename_printer">Zmień nazwę drukarki</string>
     <string name="forget">Usuń drukarkę</string>
     <string name="loaded_labels">Włożone etykiety</string>
     <string name="not_set">Jeszcze nie ustawiono</string>

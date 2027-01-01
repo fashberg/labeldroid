@@ -113,6 +113,7 @@
     <string name="label_size">Veličina naljepnice</string>
     <string name="length_mm">Duljina u %1$s</string>
     <string name="width_mm">Širina u %1$s</string>
+    <string name="tape_width_mm">Širina trake (%1$s)</string>
     <string name="margin">Margina</string>
     <string name="apply">Primijeni</string>
     <string name="cancel">Odustani</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Bočno</string>
     <string name="offset_y">Visina</string>
     <string name="copies">Kopije</string>
+    <string name="blank_feed">Na beskonačnoj traci ovaj pisač nakon svakog ispisa izbaci oko %s prazne trake. Aplikacija to ne može spriječiti. Zato se više kopija ispisuje kao jedna traka s linijama za rezanje.</string>
+    <string name="darkness">Jačina ispisa</string>
+    <string name="darkness_normal">%d (zadano)</string>
     <string name="less">Manje</string>
     <string name="fine_tuning">Fino podešavanje</string>
     <string name="printing">Ispisivanje…</string>
     <string name="close">Zatvori</string>
     <string name="label_empty">Naljepnica je prazna.</string>
     <string name="battery">Baterija %1$d%%</string>
+    <string name="hardware">Hardver</string>
+    <string name="serial_number">Serijski broj</string>
+    <string name="battery_label">Baterija</string>
+    <string name="battery_charging">%1$d %% (puni se)</string>
     <string name="loaded_is">Umetnuto: %1$s</string>
     <string name="roll_ask">Je li umetnut ovaj papir: %1$s? Pisač ne javlja veličinu.</string>
     <string name="roll_mismatch">Papir ne odgovara: umetnuto je %1$s, a ova je naljepnica za %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">O aplikaciji</string>
     <string name="tagline">Ispis naljepnica – offline i otvoreni kod</string>
     <string name="printer">Pisač</string>
+    <string name="rename_printer">Preimenuj pisač</string>
     <string name="forget">Izbriši pisač</string>
     <string name="loaded_labels">Umetnute naljepnice</string>
     <string name="not_set">Još nije postavljeno</string>

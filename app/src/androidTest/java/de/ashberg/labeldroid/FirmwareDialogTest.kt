@@ -79,6 +79,8 @@ class FirmwareDialogTest {
             ins.runOnMainSync { vm = ViewModelProvider(a)[EditorViewModel::class.java] }
             // Beide Wege führen zu den Druckereinstellungen; hier über das allgemeine Menü.
             click(ctx.getString(R.string.settings)); click(ctx.getString(R.string.printer_settings))
+            // Ton, Abschaltzeit und Firmware stehen dort im eingeklappten Untermenü.
+            reach(ctx.getString(R.string.forget)); click(ctx.getString(R.string.settings))
             reach(ctx.getString(R.string.device_connect))
             val fake = Printer.Info(status = true, niimbot = Niimbot.Details(2304, Niimbot.Model("D110", 203, 2), Niimbot.Task.D110, 0, null, 100),
                 settings = Niimbot.Settings(true, false, 4))

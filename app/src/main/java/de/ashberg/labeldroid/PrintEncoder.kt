@@ -7,6 +7,9 @@ import kotlin.math.roundToInt
  * Das Etikett läuft längs durch den Drucker, daher wird das Bild um 90° im Uhrzeigersinn gedreht.
  */
 object PrintEncoder {
+    /** Druckstärke von M-Serie und TSPL-Druckern. */
+    val DARKNESS = Darkness(1..15, 10)
+
     /**
      * [skew] gleicht einen schief stehenden Druckkopf aus: So viele Punkte rückt die obere Etikettkante gegenüber der
      * unteren nach rechts (negativ: nach links). Waagerechte Linien bleiben dabei waagerecht.
@@ -51,8 +54,8 @@ object PrintEncoder {
      * Kommandos von M110, M120 und M220: Tempo, Schwärzung, Papierart (0a = Lücken, 0b = endlos), Bild, Abschluss. Nach den Angaben von
      * pyphomemo (MIT, https://github.com/mkuhlmann/pyphomemo). Ohne die Pausen verwirft der Drucker den Auftrag.
      */
-    fun m110(raster: ByteArray, endless: Boolean, rowBytes: Int = WIDE_DOTS / 8) = Job(
-        listOf(byteArrayOf(0x1b, 0x4e, 0x0d, 5), byteArrayOf(0x1b, 0x4e, 0x04, 10), byteArrayOf(0x1f, 0x11, if (endless) 0x0b else 0x0a)),
+    fun m110(raster: ByteArray, endless: Boolean, rowBytes: Int = WIDE_DOTS / 8, density: Int = DARKNESS.normal) = Job(
+        listOf(byteArrayOf(0x1b, 0x4e, 0x0d, 5), byteArrayOf(0x1b, 0x4e, 0x04, density.toByte()), byteArrayOf(0x1f, 0x11, if (endless) 0x0b else 0x0a)),
         image(raster, rowBytes), raster,
         byteArrayOf(0x1f, 0xf0.toByte(), 0x05, 0x00, 0x1f, 0xf0.toByte(), 0x03, 0x00), 300, raster.size / rowBytes,
     )
@@ -61,11 +64,11 @@ object PrintEncoder {
      * Auftrag in TSPL für PM-241, D450, D520 und PL50E: Maße, Lücke, Schwärzung, Tempo, Bild. Hier steht 0 für Schwarz. DIRECTION muss 0 bleiben,
      * sonst bringt der PM-241 die Spalten durcheinander.
      */
-    fun tspl(raster: ByteArray, endless: Boolean, rowBytes: Int, tapeMm: Int): Job {
+    fun tspl(raster: ByteArray, endless: Boolean, rowBytes: Int, tapeMm: Int, density: Int = DARKNESS.normal): Job {
         val rows = raster.size / rowBytes
         fun line(s: String) = "$s\r\n".toByteArray(Charsets.US_ASCII)
         return Job(
-            listOf("SIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm", "GAP ${if (endless) 0 else 3} mm,0 mm", "DENSITY 10", "SPEED 4", "DIRECTION 0", "CLS").map(::line),
+            listOf("SIZE $tapeMm mm,${(rows + DOTS_PER_MM - 1) / DOTS_PER_MM} mm", "GAP ${if (endless) 0 else 3} mm,0 mm", "DENSITY $density", "SPEED 4", "DIRECTION 0", "CLS").map(::line),
             "BITMAP 0,0,$rowBytes,$rows,0,".toByteArray(Charsets.US_ASCII), ByteArray(raster.size) { raster[it].toInt().inv().toByte() }, line("\r\nPRINT 1"), 0, rows,
         )
     }

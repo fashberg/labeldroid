@@ -113,6 +113,7 @@
     <string name="label_size">Címkeméret</string>
     <string name="length_mm">Hossz (%1$s)</string>
     <string name="width_mm">Szélesség (%1$s)</string>
+    <string name="tape_width_mm">Szalagszélesség (%1$s)</string>
     <string name="margin">Margó</string>
     <string name="apply">Alkalmaz</string>
     <string name="cancel">Mégse</string>
@@ -129,12 +130,19 @@
     <string name="offset_x">Oldalirány</string>
     <string name="offset_y">Magasság</string>
     <string name="copies">Példányszám</string>
+    <string name="blank_feed">Folyamatos szalagon ez a nyomtató minden nyomtatás után kb. %s üres szalagot ad ki. Az alkalmazás ezt nem tudja megakadályozni. Ezért több példány egyetlen csíkként, vágóvonalakkal készül el.</string>
+    <string name="darkness">Nyomtatás erőssége</string>
+    <string name="darkness_normal">%d (alap)</string>
     <string name="less">Kevesebb</string>
     <string name="fine_tuning">Finomhangolás</string>
     <string name="printing">Nyomtatás…</string>
     <string name="close">Bezárás</string>
     <string name="label_empty">A címke üres.</string>
     <string name="battery">Akku: %1$d%%</string>
+    <string name="hardware">Hardver</string>
+    <string name="serial_number">Sorozatszám</string>
+    <string name="battery_label">Akkumulátor</string>
+    <string name="battery_charging">%1$d%% (töltés)</string>
     <string name="loaded_is">Betöltve: %1$s</string>
     <string name="roll_ask">Ez a papír van betöltve: %1$s? A nyomtató nem jelzi a méretet.</string>
     <string name="roll_mismatch">Nem ez a papír van betöltve. Betöltve: %1$s, a címkéhez kell: %2$s.</string>
@@ -175,6 +183,7 @@
     <string name="about">Névjegy</string>
     <string name="tagline">Címkenyomtatás – offline és nyílt forráskódú</string>
     <string name="printer">Nyomtató</string>
+    <string name="rename_printer">Nyomtató átnevezése</string>
     <string name="forget">Nyomtató törlése</string>
     <string name="loaded_labels">Betöltött címkék</string>
     <string name="not_set">Még nincs megadva</string>
