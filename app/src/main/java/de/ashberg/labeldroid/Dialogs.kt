@@ -437,7 +437,7 @@ fun PrinterList(vm: EditorViewModel, list: List<Found>, withBluetooth: (() -> Un
                     if (!known) Badge(containerColor = NEW_BLUE, contentColor = Color.White) { Text(stringResource(R.string.printer_new)) }
                 }
                 // Gespeicherte Drucker haben keine Signalstärke.
-                Text(if (f.rssi == 0) f.address else "${f.address} · ${f.rssi} dBm", style = MaterialTheme.typography.bodySmall)
+                Text(listOfNotNull(f.address, "${f.rssi} dBm".takeIf { f.rssi != 0 }, "Bluetooth Classic".takeIf { f.classic }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             }
             if (current && state != Printer.State.DISCONNECTED)
                 Text(stringResource(if (state == Printer.State.CONNECTED) R.string.connected else R.string.connecting), color = MaterialTheme.colorScheme.primary)

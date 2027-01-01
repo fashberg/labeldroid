@@ -1,5 +1,5 @@
 Free. Open source. Fully offline. Full privacy.
-The unofficial open-source app for label printers from Phomemo, NIIMBOT and Nelko.
+The unofficial open-source app for label printers from Phomemo, NIIMBOT, Nelko and Detonger.
 
 Pick a template, type your text, print over Bluetooth. Or start with a blank label and design everything yourself.
 
@@ -38,8 +38,8 @@ Tested:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Experimental, not yet tested on real devices:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (shipping labels): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-LabelDroid is not an official product of Phomemo, NIIMBOT or Nelko; the names belong to their owners.
+LabelDroid is not an official product of Phomemo, NIIMBOT, Nelko or Detonger; the names belong to their owners.

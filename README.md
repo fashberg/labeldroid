@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Beautiful labels, printed straight from your phone.</b><br>
-  The unofficial open-source app for label printers from Phomemo, NIIMBOT and Nelko.
+  The unofficial open-source app for label printers from Phomemo, NIIMBOT, Nelko and Detonger.
 </p>
 
 <p align="center"><b>Free · Open source · Fully offline · No ads · No account</b></p>
@@ -75,8 +75,10 @@ LabelDroid designs labels and prints them over Bluetooth. Pick a template, type 
 | 🧪 | NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B | 48 mm | The B1 Pro and B21 Pro are not supported. |
 | ✅ | **Phomemo M110** | 48 mm | Tested from version 1.16.2 with 40 × 30 mm labels. Some units only print on genuine Phomemo rolls with a chip; that lock is in the printer. Continuous tape is experimental. The M110S is not supported. |
 | 🧪 | Phomemo M120 | 48 mm | |
+| 🧪 | Detonger P1, P2, DP23, DP23S, DP230S | 48 mm | New in 1.18.0. Works out 203 or 300 dpi by asking the printer. The P1 connects over Bluetooth Classic. |
 | 🧪 | Phomemo M220 | 72 mm | Labels up to 80 mm wide and 150 mm long. Labels up to 50 mm wide print 48 mm wide, as on the M110. |
-| 🧪 | Phomemo PM-241-BT, D520-BT, M421 | 102 mm | Shipping labels up to 4 × 6 in and 200 mm long. Some PM-241-BT units may only offer Bluetooth Classic, which LabelDroid does not support. |
+| 🧪 | Detonger DP30, DP30S | 72 mm | New in 1.18.0, 203 and 300 dpi. Labels up to 80 mm wide. |
+| 🧪 | Phomemo PM-241-BT, D520-BT, M421 | 102 mm | Shipping labels up to 4 × 6 in and 200 mm long. Units that only offer Bluetooth Classic should work from version 1.18.0. |
 | ✅ | **Phomemo D450BT** | 102 mm | As above. Tested with firmware 1.3.4. Often shows up under its serial number (Q356…). |
 | 🧪 | Phomemo PL50E (also sold as ETIKEZ) | 102 mm | As above, labels from 40 mm wide. Its Bluetooth service is not documented, so connecting may fail. |
 
@@ -125,6 +127,11 @@ LabelDroid builds on the work of people who figured out how these printers talk.
 **Nelko P21**
 - [nelko-p21-print](https://github.com/merlinschumacher/nelko-p21-print) by Merlin Schumacher: the documentation of the P21 protocol
 
+**Detonger**
+- [detonger_web_bt](https://github.com/Endriur24/detonger_web_bt) by Andrzej Rusinowski and [detonger_dp30_findings](https://github.com/halamix2/detonger_dp30_findings): the DP30S
+- [detonger](https://github.com/IvanLi-CN/detonger): the P2, its Bluetooth service and how it ends a label
+- [DzPrinterCsharpSDK](https://github.com/wx-dev/DzPrinterCsharpSDK), [dz-print](https://github.com/sb-child/dz-print) and [kaori3](https://github.com/lynzrand/kaori3): the command set, status codes and the 300 dpi models
+
 **Also inside:** the ArUco marker tables of [OpenCV](https://github.com/opencv/opencv), [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, [AndroidSVG](https://github.com/BigBadaboom/androidsvg) for SVG import, and many wonderful open fonts.
 
 ## License
@@ -133,7 +140,7 @@ LabelDroid is released under the [MIT License](LICENSE). The bundled fonts and t
 
 ## Disclaimer
 
-LabelDroid is an independent project. It is not affiliated with or endorsed by Phomemo, NIIMBOT or Nelko. Product names belong to their owners. Google Play and the Google Play logo are trademarks of Google LLC.
+LabelDroid is an independent project. It is not affiliated with or endorsed by Phomemo, NIIMBOT, Nelko or Detonger. Product names belong to their owners. Google Play and the Google Play logo are trademarks of Google LLC.
 
 ---
 

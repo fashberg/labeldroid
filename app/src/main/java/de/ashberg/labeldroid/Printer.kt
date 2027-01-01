@@ -12,9 +12,14 @@ import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
@@ -37,8 +42,15 @@ import java.util.UUID
 /** Einstellbare Druckstärke: Stufen und die übliche. */
 data class Darkness(val range: IntRange, val normal: Int) { fun of(wanted: Int?) = (wanted ?: normal).coerceIn(range) }
 
-data class Found(val address: String, val name: String, val rssi: Int) {
+/** [classic]: nur über klassisches Bluetooth gesehen, nicht über Bluetooth LE. */
+data class Found(val address: String, val name: String, val rssi: Int, val classic: Boolean = false) {
     companion object {
+        /** Nimmt [f] in die Trefferliste auf. Meldet sich ein Drucker auf beiden Wegen, gilt Bluetooth LE. */
+        fun merge(list: List<Found>, f: Found): List<Found> {
+            fun same(o: Found) = o.address == f.address || o.classic != f.classic && o.name == f.name
+            if (f.classic && list.any { same(it) && !it.classic }) return list
+            return (list.filterNot(::same) + f).sortedBy { it.name }
+        }
         /** Modelle mit gleichem Protokoll: D30, D30S, D35, Q30, Q30S. */
         private val MODELS = Regex("^(Phomemo[ _-]?)?(D30|D35|Q30)S?([ _-].*)?$", RegexOption.IGNORE_CASE)
         /** NIIMBOT hängt die Seriennummer an den Modellnamen, etwa „D110_M-G123456789“. */
@@ -54,10 +66,12 @@ data class Found(val address: String, val name: String, val rssi: Int) {
         /** Versanddrucker, die Text-Kommandos (TSPL) verstehen. Der D450BT meldet sich mit seiner Seriennummer, etwa „Q356E…“. */
         private val TSPL = Regex("^(((Phomemo|ETIKEZ|Omezizy)[ _-]?)?(PM[ _-]?241|D450|D520|PL[ _-]?50E)([ _-]?BT)?([ _-].*)?|Q356[A-Z0-9]{5,})$", RegexOption.IGNORE_CASE)
         private val M421 = Regex("^(Phomemo[ _-]?)?M-?421([ _-].*)?$", RegexOption.IGNORE_CASE)
+        /** Auch DP230S, DP27P und DP300: dieselbe Reihe, manche mit 300 dpi. */
+        private val DETONGER = Regex("^(Detonger[ _-]?)?(P[12]|DP(2[37]|30)\\d?[A-Z]{0,2})([ _-].*)?$", RegexOption.IGNORE_CASE)
         private val SERIAL_NAME = Regex("^Q\\d{3}[A-Z0-9]{5,}$", RegexOption.IGNORE_CASE)
         /** NIIMBOT-Modelle mit fünf Stufen der Druckstärke, die übrigen haben drei. */
         private val FIVE_STEPS = Regex("^(B.*|D11[ _]?(H|PRO)([ _-].*)?|D110[ _]?M([ _-].*)?)$", RegexOption.IGNORE_CASE)
-        fun isCompatible(name: String) = MODELS.matches(name.trim()) || M_SERIES.matches(name.trim()) || BROAD.matches(name.trim()) || TSPL.matches(name.trim()) || M421.matches(name.trim()) || isNiimbot(name) || isNelko(name)
+        fun isCompatible(name: String) = MODELS.matches(name.trim()) || M_SERIES.matches(name.trim()) || BROAD.matches(name.trim()) || TSPL.matches(name.trim()) || M421.matches(name.trim()) || isNiimbot(name) || isNelko(name) || DETONGER.matches(name.trim())
     }
 
     /** Phomemo M220: breiterer Kopf, die Rolle liegt rechts an statt in der Mitte. */
@@ -66,6 +80,8 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     private val m421 get() = M421.matches(name.trim())
     /** Versanddrucker mit 102 mm breitem Kopf. Sie sagen selbst, wie viele Pakete sie annehmen. */
     val ship get() = tspl || m421
+    /** Druckt auch über klassisches Bluetooth: Den PM-241-BT und den P1 gibt es (auch) ohne Bluetooth LE. */
+    val viaClassic get() = detonger || ship
     /** Kann Pakete einzeln freigeben ([Flow]). Beim M110 am Gerät gesehen; ohne das druckt er nicht. Ältere ohne Freigaben laufen mit Bestätigung. */
     val paced get() = mSeries
     /** M110, M120, M220: Manche Geräte drucken nur auf Originalrollen mit Chip und brechen sonst sofort ab. */
@@ -77,11 +93,15 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     val shift get() = if (broad) null else if (m421) 16 else 0
     /** Zeilen, die in einen Druckauftrag passen; mehr zerlegt der M220 in Stücke mit Lücken. */
     val maxRows get() = if (broad) 1200 else Int.MAX_VALUE
-    val wide get() = mSeries || B_SERIES.matches(name.trim())
+    /** Detonger P1, P2, DP23, DP30. Auflösung und Kopfbreite sagt der Drucker selbst, siehe [Printer.head]. */
+    val detonger get() = DETONGER.matches(name.trim())
+    /** Der DP30 hat einen 72-mm-Kopf, das Etikett liegt mittig. */
+    val dp30 get() = detonger && name.contains("DP30", ignoreCase = true)
+    val wide get() = mSeries || detonger || B_SERIES.matches(name.trim())
     /** Punkte des Druckkopfs. */
-    val head get() = if (ship) SHIP_DOTS else if (broad) BROAD_DOTS else if (wide) WIDE_DOTS else HEAD_DOTS
+    val head get() = if (ship) SHIP_DOTS else if (broad || dp30) BROAD_DOTS else if (wide) WIDE_DOTS else HEAD_DOTS
     /** Etikettbreiten, die hineinpassen. */
-    val tapes get() = if (ship) Layout.SHIP else if (broad) Layout.BROAD else if (wide) Layout.WIDE else Layout.NARROW
+    val tapes get() = if (ship) Layout.SHIP else if (broad || dp30) Layout.BROAD else if (wide) Layout.WIDE else Layout.NARROW
     /** Ob der Drucker hier Endlosband bedruckt. */
     val endless get() = !niimbot
     val niimbot get() = isNiimbot(name)
@@ -91,12 +111,12 @@ data class Found(val address: String, val name: String, val rssi: Int) {
     /** Manche Phomemo melden sich unter ihrer Seriennummer, etwa „Q356E…“. */
     val serial get() = name.trim().takeIf { SERIAL_NAME.matches(it) }
     /** Druckstärke, soweit am Namen erkennbar; null = kein Kommando dafür bekannt (D30). Genauer weiß es [Niimbot.Model]. */
-    val darkness get() = if (nelko) Nelko.DARKNESS else if (mSeries) PrintEncoder.DARKNESS else if (niimbot) (if (FIVE_STEPS.matches(name.trim())) 3 else 2).let { Darkness(1..2 * it - 1, it) } else null
+    val darkness get() = if (nelko) Nelko.DARKNESS else if (detonger) Detonger.DARKNESS else if (mSeries) PrintEncoder.DARKNESS else if (niimbot) (if (FIVE_STEPS.matches(name.trim())) 3 else 2).let { Darkness(1..2 * it - 1, it) } else null
     /** Phomemo D30 und Verwandte, ohne die M-Serie. */
-    val phomemo get() = !niimbot && !nelko && !mSeries
+    val phomemo get() = !niimbot && !nelko && !mSeries && !detonger
 }
 
-/** Bluetooth LE. Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
+/** Bluetooth LE, für manche Drucker auch klassisch ([Classic]). Aufrufer müssen die Berechtigungen vorher eingeholt haben. */
 @SuppressLint("MissingPermission")
 class Printer(private val ctx: Context) {
     /** Diagnose per USB: `adb shell setprop log.tag.LabelDroid DEBUG` schreibt den Verkehr mit dem Drucker ins Log, sonst bleibt es still. */
@@ -122,8 +142,27 @@ class Printer(private val ctx: Context) {
             }
             override fun onScanFailed(code: Int) { close(IOException(ctx.getString(R.string.scan_failed, code))) }
         }
+        // Klassisches Bluetooth: erst die gekoppelten, denn die melden sich bei der Suche nicht immer.
+        fun classic(d: BluetoothDevice, name: String?, rssi: Int) {
+            if (d.type == BluetoothDevice.DEVICE_TYPE_LE) return
+            val f = Found(d.address, name ?: d.name ?: return, rssi, classic = true)
+            if (f.viaClassic) trySend(f)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                val d = IntentCompat.getParcelableExtra(i, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
+                classic(d, i.getStringExtra(BluetoothDevice.EXTRA_NAME), i.getShortExtra(BluetoothDevice.EXTRA_RSSI, 0).toInt())
+            }
+        }
+        // Der Bluetooth-Dienst ist eine eigene App, deshalb „exported“; die Meldungen darf nur das System senden.
+        ContextCompat.registerReceiver(ctx, receiver, IntentFilter().apply { addAction(BluetoothDevice.ACTION_FOUND); addAction(BluetoothDevice.ACTION_NAME_CHANGED) }, ContextCompat.RECEIVER_EXPORTED)
+        runCatching { adapter?.bondedDevices?.forEach { classic(it, null, 0) }; adapter?.startDiscovery() }
         scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb)
-        awaitClose { runCatching { scanner.stopScan(cb) } }
+        awaitClose {
+            runCatching { scanner.stopScan(cb) }
+            runCatching { adapter?.cancelDiscovery() }
+            ctx.unregisterReceiver(receiver)
+        }
     }
 
     enum class State { DISCONNECTED, CONNECTING, CONNECTED }
@@ -142,11 +181,24 @@ class Printer(private val ctx: Context) {
     val state = MutableStateFlow(State.DISCONNECTED)
     val info = MutableStateFlow(Info())
 
+    /** Der Weg zum Drucker: Bluetooth LE oder klassisch. */
+    private interface Wire { suspend fun write(bytes: ByteArray, response: Boolean); fun close() }
+    private inner class Gatt(private val gatt: BluetoothGatt, private val link: Link, private val ch: BluetoothGattCharacteristic) : Wire {
+        override suspend fun write(bytes: ByteArray, response: Boolean) = write(gatt, link, ch, bytes, response)
+        override fun close() { gatt.disconnect(); gatt.close() }
+    }
+    private inner class Serial(private val line: Classic) : Wire {
+        override suspend fun write(bytes: ByteArray, response: Boolean) {
+            trace { "> spp: ${hex(bytes)}" }
+            try { line.write(bytes) } catch (_: IOException) { throw IOException(ctx.getString(R.string.send_failed, -1)) }
+        }
+        override fun close() = line.close()
+    }
+
     private class Session(
-        val address: String, val gatt: BluetoothGatt, val link: Link,
-        val ch: BluetoothGattCharacteristic, val chunk: Int, val status: Boolean,
+        val address: String, val wire: Wire, val link: Link, val chunk: Int, val status: Boolean,
         /** Gesetzt, wenn der Drucker das NIIMBOT-Protokoll spricht. */
-        val niimbot: Niimbot? = null, val nelko: Nelko? = null,
+        val niimbot: Niimbot? = null, val nelko: Nelko? = null, val detonger: Detonger? = null,
     )
 
     @Volatile private var live: Session? = null
@@ -166,7 +218,8 @@ class Printer(private val ctx: Context) {
         val done = Channel<Boolean>(Channel.UNLIMITED)
         @Volatile var niimbot: Niimbot? = null
         @Volatile var nelko: Nelko? = null
-        /** Nur bei Versanddruckern. */
+        @Volatile var detonger: Detonger? = null
+        /** Nur bei Versanddruckern und Detonger. */
         @Volatile var flow: Flow? = null
 
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
@@ -187,12 +240,16 @@ class Printer(private val ctx: Context) {
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) { status(c, c.value ?: return) }
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = status(c, value)
 
-        private fun status(c: BluetoothGattCharacteristic, v: ByteArray) {
-            trace { "< ${c.uuid.toString().substring(4, 8)}: ${hex(v)}" }
+        private fun status(c: BluetoothGattCharacteristic, v: ByteArray) = receive(c.uuid, v)
+
+        /** [from] ist der Kanal, null bei klassischem Bluetooth: Dort kommt alles auf einem. */
+        fun receive(from: UUID?, v: ByteArray) {
+            trace { "< ${from?.toString()?.substring(4, 8) ?: "spp"}: ${hex(v)}" }
             niimbot?.let { return it.receive(v) }
-            nelko?.let { if (c.uuid == ANSWER) it.receive(v); return }
+            nelko?.let { if (from == ANSWER) it.receive(v); return }
+            detonger?.let { if (from == NOTIFY) flow?.receive(v) else it.receive(v); return }
             flow?.let { f ->
-                if (f.receive(v)) return
+                if (from != null && f.receive(v)) return
                 // Der M421 meldet jedes fertige Etikett mit 1a 0f, die übrigen mit Text.
                 if (v.size >= 2 && v[0].toInt() == 0x1a && v[1].toInt() == 0x0f || f.finished(v)) { done.trySend(true); return }
                 f.answer(VERSION)?.let { a -> info.update { it.copy(firmware = a.removePrefix("V")) } }
@@ -240,12 +297,12 @@ class Printer(private val ctx: Context) {
     /** Adresse des verbundenen Druckers. */
     val address get() = live?.address
 
-    fun disconnect() { live?.gatt?.disconnect(); drop() }
+    fun disconnect() = drop()
 
     private fun drop() {
         val s = live
         live = null
-        s?.gatt?.close()
+        s?.wire?.close()
         state.value = State.DISCONNECTED
         info.value = Info()
     }
@@ -259,8 +316,10 @@ class Printer(private val ctx: Context) {
         state.value = State.CONNECTING
         try {
             val device = (adapter ?: throw IOException(ctx.getString(R.string.no_bt))).getRemoteDevice(d.address)
+            if (d.classic) return openClassic(device, attempts, d)
             if (d.niimbot) return openNiimbot(device, attempts)
             if (d.nelko) return openNelko(device, attempts)
+            if (d.detonger) return openDetonger(device, attempts, d)
             val s = try {
                 val bonded = device.bondState == BluetoothDevice.BOND_BONDED
                 // Beim ersten Mal fragt Android nach der Kopplung, das braucht Zeit zum Antworten.
@@ -318,7 +377,7 @@ class Printer(private val ctx: Context) {
             val ok = try { subscribe(gatt, link, ch, 15_000) } catch (_: NoStatus) { false }
             if (!ok) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
             n.connect()
-            return Session(device.address, gatt, link, ch, mtu - 3, true, n)
+            return Session(device.address, Gatt(gatt, link, ch), link, mtu - 3, true, n)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
@@ -338,7 +397,7 @@ class Printer(private val ctx: Context) {
             state.value = State.CONNECTED
             return s
         } catch (e: Throwable) {
-            if (live !== s) { s.gatt.disconnect(); s.gatt.close() }
+            if (live !== s) s.wire.close()
             throw silent(e)
         }
     }
@@ -356,13 +415,118 @@ class Printer(private val ctx: Context) {
             link.nelko = n
             val ok = try { subscribe(gatt, link, answer, 15_000) } catch (_: NoStatus) { false }
             if (!ok) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
-            return Session(device.address, gatt, link, ch, chunk, true, nelko = n)
+            return Session(device.address, Gatt(gatt, link, ch), link, chunk, true, nelko = n)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
             throw e
         }
     }
+
+    private suspend fun openDetonger(device: BluetoothDevice, attempts: Int, d: Found): Session {
+        val s = try { detongerSession(device, attempts, d, true) } catch (_: NoStatus) {
+            // Wie in [open]: nach einer hängenden Anmeldung neu und ohne Antworten.
+            delay(500)
+            detongerSession(device, attempts, d, false)
+        }
+        live = s
+        info.value = about(s.detonger!!)
+        state.value = State.CONNECTED
+        return s
+    }
+
+    private fun about(p: Detonger) = p.details.let { Info(firmware = it.firmware, serial = it.serial, hardware = it.hardware, status = true) }
+
+    /** Die DP-Reihe gibt es mit 203 und 300 dpi; geraten käme das Etikett in falscher Größe heraus. */
+    private fun known(p: Detonger, d: Found) {
+        if (p.details.dpi == null && d.name.contains("DP", ignoreCase = true)) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_connect)))
+    }
+
+    /** Klassisches Bluetooth: gleiche Kommandos, aber ein einziger Kanal ohne Pakete und Freigaben. */
+    private suspend fun openClassic(device: BluetoothDevice, attempts: Int, d: Found): Session {
+        runCatching { adapter?.cancelDiscovery() }
+        val link = Link()
+        link.flow = Flow()
+        val line = dial(device, attempts)
+        try {
+            lateinit var s: Session
+            val p = if (d.detonger) Detonger(d.dp30) { put(s, it) } else null
+            s = Session(device.address, Serial(line), link, Classic.PACKET, false, detonger = p)
+            link.detonger = p
+            // Auch ein Abbruch während der ersten Fragen beendet die Verbindung, das Senden scheitert dann.
+            line.listen({ link.receive(null, it) }) { trace { "spp lost" }; if (live === s) drop() }
+            if (p != null) { p.connect(); if (line.open) known(p, d) }
+            live = s
+            // Erst jetzt prüfen: Ein Abbruch davor hätte niemanden mehr erreicht.
+            if (!line.open) throw IOException(ctx.getString(R.string.conn_lost, 0))
+            info.value = if (p != null) about(p) else Info(status = true)
+            state.value = State.CONNECTED
+            return s
+        } catch (e: Throwable) {
+            line.close()
+            throw e
+        }
+    }
+
+    /** Erst ohne Kopplung, dann mit: Manche Drucker lassen nur das eine zu. */
+    private suspend fun dial(device: BluetoothDevice, attempts: Int): Classic {
+        repeat(attempts) { i ->
+            // Beim Koppeln fragt Android nach; das braucht Zeit zum Antworten.
+            try { return Classic.connect(device, i % 2 == 1, if (device.bondState == BluetoothDevice.BOND_BONDED) 12_000 else 30_000) }
+            catch (e: IOException) { trace { "spp $i: ${e.message}" } }
+            delay(500)
+        }
+        throw IOException(ctx.getString(R.string.conn_failed, -1))
+    }
+
+    private suspend fun detongerSession(device: BluetoothDevice, attempts: Int, d: Found, answers: Boolean): Session {
+        val link = Link()
+        val flow = Flow()
+        link.flow = flow
+        val gatt = connect(device, link, attempts)
+        try {
+            val mtu = discover(gatt, link)
+            // Je nach Bluetooth-Baustein heißt der Dienst anders.
+            val (ch, answer) = DETONGER.firstNotNullOfOrNull { (out, back) ->
+                gatt.services.firstNotNullOfOrNull { sv -> sv.getCharacteristic(out)?.let { it to sv.getCharacteristic(back) } }
+            } ?: throw IOException(ctx.getString(R.string.not_compatible))
+            lateinit var s: Session
+            val p = Detonger(d.dp30) { put(s, it) }
+            s = Session(device.address, Gatt(gatt, link, ch), link, minOf(Flow.PACKET, mtu - 3), false, detonger = p)
+            link.detonger = p
+            if (answers && answer != null && subscribe(gatt, link, answer, 15_000)) {
+                ch.service.getCharacteristic(NOTIFY)?.let { if (subscribe(gatt, link, it, 4000)) flow.ready() }
+                p.connect()
+            }
+            known(p, d)
+            return s
+        } catch (e: Throwable) {
+            gatt.disconnect()
+            gatt.close()
+            throw e
+        }
+    }
+
+    /** Druckkopf eines Detonger: Punkte je Zeile und Punkte je Punkt der App ([Detonger.scale]). Verbindet, wenn nötig. */
+    suspend fun head(d: Found): Pair<Int, Float> = mutex.withLock {
+        val s = live?.takeIf { it.address == d.address } ?: open(d, 3)
+        headOf(s, d)
+    }
+
+    private fun headOf(s: Session, d: Found): Pair<Int, Float> {
+        val i = s.detonger?.details
+        val scale = Detonger.scale(i?.dpi ?: 203)
+        return (i?.dots ?: ((d.head * scale).toInt() / 8 * 8)) to scale
+    }
+
+    private fun translate(e: Detonger.Failure) = Reported(when (e.status) {
+        Detonger.STUCK, Detonger.ERROR -> ctx.getString(R.string.print_aborted)
+        0x1e -> ctx.getString(R.string.battery_low)
+        0x21 -> ctx.getString(R.string.too_hot)
+        0x22 -> ctx.getString(R.string.cover_open)
+        0x23, 0x2a, 0x2c -> ctx.getString(R.string.no_paper)
+        else -> ctx.getString(R.string.printer_error, e.status)
+    })
 
     private fun show(l: Nelko.Label) = info.update { it.with(l) }
 
@@ -473,11 +637,11 @@ class Printer(private val ctx: Context) {
                 ?: (if (d.tspl) OTHER_WRITE.firstNotNullOfOrNull { id -> gatt.services.firstNotNullOfOrNull { it.getCharacteristic(id) } } else null)
                 ?: throw IOException(ctx.getString(R.string.not_compatible))
             val status = useStatus && service?.getCharacteristic(NOTIFY)?.let { subscribe(gatt, link, it, statusTimeout) } == true
-            val flow = link.flow ?: return Session(device.address, gatt, link, ch, minOf(128, mtu - 3), status)
+            val flow = link.flow ?: return Session(device.address, Gatt(gatt, link, ch), link, minOf(128, mtu - 3), status)
             // Der D520 antwortet auf ff01 statt ff03.
             if (d.tspl && useStatus) service?.getCharacteristic(ANSWER)?.let { subscribe(gatt, link, it, statusTimeout) }
             if (status) flow.ready()
-            return Session(device.address, gatt, link, ch, minOf(if (d.ship || flow.active) Flow.PACKET else 128, mtu - 3), status && !d.tspl)
+            return Session(device.address, Gatt(gatt, link, ch), link, minOf(if (d.ship || flow.active) Flow.PACKET else 128, mtu - 3), status && !d.tspl)
         } catch (e: Throwable) {
             gatt.disconnect()
             gatt.close()
@@ -525,6 +689,12 @@ class Printer(private val ctx: Context) {
                 try { s.nelko!!.print(raster, tapeMm, endless == true, copies, density, onProgress) }
                 catch (e: Nelko.Failure) { throw translate(e) }
                 catch (e: IOException) { throw silent(e) }
+            } else if (s.detonger != null) {
+                // War eine alte Verbindung unbemerkt tot, wird einmal neu verbunden.
+                val alive = try { !s.detonger.answers || s.detonger.status() != null } catch (_: IOException) { false }
+                if (!alive) s = open(d, 3)
+                try { s.detonger!!.print(raster, headOf(s, d).first / 8, endless == true, copies, density, onProgress) }
+                catch (e: Detonger.Failure) { if (e.status == Detonger.STUCK) disconnect(); throw translate(e) }
             } else {
                 s = checkPaper(s, d)
                 val row = d.row(tapeMm) / 8
@@ -557,7 +727,7 @@ class Printer(private val ctx: Context) {
         return s
     }
 
-    private fun size(s: Session) = minOf(s.chunk, s.link.flow?.packet ?: s.chunk)
+    private fun size(s: Session) = if (s.wire is Serial) s.chunk else minOf(s.chunk, s.link.flow?.packet ?: s.chunk)
 
     /** Schickt [bytes] in Paketen; Versanddrucker geben jedes Paket einzeln frei. */
     private suspend fun put(s: Session, bytes: ByteArray) {
@@ -566,7 +736,7 @@ class Printer(private val ctx: Context) {
         while (i < bytes.size) {
             if (flow?.active == true && withTimeoutOrNull(10_000) { flow.take() } == null) throw IOException(ctx.getString(R.string.timed_out, ctx.getString(R.string.step_send)))
             val end = minOf(i + size(s), bytes.size)
-            write(s.gatt, s.link, s.ch, bytes.copyOfRange(i, end), response = flow?.active != true)
+            s.wire.write(bytes.copyOfRange(i, end), response = flow?.active != true)
             i = end
         }
     }
@@ -599,7 +769,11 @@ class Printer(private val ctx: Context) {
                 // Fehlt die Fertigmeldung, gilt der Druck nach großzügiger Wartezeit trotzdem als erledigt.
                 if (withTimeoutOrNull(3000L + lengthMm * 100) { s.link.done.receive() } == false) throw cancelled()
                 if (info.value.paper == false) throw Reported(ctx.getString(R.string.no_paper))
-            } else delay(if (job.setup.isEmpty()) 1500 else maxOf(2500L, lengthMm * 55L + 1500))
+            } else {
+                val wait = if (job.setup.isEmpty()) 1500 else maxOf(2500L, lengthMm * 55L + 1500)
+                // Über klassisches Bluetooth ist offen, ob der Drucker das Ende meldet; wenn ja, geht es früher weiter.
+                if (s.wire !is Serial) delay(wait) else if (withTimeoutOrNull(wait) { s.link.done.receive() } == false) throw cancelled()
+            }
         }
         if (s.status) query(s, 0x08)
     }
@@ -674,6 +848,12 @@ class Printer(private val ctx: Context) {
         val OTHER_WRITE: List<UUID> = listOf("0000fff2-0000-1000-8000-00805f9b34fb", "0000fec7-0000-1000-8000-00805f9b34fb",
             "0000ae01-0000-1000-8000-00805f9b34fb", "49535343-8841-43f4-a8d4-ecbe34729bb3").map(UUID::fromString)
         val NOTIFY: UUID = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb")
+        /** Dienste der Detonger-Drucker, jeweils Schreiben und Antworten: DP30S, P2, dann Verwandte. */
+        val DETONGER: List<Pair<UUID, UUID>> = listOf(WRITE to ANSWER) + listOf(
+            "49535343-8841-43f4-a8d4-ecbe34729bb3" to "49535343-1e4d-4bd9-ba61-23c647249616",
+            "0000ffe2-0000-1000-8000-00805f9b34fb" to "0000ffe1-0000-1000-8000-00805f9b34fb",
+            "00002af1-0000-1000-8000-00805f9b34fb" to "00002af0-0000-1000-8000-00805f9b34fb",
+        ).map { (a, b) -> UUID.fromString(a) to UUID.fromString(b) }
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }
 }

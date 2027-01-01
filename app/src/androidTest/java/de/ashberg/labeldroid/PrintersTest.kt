@@ -24,6 +24,16 @@ class PrintersTest {
     private fun main(f: () -> Unit) = ins.runOnMainSync(f)
     private fun model(): EditorViewModel { lateinit var vm: EditorViewModel; main { vm = EditorViewModel(app) }; return vm }
 
+    /** Suche auf beiden Wegen: startet, endet sauber und lässt sich wiederholen. Ohne Bluetooth im Emulator meldet sie das. */
+    @Test fun searchStartsAndStops() {
+        val p = Printer(app)
+        repeat(2) {
+            val end = runCatching { kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(1500) { p.scan().collect {} } } }.exceptionOrNull()
+            android.util.Log.i("ScanTest", "enabled ${p.enabled}, end $end")
+            assertTrue("$end", if (p.enabled) end == null else end is java.io.IOException)
+        }
+    }
+
     @Test fun eachPrinterKeepsItsPaper() {
         val before = prefs.all.toMap()
         try {
@@ -54,6 +64,14 @@ class PrintersTest {
             main { vm.renamePrinter(a, " ") }
             assertEquals("D30 (44:01)", vm.printerName(a)); assertFalse(vm.renamed(a))
             main { vm.renamePrinter(a, "Büro") }
+
+            // Klassisches Bluetooth bleibt gemerkt, bis der Drucker über Bluetooth LE auftaucht.
+            val p1 = Found("00:11:22:33:44:09", "P1-TEST", 0, classic = true)
+            main { vm.choose(p1, connect = false) }
+            assertEquals(true, model().device?.classic); assertEquals(true, model().printers.single { it.address == p1.address }.classic)
+            main { vm.choose(p1.copy(classic = false), connect = false) }
+            assertEquals(false, model().device?.classic); assertEquals(4, vm.printers.size)
+            main { vm.forgetPrinter(); vm.choose(a, connect = false) }
 
             // Vergessen betrifft nur den einen.
             main { vm.forgetPrinter() }

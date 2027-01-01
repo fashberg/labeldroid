@@ -200,7 +200,7 @@
     <string name="by">di %1$s</string>
     <string name="licenses">Licenze</string>
     <string name="about_free">Font liberi con SIL Open Font License o Apache License. Codici a barre con ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">App open source non ufficiale. Non è un prodotto ufficiale Phomemo, NIIMBOT o Nelko.</string>
+    <string name="not_affiliated">App open source non ufficiale. Non è un prodotto ufficiale Phomemo, NIIMBOT, Nelko o Detonger.</string>
     <string name="only_size">Solo %1$s</string>
     <string name="all_sizes">Tutti i formati</string>
     <string name="adapt_ask">Adattare il contenuto?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Usa %1$s</string>
     <string name="prints_width">%1$s · stampa %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Le etichette larghe %1$s non entrano in questa stampante. La sua testina è larga %2$s.</string>
     <string name="head_hint">La testina di stampa è larga %1$s. Le strisce grigie ai bordi restano bianche.</string>
     <string name="superscript">Apice</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">Per l’app web NiimBlue</string>
     <string name="inch">pollici</string>
     <string name="too_long">Questa stampante stampa al massimo %1$s in un pezzo.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Inserisci un numero da 0 a 999</string>
     <string name="correction">Correzione errori</string>
     <string name="dictionary">Dizionario</string>

@@ -1,5 +1,5 @@
 Bezpłatna. Open source. W pełni offline. Pełna prywatność.
-Nieoficjalna aplikacja open source do drukarek etykiet Phomemo, NIIMBOT i Nelko.
+Nieoficjalna aplikacja open source do drukarek etykiet Phomemo, NIIMBOT, Nelko i Detonger.
 
 Wybierz szablon, wpisz tekst i drukuj przez Bluetooth. Albo zacznij od pustej etykiety i zaprojektuj wszystko samodzielnie.
 
@@ -38,8 +38,8 @@ Sprawdzone:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Eksperymentalne, jeszcze niesprawdzone na prawdziwych urządzeniach:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (etykiety wysyłkowe): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-LabelDroid nie jest oficjalnym produktem Phomemo, NIIMBOT ani Nelko; nazwy należą do ich właścicieli.
+LabelDroid nie jest oficjalnym produktem Phomemo, NIIMBOT, Nelko ani Detonger; nazwy należą do ich właścicieli.

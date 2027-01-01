@@ -512,14 +512,15 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     fun render(raw: Doc): Bitmap = paint(resolve(raw), 0, raw.round)
 
     /** [bleed]: Punkte, um die schwarze Flächen am Rand quer zum Band über das Etikett hinausgehen. */
-    private fun paint(doc: Doc, bleed: Int, clip: Boolean): Bitmap {
+    private fun paint(doc: Doc, bleed: Int, clip: Boolean, scale: Float = 1f): Bitmap {
         val mx = if (doc.upright) bleed else 0
         val my = if (doc.upright) 0 else bleed
-        val w = doc.w + 2 * mx
-        val h = doc.h + 2 * my
+        val w = ((doc.w + 2 * mx) * scale).roundToInt()
+        val h = ((doc.h + 2 * my) * scale).roundToInt()
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(Color.WHITE)
+        c.scale(scale, scale)
         c.translate(mx.toFloat(), my.toFloat())
         for (e in doc.elements) if (bleed > 0 && e.kind == Kind.RECT && e.filled && !Decor.shaped(e.style) && e.tilt == 0f) draw(c, bled(e, doc, mx, my)) else {
             c.save()
@@ -545,8 +546,10 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     /**
      * [head]: Punkte je Zeile, die der Drucker erwartet. Schwarze Flächen am Rand werden überdruckt, damit bei leicht versetztem
      * Papier kein weißer Streifen bleibt: quer zum Band bis zu 2 mm, bei runden Etiketten dazu die Ecken bis zum eckigen Träger.
+     * [scale]: Punkte des Druckers je Punkt des Dokuments, mehr als 1 bei 300 dpi. [head] zählt Punkte des Druckers, alles andere Punkte des Dokuments.
      */
-    fun raster(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int = 0, head: Int = HEAD_DOTS, shift: Int? = 0): ByteArray {
+    fun raster(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int = 0, head: Int = HEAD_DOTS, shift: Int? = 0, scale: Float = 1f): ByteArray {
+        if (scale != 1f) return scaled(doc, rotate180, offsetX, offsetY, skew, tail, head, scale)
         val across = if (doc.upright) doc.w else doc.h
         val bleed = ((head - across) / 2).coerceIn(0, BLEED)
         // [shift]: Punkte, um die das Etikett hinter der Mitte liegt. Liegt die Rolle rechts an (null), endet das Etikett samt unbedrucktem Rand mit der Zeile.
@@ -561,6 +564,19 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         return PrintEncoder.raster(w, bmp.height, rotate180 != doc.flipped, offsetX, offsetY, skew, tail, head, top) { x, y ->
             px[y * w + x] == Color.BLACK
         }
+    }
+
+    /** [raster] für eine andere Auflösung: gleich in Punkten des Druckers gezeichnet, damit Schrift und Linien scharf sind. Das Etikett liegt mittig. */
+    private fun scaled(doc: Doc, rotate180: Boolean, offsetX: Int, offsetY: Int, skew: Int, tail: Int, head: Int, scale: Float): ByteArray {
+        fun dots(n: Int) = (n * scale).roundToInt()
+        val bleed = (((head / scale).toInt() - (if (doc.upright) doc.w else doc.h)) / 2).coerceIn(0, BLEED)
+        val bmp = paint(resolve(doc), bleed, false, scale)
+        val w = bmp.width
+        val px = IntArray(w * bmp.height)
+        bmp.getPixels(px, 0, w, 0, 0, w, bmp.height)
+        val turn = rotate180 != doc.flipped
+        return if (doc.upright) PrintEncoder.raster(bmp.height, w, turn, dots(offsetX), dots(offsetY), dots(skew), dots(tail), head) { x, y -> px[x * w + w - 1 - y] == Color.BLACK }
+        else PrintEncoder.raster(w, bmp.height, turn, dots(offsetX), dots(offsetY), dots(skew), dots(tail), head) { x, y -> px[y * w + x] == Color.BLACK }
     }
 
     private fun draw(c: Canvas, e: Element) {

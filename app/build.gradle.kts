@@ -29,8 +29,8 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "1.17.3"
+        versionCode = 40
+        versionName = "1.18.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

@@ -1,4 +1,4 @@
-New in 1.17.3:
-• Home screen: swipe through the last 12 labels, “Show more” opens the library
-• The app keeps the last 1000 labels instead of 50
-• Saving suggests a name: the template and the start of your text
+New in 1.18.0:
+• Experimental support for Detonger P1, P2, DP23S and DP30S, with 203 and 300 dpi
+• Shipping label printers and Detonger printers now also connect over Bluetooth Classic
+• Not tested on real printers yet: reports are welcome

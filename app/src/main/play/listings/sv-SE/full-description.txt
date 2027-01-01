@@ -1,5 +1,5 @@
 Gratis. Öppen källkod. Helt offline. Full integritet.
-Den inofficiella appen med öppen källkod för etikettskrivare från Phomemo, NIIMBOT och Nelko.
+Den inofficiella appen med öppen källkod för etikettskrivare från Phomemo, NIIMBOT, Nelko och Detonger.
 
 Välj en mall, skriv din text och skriv ut via Bluetooth. Eller börja med en tom etikett och utforma allt själv.
 
@@ -38,8 +38,8 @@ Testade:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Experimentella, ännu inte testade på riktiga enheter:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (fraktsedlar): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-LabelDroid är ingen officiell produkt från Phomemo, NIIMBOT eller Nelko; namnen tillhör sina ägare.
+LabelDroid är ingen officiell produkt från Phomemo, NIIMBOT, Nelko eller Detonger; namnen tillhör sina ägare.

@@ -939,11 +939,11 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Eigene Drucker -----------------------------------------------------------------------
 
     /** Der gewählte Drucker; nur mit ihm besteht eine Verbindung. */
-    var device by mutableStateOf(prefs.getString("addr", null)?.let { Found(it, prefs.getString("name", null) ?: it, 0) })
+    var device by mutableStateOf(prefs.getString("addr", null)?.let { Found(it, prefs.getString("name", null) ?: it, 0, prefs.getBoolean("classic@$it", false)) })
         private set
     /** Alle Drucker, die schon einmal gewählt wurden. */
     var printers by mutableStateOf(prefs.getString("printers", null).orEmpty().lines().mapNotNull { l ->
-        l.split('\t').takeIf { it.size == 2 }?.let { (address, name) -> Found(address, name, 0) }
+        l.split('\t').takeIf { it.size == 2 }?.let { (address, name) -> Found(address, name, 0, prefs.getBoolean("classic@$address", false)) }
     })
         private set
 
@@ -1243,7 +1243,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         stopScan()
         if (d.address != device?.address) disconnect()
         val first = device == null && printers.isEmpty()
-        if (printers.none { it.address == d.address }) storePrinters((printers + d).sortedBy { it.name })
+        val old = printers.find { it.address == d.address }
+        // Derselbe Drucker kann jetzt auf dem anderen Weg gefunden worden sein.
+        if (old?.classic != d.classic) {
+            prefs.edit { if (d.classic) putBoolean(own("classic", d), true) else remove(own("classic", d)) }
+            if (old != null) disconnect()
+            storePrinters((printers.filter { it.address != d.address } + d).sortedBy { it.name })
+        }
         if (first) inheritRoll(d)
         select(d)
         printError = null
@@ -1299,7 +1305,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         reported.remove(d.address)
         storePrinters(printers.filter { it.address != d.address })
         renamePrinter(d, "")
-        prefs.edit { for (k in listOf("rollL", "rollT", "rollE", "rollA", "feed", "wasEndless", "density")) remove(own(k, d)) }
+        prefs.edit { for (k in listOf("rollL", "rollT", "rollE", "rollA", "feed", "wasEndless", "density", "classic")) remove(own(k, d)) }
         select(printers.firstOrNull())
     }
 
@@ -1310,8 +1316,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 withTimeoutOrNull(20_000) {
                     printer.scan().collect { f ->
-                        found = (found.filter { it.address != f.address } + f)
-                            .sortedBy { it.name }
+                        found = Found.merge(found, f)
                     }
                 }
             } catch (e: CancellationException) {
@@ -1436,8 +1441,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 } else pages.forEachIndexed { i, page ->
                     // NIIMBOT und TSPL bekommen das Bild in Etikettbreite, die anderen immer in Kopfbreite.
-                    val head = d.row(page.tapeMm)
-                    val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0, head, d.shift)
+                    val (head, scale) = if (d.detonger) printer.head(d) else d.row(page.tapeMm) to 1f
+                    // Die Kopfbreite am Namen zu erkennen, klappt bei Detonger nicht immer.
+                    if (d.detonger && (if (page.upright) page.w else page.h) * scale > head + 16) throw java.io.IOException(str(R.string.too_wide, Units.length(page.tapeMm), Units.length((head / scale / DOTS_PER_MM).toInt())))
+                    val data = renderer.raster(page, rotate180, offsetX, offsetY, skew, if (page.endless) feed * DOTS_PER_MM else 0, head, d.shift, scale)
                     if (data.size / (head / 8) > d.maxRows) throw java.io.IOException(str(R.string.too_long, Units.length(d.maxRows / DOTS_PER_MM)))
                     printer.print(d, data, copies, mode, page.tapeMm, density) { progress = (i + it) / pages.size }
                     if (i == 0 && !page.endless && d.phomemo) prefs.edit { putBoolean(own("wasEndless"), false) }

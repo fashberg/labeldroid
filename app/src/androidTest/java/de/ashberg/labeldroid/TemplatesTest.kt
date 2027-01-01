@@ -3,6 +3,7 @@ package de.ashberg.labeldroid
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import kotlin.math.roundToInt
 import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -126,6 +127,31 @@ class TemplatesTest {
         // Anderes endet am Etikett.
         val text = Doc(30, 30, upright = true, elements = listOf(Element(1, Kind.RECT, -20f, 20f, 300f, 40f, stroke = 4f)))
         assertEquals(72 to 311, rows(renderer.raster(text, false, 0, 0, 0, head = WIDE_DOTS))[21].let { it.first() to it.last() })
+    }
+
+    /** Detonger mit 300 dpi: gleiche Maße in mm, mittig, mit lesbarem Code und ganzen Linien. */
+    @Test fun sharpAt300Dpi() {
+        val k = Detonger.scale(300)
+        for (upright in listOf(true, false)) for (turn in listOf(false, true)) {
+            val d = Doc(30, 40, upright = upright, elements = listOf(Element(1, Kind.RECT, 16f, 16f, 16f, 40f, filled = true), renderer.fitSize(Element(2, Kind.QR, 60f, 40f, 120f, 120f, text = "https://example.com/12345"))))
+            val head = 576
+            val r = renderer.raster(d, turn, 0, 0, 0, tail = 8, head = head, scale = k)
+            val rows = r.size / 72
+            assertEquals((240 * k).roundToInt() + (8 * k).roundToInt(), rows)
+            fun black(row: Int, col: Int) = r[row * 72 + col / 8].toInt() and (0x80 shr col % 8) != 0
+            val cols = (0 until head).filter { c -> (0 until rows).any { black(it, c) } }
+            val edge = (head - 320 * k) / 2
+            assertTrue(cols.first() > edge - 2 && cols.last() < head - edge + 2)
+            val bmp = Bitmap.createBitmap(head + 40, rows + 40, Bitmap.Config.ARGB_8888).also { b -> b.eraseColor(Color.WHITE); for (y in 0 until rows) for (x in 0 until head) if (black(y, x)) b.setPixel(x + 20, y + 20, Color.BLACK) }
+            val px = IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
+            val code = com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(com.google.zxing.RGBLuminanceSource(bmp.width, bmp.height, px)))
+            assertEquals("https://example.com/12345", com.google.zxing.qrcode.QRCodeReader().decode(code, mapOf(com.google.zxing.DecodeHintType.TRY_HARDER to true)).text)
+            if (upright && !turn) {
+                val x0 = edge + 16 * k; val bar = (0 until rows).filter { black(it, (x0 + 8 * k).toInt()) }
+                assertEquals(16 * k, bar.first().toFloat(), 1.5f); assertEquals(40 * k, bar.size.toFloat(), 1.5f)
+                java.io.File(ctx.getExternalFilesDir(null), "dpi300.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
     }
 
     /** Inventar: Der Code nimmt nur, was hinter der Bezeichnung steht, in jeder Sprache. */

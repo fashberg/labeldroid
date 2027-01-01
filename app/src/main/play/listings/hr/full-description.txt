@@ -1,5 +1,5 @@
 Besplatno. Otvoreni kod. Potpuno offline. Potpuna privatnost.
-Neslužbena aplikacija otvorenog koda za pisače naljepnica Phomemo, NIIMBOT i Nelko.
+Neslužbena aplikacija otvorenog koda za pisače naljepnica Phomemo, NIIMBOT, Nelko i Detonger.
 
 Odaberite predložak, upišite tekst i ispišite putem Bluetootha. Ili krenite od prazne naljepnice i sve oblikujte sami.
 
@@ -38,8 +38,8 @@ Isprobano:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Eksperimentalno, još nije isprobano na stvarnim uređajima:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (naljepnice za dostavu): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-LabelDroid nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko; nazivi pripadaju svojim vlasnicima.
+LabelDroid nije službeni proizvod tvrtki Phomemo, NIIMBOT, Nelko ili Detonger; nazivi pripadaju svojim vlasnicima.

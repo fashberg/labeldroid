@@ -200,7 +200,7 @@
     <string name="by">par %1$s</string>
     <string name="licenses">Licences</string>
     <string name="about_free">Polices libres sous SIL Open Font License ou Apache License. Codes-barres par ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Application open source non officielle. Produit non officiel, sans lien avec Phomemo, NIIMBOT ou Nelko.</string>
+    <string name="not_affiliated">Application open source non officielle. Produit non officiel, sans lien avec Phomemo, NIIMBOT, Nelko ou Detonger.</string>
     <string name="only_size">%1$s uniquement</string>
     <string name="all_sizes">Tous les formats</string>
     <string name="adapt_ask">Adapter le contenu ?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Utiliser %1$s</string>
     <string name="prints_width">%1$s · imprime %2$s</string>
     <string name="head_narrow">%1$s : D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s : B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s : B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Les étiquettes de %1$s de large n\'entrent pas dans cette imprimante. Sa tête d\'impression mesure %2$s de large.</string>
     <string name="head_hint">La tête d\'impression mesure %1$s de large. Les bandes grises sur les bords restent vierges.</string>
     <string name="superscript">Exposant</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">Pour l’application web NiimBlue</string>
     <string name="inch">pouces</string>
     <string name="too_long">Cette imprimante imprime au maximum %1$s d’un seul tenant.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Saisissez un nombre de 0 à 999</string>
     <string name="correction">Correction d’erreurs</string>
     <string name="dictionary">Dictionnaire</string>

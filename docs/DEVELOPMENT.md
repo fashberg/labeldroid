@@ -1,6 +1,6 @@
 # LabelDroid: Entwicklernotizen
 
-Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten über Bluetooth LE. Am Gerät geprüft: Phomemo D30, M110 und D450BT, NIIMBOT D110, Nelko P21. Alle Drucker stehen in der README.
+Android-App (ab 8.0) zum Gestalten und Drucken von Etiketten über Bluetooth LE, teils auch klassisches Bluetooth. Am Gerät geprüft: Phomemo D30, M110 und D450BT, NIIMBOT D110, Nelko P21. Alle Drucker stehen in der README.
 
 ## Bauen
 JDK 17+ und Android SDK 36, dann `./gradlew assembleDebug`. Tests: `./gradlew testDebugUnitTest`.
@@ -129,6 +129,22 @@ Zwei Finger vergrößern bis zum Zehnfachen (`LabelCanvas`). Kommt der zweite Fi
 - NIIMBOT B1, B1 SE, B21, B21S, B21 C2B, B21 L2B: Abläufe nach niimbluelib, Vergleichsdaten in `niimbot384.txt`. Die Pro-Modelle (300 dpi) fehlen.
 - Phomemo M110, M120: `PrintEncoder.m110` nach pyphomemo (MIT) und phomymo. Etikett mittig unter dem Kopf. Am echten M110 geprüft (Firmware 4.3.9, 40 × 30 mm): Er gibt Pakete auf ff03 frei wie die Versanddrucker (`Flow`, 182 Byte, `Found.paced`); mit bestätigtem Schreiben druckt er nicht und beantwortet auch keine Abfragen. Fertig meldet er `1a 0f 0c`. Ohne Originalrolle bricht dieses Gerät (M110-Q999) kurz nach dem Bildkopf mit `1a 0b b8` ab, obwohl es Papier meldet (`1a 06 89`); die App zeigt dann `print_rejected_roll` und bleibt verbunden. Die Kopplung fordert er beim ersten Verbinden selbst an. Endlosband, M120 und M220 sind ungeprüft. Verkehr mitlesen: `adb shell setprop log.tag.LabelDroid DEBUG`, dann `adb logcat -s LabelDroid` (enthält die Seriennummer des Druckers). Der M110S führt die Rolle rechts und meldet sich mit anderem Namen, er fehlt.
 - `WIDE_PRESETS` ist eine Auswahl gängiger Größen, keine Liste der Hersteller.
+
+## Detonger P1, P2, DP23, DP30 (ab 1.18)
+**Nur gegen einen simulierten Drucker geprüft, mit keinem echten Gerät.** `Detonger.kt`, eigener Code nach Angaben anderer Projekte: detonger_web_bt und DzPrinterCsharpSDK (MIT), kaori3 (WTFPL), dz-print (MPL 2.0), detonger und detonger_dp30_findings (ohne Lizenz); daraus nur Protokollfakten.
+- Pakete: `1f Kommando Länge Daten Prüfbyte`. `88` als Prüfbyte heißt „nicht prüfen“, der Drucker antwortet mit echter Summe (`~Summe ab Kommando`). Zahlen ab 192 stehen in zwei Bytes (`c0 | hoch`, `tief`).
+- Zwei Schreibweisen: P1, P2 und DP23 mit `1f 2b` (Zeile), `1f 2e n` (n + 1 Wiederholungen), `1b 4a n` (Vorschub), Ende `0c`. Der DP30 mit `1f 21`, `1f 22`, Ende `1f 28`. Am P2 führt `1f 28` laut dem Projekt detonger zu einem übersprungenen Etikett. Für DP23 ist die Wahl eine Annahme.
+- Gemeinsam: `20` Seitenanfang, `27` Breite in Bytes (immer der ganze Kopf, Etikett mittig), `42` Papier (0 endlos, 2 Lücke), `43` Schwärzung (Stufe − 1).
+- Abfragen: `70` Status (ab `0c` Fehler), `71` dpi, `72` Kopfbreite in Punkten, `77` freier Speicher (je 500 Byte), `79` Name, `7a` Hardware, `7c` Firmware. Gesendet wird, bis der halbe freie Speicher verbraucht ist, dann wird neu gefragt, nur zwischen Kommandos. Der Akkustand ist nicht umgesetzt.
+- 300 dpi: `Printer.head` liefert Punkte je Zeile und den Faktor 300 / 203,2. `Renderer.raster(scale)` zeichnet das Etikett gleich in dieser Auflösung; gerasterte Bilder werden dabei nur vergrößert. Antwortet ein DP-Modell nicht auf `71`, bricht die App ab, statt die Auflösung zu raten; bei P1 und P2 gelten dann 203 dpi.
+- Bluetooth LE: DP30S mit ff00 (ff02 schreiben, ff01 Antworten, ff03 Freigaben wie `Flow`), P2 mit 49535343-…. Beim P1 ist nur klassisches Bluetooth belegt; ob er auch LE kann, ist offen.
+
+## Klassisches Bluetooth (ab 1.18)
+**Mit keinem echten Gerät geprüft.** Nur für Detonger und Versanddrucker (`Found.viaClassic`); alle anderen laufen über Bluetooth LE.
+- Suche: `Printer.scan` sucht auf beiden Wegen gleichzeitig und nimmt gekoppelte Geräte dazu. `Found.merge` bevorzugt LE bei gleicher Adresse oder gleichem Namen. Der Weg steht in `Found.classic`, gespeichert als `classic@Adresse`.
+- Verbindung: serieller Kanal (SPP, 00001101-…) in `Classic.kt`, erst ohne, dann mit Kopplung. Android fragt selbst nach der PIN, falls der Drucker sie verlangt.
+- `Printer.Wire` trennt Protokoll und Weg (`Gatt`, `Serial`). Auf dem seriellen Kanal gibt es keine Freigaben (`Flow`), er bremst selbst. Blockierende Aufrufe enden nur durch Schließen des Kanals (`Classic.blocking`).
+- Versanddrucker: gleiche Kommandos wie über LE. Ob sie dort das Ende melden, ist offen; sonst gilt eine feste Wartezeit.
 
 ## Google Play (ab 1.12)
 Texte, Icon, Feature-Grafik und Screenshots liegen je Sprache in `app/src/main/play` (Gradle Play Publisher). `./lint.sh` prüft wie Google vor jeder Veröffentlichung: Release-Lint, targetSdk, 16-KB-Speicherseiten und Barrierefreiheit mit der Bibliothek des Pre-Launch-Berichts (`AccessibilityTest`, braucht ein Gerät mit englischer Sprache). `./publish-play.sh` ruft es auf und lädt dann hoch: `--app` das Bundle in den internen Test, `--listing` Texte und Bilder.

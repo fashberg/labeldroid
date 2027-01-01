@@ -200,7 +200,7 @@
     <string name="by">autor: %1$s</string>
     <string name="licenses">Licence</string>
     <string name="about_free">Slobodni fontovi pod licencom SIL Open Font License ili Apache License. Crtični kodovi: ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Neslužbena aplikacija otvorenog koda. Nije službeni proizvod tvrtki Phomemo, NIIMBOT ili Nelko.</string>
+    <string name="not_affiliated">Neslužbena aplikacija otvorenog koda. Nije službeni proizvod tvrtki Phomemo, NIIMBOT, Nelko ili Detonger.</string>
     <string name="only_size">Samo %1$s</string>
     <string name="all_sizes">Sve veličine</string>
     <string name="adapt_ask">Prilagoditi sadržaj?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Primijeni %1$s</string>
     <string name="prints_width">%1$s · ispis %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Naljepnice široke %1$s ne stanu u ovaj pisač. Njegova ispisna glava široka je %2$s.</string>
     <string name="head_hint">Ispisna glava široka je %1$s. Sive trake na rubovima ostaju prazne.</string>
     <string name="superscript">Eksponent</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">Za web-aplikaciju NiimBlue</string>
     <string name="inch">inči</string>
     <string name="too_long">Ovaj pisač ispisuje najviše %1$s u jednom komadu.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Upiši broj od 0 do 999</string>
     <string name="correction">Ispravak grešaka</string>
     <string name="dictionary">Rječnik</string>

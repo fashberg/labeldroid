@@ -200,7 +200,7 @@
     <string name="by">készítette: %1$s</string>
     <string name="licenses">Licencek</string>
     <string name="about_free">Szabad betűtípusok SIL Open Font License vagy Apache License alatt. Vonalkódok: ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Nem hivatalos, nyílt forráskódú alkalmazás. Nem hivatalos Phomemo-, NIIMBOT- vagy Nelko-termék.</string>
+    <string name="not_affiliated">Nem hivatalos, nyílt forráskódú alkalmazás. Nem hivatalos Phomemo-, NIIMBOT-, Nelko- vagy Detonger-termék.</string>
     <string name="only_size">Csak %1$s</string>
     <string name="all_sizes">Minden méret</string>
     <string name="adapt_ask">Átméretezed a tartalmat?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">%1$s használata</string>
     <string name="prints_width">%1$s · nyomtat %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">A(z) %1$s széles címkék nem férnek ebbe a nyomtatóba. A nyomtatófeje %2$s széles.</string>
     <string name="head_hint">A nyomtatófej %1$s széles. A szélső szürke sávok üresen maradnak.</string>
     <string name="superscript">Felső index</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">A NiimBlue webalkalmazáshoz</string>
     <string name="inch">hüvelyk</string>
     <string name="too_long">Ez a nyomtató egyben legfeljebb %1$s hosszan nyomtat.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Adj meg egy számot 0 és 999 között</string>
     <string name="correction">Hibajavítás</string>
     <string name="dictionary">Szótár</string>

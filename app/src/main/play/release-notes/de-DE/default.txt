@@ -1,4 +1,4 @@
-Neu in 1.17.3:
-• Startseite: die letzten 12 Etiketten zum Durchschieben, „Mehr anzeigen“ öffnet die Bibliothek
-• Die App merkt sich die letzten 1000 Etiketten statt 50
-• Beim Speichern schlägt sie einen Namen vor: Vorlage und Anfang deines Textes
+Neu in 1.18.0:
+• Experimentell: Detonger P1, P2, DP23S und DP30S, mit 203 und 300 dpi
+• Versandlabel-Drucker und Detonger verbinden sich jetzt auch über klassisches Bluetooth
+• Noch nicht mit echten Druckern getestet: Rückmeldungen willkommen

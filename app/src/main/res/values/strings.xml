@@ -201,7 +201,7 @@
     <string name="by">by %1$s</string>
     <string name="licenses">Licenses</string>
     <string name="about_free">Free fonts under the SIL Open Font License or Apache License. Barcodes by ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Unofficial open-source app. Not an official Phomemo, NIIMBOT or Nelko product.</string>
+    <string name="not_affiliated">Unofficial open-source app. Not an official Phomemo, NIIMBOT, Nelko or Detonger product.</string>
     <string name="only_size">Only %1$s</string>
     <string name="all_sizes">All sizes</string>
     <string name="adapt_ask">Adapt content?</string>
@@ -439,7 +439,7 @@
     <string name="apply_x">Use %1$s</string>
     <string name="prints_width">%1$s · prints %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Labels %1$s wide don\'t fit this printer. Its print head is %2$s wide.</string>
     <string name="head_hint">The print head is %1$s wide. The gray strips at the edges stay blank.</string>
     <string name="superscript">Superscript</string>
@@ -469,7 +469,7 @@
     <string name="format_niimblue">For the NiimBlue web app</string>
     <string name="inch">inch</string>
     <string name="too_long">This printer prints at most %1$s in one piece.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Enter a number from 0 to 999</string>
     <string name="correction">Error correction</string>
     <string name="dictionary">Dictionary</string>

@@ -200,7 +200,7 @@
     <string name="by">von %1$s</string>
     <string name="licenses">Lizenzen</string>
     <string name="about_free">Freie Schriften unter SIL Open Font License oder Apache License. Barcodes mit ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Inoffizielle Open-Source-App. Kein offizielles Produkt von Phomemo, NIIMBOT oder Nelko.</string>
+    <string name="not_affiliated">Inoffizielle Open-Source-App. Kein offizielles Produkt von Phomemo, NIIMBOT, Nelko oder Detonger.</string>
     <string name="only_size">Nur %1$s</string>
     <string name="all_sizes">Alle Größen</string>
     <string name="adapt_ask">Inhalt anpassen?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">%1$s übernehmen</string>
     <string name="prints_width">%1$s · druckt %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">%1$s breite Etiketten passen nicht in diesen Drucker. Sein Druckkopf ist %2$s breit.</string>
     <string name="head_hint">Der Druckkopf ist %1$s breit. Die grauen Streifen am Rand bleiben unbedruckt.</string>
     <string name="superscript">Hochgestellt</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">Für die Web-App NiimBlue</string>
     <string name="inch">Zoll</string>
     <string name="too_long">Dieser Drucker druckt höchstens %1$s am Stück.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Eine Zahl von 0 bis 999 eingeben</string>
     <string name="correction">Fehlerkorrektur</string>
     <string name="dictionary">Wörterbuch</string>

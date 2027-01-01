@@ -200,7 +200,7 @@
     <string name="by">от %1$s</string>
     <string name="licenses">Лицензи</string>
     <string name="about_free">Свободни шрифтове под SIL Open Font License или Apache License. Баркодове чрез ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Неофициално приложение с отворен код. Не е официален продукт на Phomemo, NIIMBOT или Nelko.</string>
+    <string name="not_affiliated">Неофициално приложение с отворен код. Не е официален продукт на Phomemo, NIIMBOT, Nelko или Detonger.</string>
     <string name="only_size">Само %1$s</string>
     <string name="all_sizes">Всички размери</string>
     <string name="adapt_ask">Да се адаптира ли съдържанието?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Избор на %1$s</string>
     <string name="prints_width">%1$s · печата %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Етикети с ширина %1$s не влизат в този принтер. Печатащата му глава е широка %2$s.</string>
     <string name="head_hint">Печатащата глава е широка %1$s. Сивите ивици по краищата остават празни.</string>
     <string name="superscript">Горен индекс</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">За уеб приложението NiimBlue</string>
     <string name="inch">инча</string>
     <string name="too_long">Този принтер печата най-много %1$s наведнъж.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Въведи число от 0 до 999</string>
     <string name="correction">Корекция на грешки</string>
     <string name="dictionary">Речник</string>

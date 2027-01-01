@@ -200,7 +200,7 @@
     <string name="by">de %1$s</string>
     <string name="licenses">Licencias</string>
     <string name="about_free">Fuentes libres con licencia SIL Open Font License o Apache License. Códigos de barras con ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">App no oficial de código abierto. No es un producto oficial de Phomemo, NIIMBOT ni Nelko.</string>
+    <string name="not_affiliated">App no oficial de código abierto. No es un producto oficial de Phomemo, NIIMBOT, Nelko ni Detonger.</string>
     <string name="only_size">Solo %1$s</string>
     <string name="all_sizes">Todos los tamaños</string>
     <string name="adapt_ask">¿Adaptar el contenido?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Usar %1$s</string>
     <string name="prints_width">%1$s · imprime %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Las etiquetas de %1$s de ancho no caben en esta impresora. Su cabezal mide %2$s de ancho.</string>
     <string name="head_hint">El cabezal de impresión mide %1$s de ancho. Las franjas grises de los bordes quedan en blanco.</string>
     <string name="superscript">Superíndice</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">Para la aplicación web NiimBlue</string>
     <string name="inch">pulgadas</string>
     <string name="too_long">Esta impresora imprime como máximo %1$s de una vez.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Introduce un número de 0 a 999</string>
     <string name="correction">Corrección de errores</string>
     <string name="dictionary">Diccionario</string>

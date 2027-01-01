@@ -200,7 +200,7 @@
     <string name="by">tekijä: %1$s</string>
     <string name="licenses">Lisenssit</string>
     <string name="about_free">Vapaat fontit SIL Open Font License- tai Apache License -lisenssillä. Viivakoodit: ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Epävirallinen avoimen lähdekoodin sovellus. Ei virallinen Phomemo-, NIIMBOT- tai Nelko-tuote.</string>
+    <string name="not_affiliated">Epävirallinen avoimen lähdekoodin sovellus. Ei virallinen Phomemo-, NIIMBOT-, Nelko- tai Detonger-tuote.</string>
     <string name="only_size">Vain %1$s</string>
     <string name="all_sizes">Kaikki koot</string>
     <string name="adapt_ask">Sovitetaanko sisältö?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Käytä %1$s</string>
     <string name="prints_width">%1$s · tulostaa %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">%1$s leveät tarrat eivät mahdu tähän tulostimeen. Sen tulostuspää on %2$s leveä.</string>
     <string name="head_hint">Tulostuspää on %1$s leveä. Harmaat alueet reunoilla jäävät tyhjiksi.</string>
     <string name="superscript">Yläindeksi</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">NiimBlue-verkkosovellukselle</string>
     <string name="inch">tuuma</string>
     <string name="too_long">Tämä tulostin tulostaa enintään %1$s yhtenä kappaleena.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Anna luku väliltä 0–999</string>
     <string name="correction">Virheenkorjaus</string>
     <string name="dictionary">Sanakirja</string>

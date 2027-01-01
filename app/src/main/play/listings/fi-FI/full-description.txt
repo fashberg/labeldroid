@@ -1,5 +1,5 @@
 Ilmainen. Avointa lähdekoodia. Täysin offline. Täysi yksityisyys.
-Epävirallinen avoimen lähdekoodin sovellus Phomemo-, NIIMBOT- ja Nelko-tarratulostimille.
+Epävirallinen avoimen lähdekoodin sovellus Phomemo-, NIIMBOT-, Nelko- ja Detonger-tarratulostimille.
 
 Valitse pohja, kirjoita teksti ja tulosta Bluetoothin kautta. Tai aloita tyhjästä tarrasta ja suunnittele kaikki itse.
 
@@ -38,8 +38,8 @@ Testattu:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Kokeellinen, ei vielä testattu oikeilla laitteilla:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (lähetystarrat): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-LabelDroid ei ole Phomemon, NIIMBOTin tai Nelkon virallinen tuote; nimet kuuluvat omistajilleen.
+LabelDroid ei ole Phomemon, NIIMBOTin, Nelkon tai Detongerin virallinen tuote; nimet kuuluvat omistajilleen.

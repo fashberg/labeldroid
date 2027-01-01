@@ -200,7 +200,7 @@
     <string name="by">av %1$s</string>
     <string name="licenses">Licenser</string>
     <string name="about_free">Fria typsnitt under SIL Open Font License eller Apache License. Streckkoder med ZXing, SVG: AndroidSVG, ArUco: OpenCV.</string>
-    <string name="not_affiliated">Inofficiell app med öppen källkod. Ingen officiell produkt från Phomemo, NIIMBOT eller Nelko.</string>
+    <string name="not_affiliated">Inofficiell app med öppen källkod. Ingen officiell produkt från Phomemo, NIIMBOT, Nelko eller Detonger.</string>
     <string name="only_size">Bara %1$s</string>
     <string name="all_sizes">Alla storlekar</string>
     <string name="adapt_ask">Anpassa innehållet?</string>
@@ -438,7 +438,7 @@
     <string name="apply_x">Använd %1$s</string>
     <string name="prints_width">%1$s · skriver %2$s</string>
     <string name="head_narrow">%1$s: D30, D11, D110, P21</string>
-    <string name="head_wide">%1$s: B1, B21, M110, M120</string>
+    <string name="head_wide">%1$s: B1, B21, M110, M120, P1, P2, DP23</string>
     <string name="too_wide">Etiketter som är %1$s breda får inte plats i den här skrivaren. Dess skrivhuvud är %2$s brett.</string>
     <string name="head_hint">Skrivhuvudet är %1$s brett. De grå remsorna vid kanterna förblir tomma.</string>
     <string name="superscript">Upphöjd</string>
@@ -468,7 +468,7 @@
     <string name="format_niimblue">För webbappen NiimBlue</string>
     <string name="inch">tum</string>
     <string name="too_long">Den här skrivaren skriver ut högst %1$s i ett stycke.</string>
-    <string name="head_broad">%1$s: M220</string>
+    <string name="head_broad">%1$s: M220, DP30</string>
     <string name="aruco_invalid">Ange ett tal från 0 till 999</string>
     <string name="correction">Felkorrigering</string>
     <string name="dictionary">Ordbok</string>

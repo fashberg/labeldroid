@@ -1,5 +1,5 @@
 Ingyenes. Nyílt forráskódú. Teljesen offline. Teljes adatvédelem.
-Nem hivatalos, nyílt forráskódú alkalmazás Phomemo, NIIMBOT és Nelko címkenyomtatókhoz.
+Nem hivatalos, nyílt forráskódú alkalmazás Phomemo, NIIMBOT, Nelko és Detonger címkenyomtatókhoz.
 
 Válassz sablont, írd be a szöveget, és nyomtass Bluetoothon. Vagy kezdj üres címkével, és tervezz meg mindent magad.
 
@@ -38,8 +38,8 @@ Kipróbálva:
 • Phomemo D30, Phomemo M110, Phomemo D450BT, NIIMBOT D110, Nelko P21
 Kísérleti, valódi eszközön még nem kipróbálva:
 • 12 mm: NIIMBOT D11, D101; Nelko P22
-• 48 mm: NIIMBOT B1, B21; Phomemo M120
-• 72 mm: Phomemo M220
+• 48 mm: NIIMBOT B1, B21; Phomemo M120; Detonger P1, P2, DP23S
+• 72 mm: Phomemo M220; Detonger DP30S
 • 102 mm (szállítási címkék): Phomemo PM-241-BT, D520-BT, PL50E, M421
 
-A LabelDroid nem hivatalos Phomemo-, NIIMBOT- vagy Nelko-termék; a nevek a tulajdonosaikéi.
+A LabelDroid nem hivatalos Phomemo-, NIIMBOT-, Nelko- vagy Detonger-termék; a nevek a tulajdonosaikéi.
