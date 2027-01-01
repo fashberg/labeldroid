@@ -160,7 +160,7 @@
     <string name="saved">Запазени</string>
     <string name="templates">Шаблони</string>
     <string name="all">Всички</string>
-    <string name="recent_empty">Тук се показват последните 50 отпечатани или заменени етикета.</string>
+    <string name="recent_empty">Тук се показват последните 1000 отпечатани или заменени етикета.</string>
     <string name="saved_empty">Още няма нищо запазено.</string>
     <string name="templates_loading">Шаблоните се зареждат…</string>
     <string name="delete_ask">Да се изтрие ли етикетът?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Нов етикет</string>
     <string name="continue_label">Продължете редактирането</string>
     <string name="last_labels">Последни етикети</string>
+    <string name="show_more">Покажи още</string>
     <string name="no_recent">Още няма. Отпечатаните етикети се показват тук.</string>
     <string name="settings">Настройки</string>
     <string name="about">Информация</string>

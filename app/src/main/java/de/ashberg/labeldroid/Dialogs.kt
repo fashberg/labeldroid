@@ -171,7 +171,7 @@ fun PrinterCard(vm: EditorViewModel, addPrinter: () -> Unit, openSettings: () ->
 
 @Composable
 fun SaveDialog(vm: EditorViewModel, close: () -> Unit) {
-    var name by remember { mutableStateOf(vm.name.orEmpty()) }
+    var name by remember { mutableStateOf(vm.name ?: vm.suggestName()) }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.save_as)) },

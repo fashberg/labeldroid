@@ -19,7 +19,7 @@ Protokoll nach phomemo-d30-web-bluetooth und phomemo_d30.
 Schriftlizenzen (OFL) liegen in `app/src/main/assets/licenses`; Hack: https://github.com/source-foundry/Hack.
 
 ## Bibliothek (ab 1.1)
-- `Library.kt`, `LibraryDialog.kt` Letzte (max. 50), Gespeichert, Vorlagen
+- `Library.kt`, `LibraryDialog.kt` Letzte (max. 1000, bis 1.17.2 50; die Startseite zeigt 12), Gespeichert, Vorlagen. „Letzte“ wird nur beim ersten Mal ganz gelesen, danach führt `Library` die Liste im Speicher. Namensvorschlag beim Speichern: `EditorViewModel.suggestName` und `Library.suggest`, die Vorlage merkt sich `Origin`
 - `Templates.kt` Vorlagen für alle Größen, `TemplatesLarge.kt` 100 für breite und 50 für runde Etiketten, `TemplatesShip.kt` 56 für Versandetiketten um 102 × 152 mm (36 hoch, 20 quer) mit festen Schriftgrößen; Texte mit `~` sind Platzhalter und sperren den Druck, bis sie geändert sind
 - `Decor.kt` Zierrahmen und Zierlinien
 - Der D30 meldet Papier, Akku und Druckende, aber keine Etikettmaße. Die App merkt sich daher die eingelegte Rolle.

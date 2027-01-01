@@ -160,7 +160,7 @@
     <string name="saved">Sparade</string>
     <string name="templates">Mallar</string>
     <string name="all">Alla</string>
-    <string name="recent_empty">Här visas de 50 senast utskrivna eller ersatta etiketterna.</string>
+    <string name="recent_empty">Här visas de 1000 senast utskrivna eller ersatta etiketterna.</string>
     <string name="saved_empty">Inget sparat än.</string>
     <string name="templates_loading">Läser in mallar…</string>
     <string name="delete_ask">Ta bort etiketten?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Ny etikett</string>
     <string name="continue_label">Fortsätt redigera</string>
     <string name="last_labels">Senaste etiketter</string>
+    <string name="show_more">Visa fler</string>
     <string name="no_recent">Inga än. Utskrivna etiketter visas här.</string>
     <string name="settings">Inställningar</string>
     <string name="about">Om</string>

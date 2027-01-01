@@ -286,17 +286,31 @@ class TemplatesTest {
         assertEquals(right.w - 8f, right.elements[0].box.r, 0.5f)
     }
 
-    @Test fun recentKeepsFiftyWithoutDuplicates() {
-        val lib = Library(object : android.content.ContextWrapper(ctx) {
-            override fun getFilesDir() = File(ctx.cacheDir, "libtest").apply { mkdirs() }
-        })
-        repeat(53) { lib.addRecent(Doc(lengthMm = 10 + it)); Thread.sleep(2) }
-        assertEquals(50, lib.recent.size)
-        assertEquals(62, lib.recent.first().doc.lengthMm)
-        lib.addRecent(Doc(lengthMm = 40))
-        assertEquals(50, lib.recent.size)
-        assertEquals(40, lib.recent.first().doc.lengthMm)
-        File(ctx.cacheDir, "libtest").deleteRecursively()
+    @Test fun recentKeepsLimitWithoutDuplicates() {
+        val dir = File(ctx.cacheDir, "libtest").apply { deleteRecursively() }
+        fun library() = Library(object : android.content.ContextWrapper(ctx) { override fun getFilesDir() = dir.apply { mkdirs() } })
+        val max = Library.MAX_RECENT
+        fun doc(i: Int) = Doc(elements = listOf(Element(1, Kind.TEXT, text = "Etikett $i")))
+        try {
+            var lib = library()
+            repeat(max + 3) { lib.addRecent(doc(it)) }
+            fun check(first: Int) {
+                assertEquals(max, lib.recent.size); assertEquals(max, File(dir, "recent").list()!!.size)
+                assertEquals(doc(first), lib.recent.first().doc); assertEquals(max, lib.recent.map { it.doc }.toSet().size)
+            }
+            check(max + 2); assertEquals(doc(3), lib.recent.last().doc)
+            lib.addRecent(doc(40)); check(40)
+            lib.addRecent(doc(5000), replaces = doc(40)); assertEquals(max, lib.recent.size); assertTrue(lib.recent.none { it.doc == doc(40) })
+            // Nach einem Neustart dasselbe, auch wenn vor dem Einlesen schon gedruckt wird.
+            val before = lib.recent.map { it.name }
+            lib = library()
+            val t = android.os.SystemClock.elapsedRealtime(); lib.refresh(); val read = android.os.SystemClock.elapsedRealtime() - t
+            assertEquals(before, lib.recent.map { it.name })
+            val u = android.os.SystemClock.elapsedRealtime(); repeat(20) { lib.addRecent(doc(6000 + it)) }; val add = (android.os.SystemClock.elapsedRealtime() - u) / 20
+            android.util.Log.i("LibraryTest", "$max einlesen: $read ms, eines ablegen: $add ms")
+            lib = library(); lib.addRecent(doc(7000)); check(7000)
+            lib.delete(lib.recent.first()); assertEquals(max - 1, lib.recent.size); assertEquals(max - 1, File(dir, "recent").list()!!.size)
+        } finally { dir.deleteRecursively() }
     }
 
     @Test fun contactSheets() {

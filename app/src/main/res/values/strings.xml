@@ -161,7 +161,7 @@
     <string name="saved">Saved</string>
     <string name="templates">Templates</string>
     <string name="all">All</string>
-    <string name="recent_empty">The last 50 printed or replaced labels appear here.</string>
+    <string name="recent_empty">The last 1000 printed or replaced labels appear here.</string>
     <string name="saved_empty">Nothing saved yet.</string>
     <string name="templates_loading">Loading templates…</string>
     <string name="delete_ask">Delete label?</string>
@@ -179,6 +179,7 @@
     <string name="new_label">New label</string>
     <string name="continue_label">Continue editing</string>
     <string name="last_labels">Recent labels</string>
+    <string name="show_more">Show more</string>
     <string name="no_recent">None yet. Printed labels appear here.</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>

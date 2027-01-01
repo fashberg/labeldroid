@@ -160,7 +160,7 @@
     <string name="saved">Guardadas</string>
     <string name="templates">Plantillas</string>
     <string name="all">Todo</string>
-    <string name="recent_empty">Aquí aparecen las últimas 50 etiquetas impresas o reemplazadas.</string>
+    <string name="recent_empty">Aquí aparecen las últimas 1000 etiquetas impresas o reemplazadas.</string>
     <string name="saved_empty">Aún no hay nada guardado.</string>
     <string name="templates_loading">Cargando plantillas…</string>
     <string name="delete_ask">¿Eliminar etiqueta?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Nueva etiqueta</string>
     <string name="continue_label">Seguir editando</string>
     <string name="last_labels">Etiquetas recientes</string>
+    <string name="show_more">Ver más</string>
     <string name="no_recent">Aún no hay ninguna. Las etiquetas impresas aparecen aquí.</string>
     <string name="settings">Ajustes</string>
     <string name="about">Información</string>

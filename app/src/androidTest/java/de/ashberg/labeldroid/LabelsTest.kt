@@ -105,6 +105,38 @@ class LabelsTest {
         }
     }
 
+    @Test fun suggestsNames() {
+        val current = File(app.filesDir, "current.json").takeIf { it.exists() }?.readText()
+        val prefs = app.getSharedPreferences("labeldroid", 0)
+        val before = prefs.all.toMap()
+        val keep = File(app.filesDir, "recent").listFiles().orEmpty().map { it.name }.toSet()
+        fun main(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
+        val day = java.time.LocalDate.of(2027, 1, 2)
+        val made = ArrayList<String>()
+        try {
+            lateinit var vm: EditorViewModel
+            main { vm = EditorViewModel(app); vm.newDoc(); vm.add(Kind.TEXT); vm.edit { it.copy(text = "Zuckerdose Test\nKüche") } }
+            assertEquals("Zuckerdose Test", vm.suggestName(day))
+            main { vm.saveAs(vm.suggestName(day)) }; made += "Zuckerdose Test"
+            assertEquals("Zuckerdose Test 2027-01-02", vm.suggestName(day))
+            // Vorlage: erst nur ihr Name, dann mit dem eigenen Text; feste Texte der Vorlage zählen nicht.
+            val t = Template("Gewürz", R.string.cat_own, Doc(elements = listOf(text(1, "Inhalt:"), text(2, "Name").copy(y = 40f, placeholder = true))))
+            main { vm.openTemplate(t) }
+            assertEquals("Gewürz", vm.suggestName(day))
+            main { vm.select(2L); vm.edit { it.copy(text = "Paprika edelsüß", placeholder = false) }; vm.save() }
+            assertEquals("Gewürz Paprika edelsüß", vm.suggestName(day))
+            main { vm = EditorViewModel(app) }
+            assertEquals("nach Neustart", "Gewürz Paprika edelsüß", vm.suggestName(day))
+            main { vm.newDoc() }
+            assertEquals(app.getString(R.string.untitled), vm.suggestName(day))
+        } finally {
+            for (n in made) File(app.filesDir, "templates/$n.json").delete()
+            File(app.filesDir, "recent").listFiles().orEmpty().filter { it.name !in keep }.forEach { it.delete() }
+            File(app.filesDir, "current.json").let { if (current == null) it.delete() else it.writeText(current) }
+            prefs.edit().apply { for (k in listOf("docName", "origin")) putString(k, before[k] as String?); putBoolean("dirty", before["dirty"] == true); remove("originTexts") }.commit()
+        }
+    }
+
     private fun zip(vararg files: Pair<String, ByteArray>) = ByteArrayOutputStream().also { o ->
         ZipOutputStream(o).use { z -> for ((n, d) in files) { z.putNextEntry(ZipEntry(n)); z.write(d) } }
     }.toByteArray()

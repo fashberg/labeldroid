@@ -160,7 +160,7 @@
     <string name="saved">Gespeichert</string>
     <string name="templates">Vorlagen</string>
     <string name="all">Alle</string>
-    <string name="recent_empty">Hier erscheinen die letzten 50 gedruckten oder ersetzten Etiketten.</string>
+    <string name="recent_empty">Hier erscheinen die letzten 1000 gedruckten oder ersetzten Etiketten.</string>
     <string name="saved_empty">Noch nichts gespeichert.</string>
     <string name="templates_loading">Vorlagen werden geladen …</string>
     <string name="delete_ask">Etikett löschen?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Neues Etikett</string>
     <string name="continue_label">Weiter bearbeiten</string>
     <string name="last_labels">Letzte Etiketten</string>
+    <string name="show_more">Mehr anzeigen</string>
     <string name="no_recent">Noch keine. Gedruckte Etiketten erscheinen hier.</string>
     <string name="settings">Einstellungen</string>
     <string name="about">Über</string>

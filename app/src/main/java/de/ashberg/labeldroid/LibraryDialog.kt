@@ -171,11 +171,11 @@ private fun LazyGridScope.heading(key: String, text: @Composable () -> String) =
 class TileMenu(val export: () -> Unit, val delete: () -> Unit)
 
 @Composable
-fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMenu? = null, open: () -> Unit) {
+fun Tile(vm: EditorViewModel, doc: Doc, title: String, sub: String, menu: TileMenu? = null, ratio: Float = if (doc.paperW < 2 * doc.paperH) 1.7f else 320f / 112f, open: () -> Unit) {
     val bmp by produceState<Bitmap?>(null, doc) { value = withContext(Dispatchers.Default) { vm.renderer.render(doc) } }
     Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = open)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(if (doc.paperW < 2 * doc.paperH) 1.7f else 320f / 112f).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(6.dp),
+            Modifier.fillMaxWidth().aspectRatio(ratio).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(6.dp),
             Alignment.Center,
         ) {
             bmp?.let {

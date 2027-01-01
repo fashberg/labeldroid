@@ -1,7 +1,4 @@
-New in 1.17.2:
-• Set the print darkness in the print dialog, remembered per printer (not for the D30)
-• Rename printers: pen in the printer settings
-• Printer settings show firmware, hardware, serial number and battery level
-• 56 templates for shipping labels around 4 × 6 in, portrait and landscape
-• Notices and mark for lithium batteries (printed in black; the rules require red hatching)
-• P21 on continuous tape: copies as one strip, saves tape
+New in 1.17.3:
+• Home screen: swipe through the last 12 labels, “Show more” opens the library
+• The app keeps the last 1000 labels instead of 50
+• Saving suggests a name: the template and the start of your text

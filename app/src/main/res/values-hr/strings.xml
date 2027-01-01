@@ -160,7 +160,7 @@
     <string name="saved">Spremljeno</string>
     <string name="templates">Predlošci</string>
     <string name="all">Sve</string>
-    <string name="recent_empty">Ovdje se prikazuje posljednjih 50 ispisanih ili zamijenjenih naljepnica.</string>
+    <string name="recent_empty">Ovdje se prikazuje posljednjih 1000 ispisanih ili zamijenjenih naljepnica.</string>
     <string name="saved_empty">Još ništa nije spremljeno.</string>
     <string name="templates_loading">Učitavanje predložaka…</string>
     <string name="delete_ask">Izbrisati naljepnicu?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Nova naljepnica</string>
     <string name="continue_label">Nastavi uređivati</string>
     <string name="last_labels">Nedavne naljepnice</string>
+    <string name="show_more">Prikaži više</string>
     <string name="no_recent">Još ih nema. Ispisane naljepnice prikazuju se ovdje.</string>
     <string name="settings">Postavke</string>
     <string name="about">O aplikaciji</string>

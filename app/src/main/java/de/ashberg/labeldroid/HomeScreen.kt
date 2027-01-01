@@ -9,8 +9,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +44,9 @@ import java.text.DateFormat
 import java.util.Date
 
 private enum class Page { NONE, LIBRARY, SETTINGS, PRINTER, ADD_PRINTER, ABOUT }
+
+/** Alle gleich hoch, sonst springt die Seite beim Schieben. So breit, dass am Rand das nächste Etikett angeschnitten ist: Die Reihe lässt sich schieben. */
+private val RECENT_WIDTH = 112.dp
 
 /** Hauptmenü: neues Etikett, Bibliothek, letzte Etiketten, Einstellungen. */
 @Composable
@@ -72,15 +80,25 @@ fun HomeScreen(vm: EditorViewModel) {
                         vm.screen = EditorViewModel.Screen.EDITOR
                     }
                 }
-                Heading(R.string.last_labels)
-                val recent = vm.library.recent.filter { it.doc != vm.doc }.take(3)
+                // Die Bibliothek öffnet sich bei „Letzte“.
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { page = Page.LIBRARY }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.last_labels), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
+                }
+                val recent = vm.library.recent.asSequence().filter { it.doc != vm.doc }.take(12).toList()
                 val date = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
                 if (recent.isEmpty()) Text(stringResource(R.string.no_recent), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (e in recent) Box(Modifier.weight(1f)) {
-                        Tile(vm, e.doc, size(e.doc), date.format(Date(e.time))) { vm.openRecent(e.doc) }
+                else LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    items(recent, key = { it.name }) { e ->
+                        Box(Modifier.width(RECENT_WIDTH)) { Tile(vm, e.doc, size(e.doc), date.format(Date(e.time)), ratio = 1.7f) { vm.openRecent(e.doc) } }
                     }
-                    repeat(3 - recent.size) { Spacer(Modifier.weight(1f)) }
+                    item(key = "more") {
+                        Column(Modifier.width(RECENT_WIDTH).heightIn(min = 88.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { page = Page.LIBRARY }.padding(8.dp),
+                            Arrangement.Center, Alignment.CenterHorizontally) {
+                            Icon(Icons.AutoMirrored.Default.ArrowForward, null, tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.show_more), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        }
+                    }
                 }
                 HorizontalDivider()
                 MenuRow(Icons.Default.Settings, R.string.settings) { page = Page.SETTINGS }

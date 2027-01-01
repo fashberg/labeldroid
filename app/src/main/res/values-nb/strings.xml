@@ -160,7 +160,7 @@
     <string name="saved">Lagrede</string>
     <string name="templates">Maler</string>
     <string name="all">Alle</string>
-    <string name="recent_empty">Her vises de 50 siste etikettene som er skrevet ut eller erstattet.</string>
+    <string name="recent_empty">Her vises de 1000 siste etikettene som er skrevet ut eller erstattet.</string>
     <string name="saved_empty">Ingenting lagret ennå.</string>
     <string name="templates_loading">Laster inn maler…</string>
     <string name="delete_ask">Slette etiketten?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Ny etikett</string>
     <string name="continue_label">Fortsett å redigere</string>
     <string name="last_labels">Nylige etiketter</string>
+    <string name="show_more">Vis flere</string>
     <string name="no_recent">Ingen ennå. Utskrevne etiketter vises her.</string>
     <string name="settings">Innstillinger</string>
     <string name="about">Om</string>

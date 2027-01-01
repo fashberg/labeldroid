@@ -1,7 +1,4 @@
-Neu in 1.17.2:
-• Druckstärke im Druckdialog einstellbar, je Drucker gespeichert (nicht beim D30)
-• Drucker umbenennen: Stift in den Druckereinstellungen
-• Druckereinstellungen zeigen Firmware, Hardware, Seriennummer und Akkustand
-• 56 Vorlagen für Versandetiketten um 102 × 152 mm, hoch und quer
-• Hinweise und Kennzeichen für Lithium-Akkus (schwarz gedruckt; vorgeschrieben ist eine rote Schraffur)
-• P21 auf Endlosband: Kopien als ein Streifen, spart Band
+Neu in 1.17.3:
+• Startseite: die letzten 12 Etiketten zum Durchschieben, „Mehr anzeigen“ öffnet die Bibliothek
+• Die App merkt sich die letzten 1000 Etiketten statt 50
+• Beim Speichern schlägt sie einen Namen vor: Vorlage und Anfang deines Textes

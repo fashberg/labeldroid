@@ -160,7 +160,7 @@
     <string name="saved">Mentett</string>
     <string name="templates">Sablonok</string>
     <string name="all">Összes</string>
-    <string name="recent_empty">Itt jelenik meg az utolsó 50 kinyomtatott vagy lecserélt címke.</string>
+    <string name="recent_empty">Itt jelenik meg az utolsó 1000 kinyomtatott vagy lecserélt címke.</string>
     <string name="saved_empty">Még nincs mentett címke.</string>
     <string name="templates_loading">Sablonok betöltése…</string>
     <string name="delete_ask">Törlöd a címkét?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Új címke</string>
     <string name="continue_label">Szerkesztés folytatása</string>
     <string name="last_labels">Legutóbbi címkék</string>
+    <string name="show_more">Több megjelenítése</string>
     <string name="no_recent">Még nincs. A kinyomtatott címkék itt jelennek meg.</string>
     <string name="settings">Beállítások</string>
     <string name="about">Névjegy</string>

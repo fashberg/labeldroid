@@ -160,7 +160,7 @@
     <string name="saved">Zapisane</string>
     <string name="templates">Szablony</string>
     <string name="all">Wszystkie</string>
-    <string name="recent_empty">Tutaj pojawia się 50 ostatnio wydrukowanych lub zastąpionych etykiet.</string>
+    <string name="recent_empty">Tutaj pojawia się 1000 ostatnio wydrukowanych lub zastąpionych etykiet.</string>
     <string name="saved_empty">Nic jeszcze nie zapisano.</string>
     <string name="templates_loading">Wczytywanie szablonów…</string>
     <string name="delete_ask">Usunąć etykietę?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Nowa etykieta</string>
     <string name="continue_label">Kontynuuj edycję</string>
     <string name="last_labels">Ostatnie etykiety</string>
+    <string name="show_more">Pokaż więcej</string>
     <string name="no_recent">Jeszcze nic. Tutaj pojawią się wydrukowane etykiety.</string>
     <string name="settings">Ustawienia</string>
     <string name="about">O aplikacji</string>

@@ -110,6 +110,32 @@ class PrinterListTest {
         await("gemerkt") { "8" in seen() }
     }
 
+    @Test fun homeShowsTwelveRecentLabels() = run { _, vm ->
+        val made = ArrayList<Library.Entry>()
+        val inches = vm.inches
+        try {
+            ins.runOnMainSync { for (i in 1..14) { vm.library.addRecent(Doc(20 + i, 12, elements = listOf(Element(1, Kind.TEXT, text = "Nr. $i")))); made += vm.library.recent.first() } }
+            // Ganz nach unten, die Reihe liegt unter dem offenen Etikett.
+            fun scroll(id: Int) {
+                fun find(x: AccessibilityNodeInfo?): AccessibilityNodeInfo? = if (x == null) null else x.takeIf { it.actionList.any { a -> a.id == id } } ?: (0 until x.childCount).firstNotNullOfOrNull { find(x.getChild(it)) }
+                find(root())?.performAction(id); SystemClock.sleep(400)
+            }
+            await("Startseite") { "New label" in seen() }
+            ins.runOnMainSync { vm.chooseInches(false) }
+            repeat(3) { scroll(android.R.id.accessibilityActionScrollDown) }
+            await("neuestes zuerst") { seen().any { it.startsWith("34 × 12") } }
+            shot("home-recent")
+            var n = 0
+            while ("Show more" !in seen() && n++ < 20) scroll(android.R.id.accessibilityActionScrollRight)
+            assertTrue("zwölftes", seen().any { it.startsWith("23 × 12") }); assertTrue("nicht mehr", seen().none { it.startsWith("22 × 12") })
+            shot("home-more")
+            click("Show more"); await("Bibliothek") { "Saved" in seen() && "Templates" in seen() }
+            click("Close"); await("Startseite") { "Recent labels" in seen() && "Saved" !in seen() }
+            click("Recent labels"); await("Bibliothek") { "Saved" in seen() }
+            click("Close")
+        } finally { ins.runOnMainSync { vm.chooseInches(inches); made.forEach { vm.library.delete(it) } } }
+    }
+
     @Test fun chipSizeCanBeOverriddenAndRestored() = run { a, vm ->
         val nelko = Nelko.Config("4.2.14", 1, true)
         ins.runOnMainSync {

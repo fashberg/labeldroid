@@ -160,7 +160,7 @@
     <string name="saved">Enregistrées</string>
     <string name="templates">Modèles</string>
     <string name="all">Tout</string>
-    <string name="recent_empty">Les 50 dernières étiquettes imprimées ou remplacées apparaissent ici.</string>
+    <string name="recent_empty">Les 1000 dernières étiquettes imprimées ou remplacées apparaissent ici.</string>
     <string name="saved_empty">Rien d\'enregistré pour l\'instant.</string>
     <string name="templates_loading">Chargement des modèles…</string>
     <string name="delete_ask">Supprimer l\'étiquette ?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Nouvelle étiquette</string>
     <string name="continue_label">Reprendre l\'étiquette</string>
     <string name="last_labels">Étiquettes récentes</string>
+    <string name="show_more">Afficher plus</string>
     <string name="no_recent">Aucune pour l\'instant. Les étiquettes imprimées apparaissent ici.</string>
     <string name="settings">Paramètres</string>
     <string name="about">À propos</string>

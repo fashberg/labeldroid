@@ -160,7 +160,7 @@
     <string name="saved">Tallennetut</string>
     <string name="templates">Pohjat</string>
     <string name="all">Kaikki</string>
-    <string name="recent_empty">Tässä näkyvät 50 viimeksi tulostettua tai korvattua tarraa.</string>
+    <string name="recent_empty">Tässä näkyvät 1000 viimeksi tulostettua tai korvattua tarraa.</string>
     <string name="saved_empty">Ei vielä tallennettuja.</string>
     <string name="templates_loading">Ladataan pohjia…</string>
     <string name="delete_ask">Poistetaanko tarra?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Uusi tarra</string>
     <string name="continue_label">Jatka muokkausta</string>
     <string name="last_labels">Viimeisimmät tarrat</string>
+    <string name="show_more">Näytä lisää</string>
     <string name="no_recent">Ei vielä yhtään. Tulostetut tarrat näkyvät tässä.</string>
     <string name="settings">Asetukset</string>
     <string name="about">Tietoja</string>

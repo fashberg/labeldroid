@@ -71,7 +71,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun save() {
         runCatching { autosave.writeText(doc.toJson()) }
-        prefs.edit { putString("docName", name); putBoolean("dirty", dirty) }
+        prefs.edit { putString("docName", name); putBoolean("dirty", dirty)
+            putString("origin", origin?.name); putStringSet("originTexts", origin?.texts)
+        }
     }
 
     /** Lineal und Positionsangaben in Zoll statt Millimetern. */
@@ -143,7 +145,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Rückgängig ---------------------------------------------------------------------------
 
     /** Stand vor einer Änderung. [label] steht nur dabei, wo ein anderes Etikett begann: dessen Name und gespeicherter Stand. */
-    private class Step(val doc: Doc, val label: Pair<String?, Doc?>? = null)
+    private class Step(val doc: Doc, val label: Pair<String?, Doc?>? = null, val origin: Origin? = null)
 
     private var undo by mutableStateOf(emptyList<Step>())
     private var redo by mutableStateOf(emptyList<Step>())
@@ -174,12 +176,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Der jetzige Stand als Gegenstück zu [s]. */
-    private fun back(s: Step) = Step(doc, s.label?.let { name to clean })
+    private fun back(s: Step) = Step(doc, s.label?.let { name to clean }, origin)
 
     private fun restore(s: Step) {
         lastKey = null
         doc = s.doc
-        s.label?.let { (n, c) -> name = n; clean = c }
+        s.label?.let { (n, c) -> name = n; clean = c; origin = s.origin }
         selection = selection.filter { id -> s.doc.elements.any { it.id == id } }
     }
 
@@ -703,6 +705,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Name, unter dem „Speichern“ ablegt; null bei neuen Etiketten. */
     var name by mutableStateOf(prefs.getString("docName", null))
         private set
+    private var origin: Origin? = prefs.getString("origin", null)?.let { Origin(it, prefs.getStringSet("originTexts", null).orEmpty().toSet()) }
     private var clean: Doc? = if (prefs.getBoolean("dirty", false)) null else doc
     val dirty get() = doc != clean
 
@@ -861,6 +864,20 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Vorlage, aus der das offene Etikett entstand, und ihre Texte: Was davon abweicht, ist der eigene Text. */
+    class Origin(val name: String, val texts: Set<String>) {
+        constructor(name: String, doc: Doc) : this(name, doc.elements.flatMap { it.text.split(Table.SEP) }.toSet())
+    }
+
+    /** Vorschlag für den Namen beim Speichern. */
+    fun suggestName(today: java.time.LocalDate = java.time.LocalDate.now()): String {
+        val now = ZonedDateTime.now()
+        // Oben links beginnt der Text; Codes nur, wenn sonst nichts da ist.
+        val texts = doc.elements.filter { !it.isSymbol && !it.placeholder }.sortedWith(compareBy({ it.kind == Kind.QR || it.kind == Kind.BARCODE }, { (it.y / 24).toInt() }, { it.x }))
+            .flatMap { e -> e.text.split(Table.SEP).zip(e.expanded(now, 0).split(Table.SEP)) }.filter { (raw, _) -> raw !in origin?.texts.orEmpty() }.map { it.second }
+        return Library.suggest(origin?.name, texts, str(R.string.untitled), "$today") { library.exists(it) }
+    }
+
     fun saveAs(newName: String) {
         val clean = Library.cleanName(newName) ?: return
         runCatching { library.save(clean, doc) }
@@ -870,12 +887,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Ersetzt das aktuelle Etikett; Ungespeichertes landet vorher unter „Letzte“. [step]: im Editor rückgängig zu machen. */
-    private fun load(d: Doc, newName: String?, step: Boolean = false) {
+    private fun load(d: Doc, newName: String?, step: Boolean = false, from: Origin? = null) {
         if (dirty && doc.elements.isNotEmpty()) library.addRecent(doc)
         selection = emptyList()
-        undo = if (step && screen == Screen.EDITOR) (undo + Step(doc, name to clean)).takeLast(100) else emptyList()
+        undo = if (step && screen == Screen.EDITOR) (undo + Step(doc, name to clean, origin)).takeLast(100) else emptyList()
         redo = emptyList(); lastKey = null
-        doc = d; clean = d; name = newName
+        doc = d; clean = d; name = newName; origin = from
         select(d.elements.firstOrNull { it.placeholder }?.id)
         printError = null
         screen = Screen.EDITOR
@@ -883,16 +900,16 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Etikett, dessen Maße nicht zur aktuellen Größe passen; wartet auf die Antwort im Dialog. */
-    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>, val round: Boolean, val step: Boolean)
+    class Opening(val doc: Doc, val name: String?, val size: Pair<Int, Int>, val round: Boolean, val step: Boolean, val from: Origin? = null)
 
     var opening by mutableStateOf<Opening?>(null)
         private set
 
-    private fun open(d: Doc, name: String?, step: Boolean = false) {
+    private fun open(d: Doc, name: String?, step: Boolean = false, from: Origin? = null) {
         val r = onRoll(d)
         val length = if (templatePaper.endless) d.lengthMm else templateSize.first
-        if (fitsRoll(d) && d.round == (rollPaper?.round == true) || r.lengthMm == length && r.tapeMm == templateSize.second && (r.round || !templateRound) || d.elements.isEmpty()) load(r, name, step)
-        else opening = Opening(d, name, length to templateSize.second, templateRound, step)
+        if (fitsRoll(d) && d.round == (rollPaper?.round == true) || r.lengthMm == length && r.tapeMm == templateSize.second && (r.round || !templateRound) || d.elements.isEmpty()) load(r, name, step, from)
+        else opening = Opening(d, name, length to templateSize.second, templateRound, step, from)
     }
 
     /** [adapt] = null bricht ab. Angepasstes gilt als geändert, das Original bleibt bis zum Speichern erhalten. */
@@ -900,14 +917,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val o = opening ?: return
         opening = null
         if (adapt == null) return
-        load(o.doc, o.name, o.step)
+        load(o.doc, o.name, o.step, o.from)
         if (adapt) change(null, onRoll(renderer.adapt(o.doc, o.size.first, o.size.second, round = o.round)))
     }
 
     fun openRecent(d: Doc) = open(d, null)
     fun openSaved(e: Library.Entry) = open(e.doc, e.name)
-    fun openTemplate(t: Template) = load(onRoll(t.doc), null, true)
-    fun openOwn(e: Library.Entry) = open(e.doc, null, true)
+    fun openTemplate(t: Template) = load(onRoll(t.doc), null, true, Origin(t.name, t.doc))
+    fun openOwn(e: Library.Entry) = open(e.doc, null, true, Origin(e.name, e.doc))
 
     /** Leeres Etikett in der Größe der eingelegten Rolle. */
     fun newDoc() = load(

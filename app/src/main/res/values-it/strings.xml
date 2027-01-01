@@ -160,7 +160,7 @@
     <string name="saved">Salvate</string>
     <string name="templates">Modelli</string>
     <string name="all">Tutto</string>
-    <string name="recent_empty">Qui compaiono le ultime 50 etichette stampate o sostituite.</string>
+    <string name="recent_empty">Qui compaiono le ultime 1000 etichette stampate o sostituite.</string>
     <string name="saved_empty">Ancora niente di salvato.</string>
     <string name="templates_loading">Caricamento modelli…</string>
     <string name="delete_ask">Eliminare l\'etichetta?</string>
@@ -178,6 +178,7 @@
     <string name="new_label">Nuova etichetta</string>
     <string name="continue_label">Continua a modificare</string>
     <string name="last_labels">Etichette recenti</string>
+    <string name="show_more">Mostra altro</string>
     <string name="no_recent">Ancora nessuna. Le etichette stampate compaiono qui.</string>
     <string name="settings">Impostazioni</string>
     <string name="about">Informazioni</string>
