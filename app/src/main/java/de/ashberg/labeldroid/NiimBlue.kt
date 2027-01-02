@@ -117,12 +117,13 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             }
             e.kind == Kind.BARCODE && !e.white && !(e.caption && e.above) && (e.ean || e.bars == Code1D.CODE_128) -> {
                 val odd = e.rot % 2 != 0
-                val w = if (odd) e.h else e.w
+                val mine = renderer.eanLead(e)
+                val w = (if (odd) e.h else e.w) - mine
                 val h = if (odd) e.w else e.h
                 val size = max(6f, minOf(18f, h / 2) - 2)
                 // Bei EAN steht links außen eine Ziffer; die Striche sollen trotzdem am selben Platz bleiben.
                 val lead = if (e.ean && e.caption) ceil(size * DIGIT) else 0f
-                val shift = turn(-lead / 2, 0f, e.rot)
+                val shift = turn((mine - lead) / 2, 0f, e.rot)
                 code("Barcode", e.box.cx + shift.first, e.box.cy + shift.second, w + (if (e.ean) 2 * lead else CODE_SLACK), h, e.rot)
                     .put("text", exportFields(e.text)).put("encoding", if (e.ean) "EAN13" else "CODE128").put("printText", e.caption)
                     .put("fontSize", size.roundToInt()).put("fontFamily", NOTO)
@@ -304,9 +305,12 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             val lead = if (ean && caption) ceil(o.optDouble("fontSize", 12.0).toFloat() * DIGIT) * scale else 0f
             val w = (g.w * scale - lead).coerceAtLeast(16f)
             val h = if (kind == Kind.QR) w else (g.h * scale).coerceAtLeast(16f)
-            val e = renderer.fitSize(Element(0, kind, w = w, h = h, text = text, bars = if (ean) Code1D.EAN_13 else Code1D.CODE_128, caption = caption, maxW = w,
+            val raw = Element(0, kind, w = w, h = h, text = text, bars = if (ean) Code1D.EAN_13 else Code1D.CODE_128, caption = caption)
+            // [w] gilt für die Striche, die erste Ziffer steht daneben.
+            val room = if (ean) max(w, renderer.codeWidth(raw, max(1, (w / 95).toInt())) ?: w) else w
+            val e = renderer.fitSize(raw.copy(w = room, maxW = room,
                 level = if (kind == Kind.QR) "MQH".indexOf(o.optString("ecl", "L")).let { if (it < 0) -1 else it + 1 } else -1))
-            out += placed(e, g, rot, e.w, e.h, lead / 2)
+            out += placed(e, g, rot, e.w, e.h, (lead - renderer.eanLead(e)) / 2)
         }
 
         private fun rect(o: JSONObject, g: Geometry, rot: Int): Boolean {

@@ -1,4 +1,5 @@
-Neu in 1.18.2:
+Neu in 1.18.3:
+• EAN-13 sieht aus wie auf Verpackungen: erste Ziffer links, lange Randstriche
 • Scannen liest Barcodes auch auf gewölbten Flaschen und bei knappem Ausschnitt
 • Etikett scannen: Foto machen oder Bild wählen, LabelDroid baut Text, QR-Codes und Barcodes nach
 • Einzelne QR-Codes und Barcodes scannen und einfügen

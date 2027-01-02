@@ -67,13 +67,15 @@ class Rebuild(private val renderer: Renderer) {
             val room = (if (odd) d.w else d.h).toFloat()
             var e = fit(h); val over = (if (odd) e.w else e.h) - room
             if (c.one != null && over > 0) e = fit(max(room / 3, h - over))
-            return e.copy(x = (b.cx - e.w / 2).coerceIn(0f, max(0f, d.w - e.w)), y = (b.cy - e.h / 2).coerceIn(0f, max(0f, d.h - e.h)))
+            // Die Lage gilt für die Striche, nicht für die Ziffer links daneben.
+            val (sx, sy) = Layout.turn(-renderer.eanLead(e) / 2, 0f, e.rot * 90f)
+            return e.copy(x = (b.cx + sx - e.w / 2).coerceIn(0f, max(0f, d.w - e.w)), y = (b.cy + sy - e.h / 2).coerceIn(0f, max(0f, d.h - e.h)))
         }
         val n = renderer.modules(raw) ?: return sized(w)
         fun free(e: Element) = e.x >= 0 && e.y >= 0 && e.box.r <= d.w && e.box.b <= d.h && others.none { o -> min(o.r, e.box.r) - max(o.x, e.box.x) > 1 && min(o.b, e.box.b) - max(o.y, e.box.y) > 1 && (min(o.r, b.r) - max(o.x, b.x) <= 1 || min(o.b, b.b) - max(o.y, b.y) <= 1) }
         val best = max(1, (w / n).roundToInt())
         // Unter zwei Punkten je Modul sind Codes kaum lesbar.
-        return (listOf(max(2, best)) + (best downTo 1)).map { sized((it * n).toFloat()) }.let { l -> l.find(::free) ?: l.last() }.let { Layout.inside(it, d) }
+        return (listOf(max(2, best)) + (best downTo 1)).map { sized(renderer.codeWidth(raw.copy(w = if (odd) h else w, h = if (odd) w else h), it) ?: (it * n).toFloat()) }.let { l -> l.find(::free) ?: l.last() }.let { Layout.inside(it, d) }
     }
 
     // ---- Schrift -------------------------------------------------------------------------------

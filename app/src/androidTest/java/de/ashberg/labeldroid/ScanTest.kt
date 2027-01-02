@@ -188,6 +188,7 @@ class ScanTest {
             val p = photo(doc(60, 40, false, s), listOf(Spot(0.3f, 0.1f), Spot(0.72f, 0.12f), Spot(0.73f, 0.88f), Spot(0.29f, 0.9f)))
             ins.runOnMainSync { vm.newDoc(); vm.openScan(if (e.kind == Kind.QR) Scan.Mode.SQUARE else Scan.Mode.STRIPES, true, Uri.fromFile(save("code", p))) }
             wait(name, 20000) { vm.scan == null || vm.scan?.note != null }
+            ins.runOnMainSync { } // Der Code wird gleich nach dem Schließen eingefügt.
             if (vm.scan != null) { Log.i("ScanTest", "nicht gelesen: $name"); bad += name; ins.runOnMainSync { vm.closeScan() }; continue }
             val n = vm.doc.elements.single { it.kind == e.kind }
             assertEquals(name, listOf(e.text, e.bars, e.code), listOf(n.text, n.bars, n.code)); assertNull(name, r.problem(n)); assertEquals(listOf(n.id), vm.selection)
@@ -203,6 +204,29 @@ class ScanTest {
         val e = Element(1, Kind.BARCODE); val below = lines(e); val above = lines(e.copy(above = true)); val off = lines(e.copy(caption = false))
         assertEquals(1, off.toSet().size); assertEquals(off[0], below[0]); assertNotEquals(off[0], below[80]); assertEquals(off[0], above[89]); assertNotEquals(off[0], above[6])
         val back = docFromJson(Doc(elements = listOf(e.copy(above = true, bars = Code1D.ITF))).toJson()).elements[0]; assertTrue(back.above); assertEquals(Code1D.ITF, back.bars)
+    }
+
+    /** EAN-13 wie auf Verpackungen: erste Ziffer links, lange Striche außen und in der Mitte, zweimal sechs Ziffern. */
+    @Test fun eanLooksLikeOnPackages() {
+        val sheet = Bitmap.createBitmap(640, 900, Bitmap.Config.ARGB_8888); val c = Canvas(sheet); c.drawColor(Color.LTGRAY); var top = 5f
+        for (room in listOf(184f, 224f, 304f, 620f)) for (above in listOf(false, true)) {
+            val e = r.fitSize(Element(1, Kind.BARCODE, text = "3337875597395", bars = Code1D.EAN_13, above = above, w = room, h = 80f + room / 10, maxW = room))
+            val lead = r.eanLead(e).toInt(); val s = r.moduleDots(e)!!; assertTrue("$room", lead > 0 && e.w <= room && e.w == lead + 95f * s); assertEquals(r.fitSize(e), e)
+            val b = Bitmap.createBitmap(e.w.toInt(), e.h.toInt(), Bitmap.Config.ARGB_8888); Canvas(b).run { drawColor(Color.WHITE); r.drawInto(this, doc(100, 100, false, e)) }
+            c.drawBitmap(b, 5f, top, null); if (above) top += b.height + 10 else c.drawBitmap(b, 5f, top, null).also { if (room < 300) c.translate(320f, 0f) else top += b.height + 10 }
+            if (above && room < 300) c.translate(-320f, 0f)
+            fun dark(x: Int, y: Int) = Color.green(b.getPixel(x, if (above) b.height - 1 - y else y)) < 128
+            // Kurz unter den kurzen Strichen stehen nur noch die sechs langen.
+            val mid = b.height / 3; val short = (4 until 44).first { dark(lead + it * s, mid) }; val low = (mid until b.height).first { !dark(lead + short * s, it) } + 1
+            save("ean", sheet)
+            val long = (0 until 95).filter { m -> (0 until s).all { dark(lead + m * s + it, low) } }
+            assertTrue("$room $long", long.containsAll(listOf(0, 2, 46, 48, 92, 94)))
+            assertTrue((0 until b.height).any { y -> (0 until lead - s).any { dark(it, y) } })
+            assertEquals("3337875597395", CodeReader.one(Sheet.gray(r.render(doc(100, 100, false, e.copy(x = 60f, y = 60f)))), false, true)?.text)
+        }
+        save("ean", sheet)
+        // Ein Code aus einer älteren Version bleibt, wie er war.
+        assertEquals(0f, r.eanLead(Element(1, Kind.BARCODE, text = "3337875597395", bars = Code1D.EAN_13, w = 190f, h = 80f)), 0f)
     }
 
     @Test fun opensLabelFiles() {

@@ -210,6 +210,6 @@ Ablauf: Foto → `Finder.find` (Umriss) → `Finder.flatten` (Entzerrung) → `S
 - `ScanDialog.kt`: Kamera (CameraX) und Anpassen der Ecken. Von der Startseite entsteht ein neues Etikett, im Editor kommen die Teile auf das offene (ein Schritt für „Rückgängig“).
 - `ScanTest` scannt gezeichnete Fotos (schräg, schattig, unscharf, verrauscht). Mit echten Etiketten und Kameras ist die Erkennung noch wenig erprobt.
 
-`Element.bars` ist die Barcode-Art (neun Arten), `above` stellt die Nummer über die Striche. NiimBlue kennt nur EAN-13 und Code 128 mit Nummer darunter oder ohne; andere werden dort als Bild exportiert.
+`Element.bars` ist die Barcode-Art (neun Arten), `above` stellt die Nummer über die Striche. EAN-13 mit Nummer sieht aus wie auf Verpackungen (`drawEan`): Die erste Ziffer steht links neben den Strichen, `Renderer.eanLead` ist ihr Platz und zählt zur Breite des Elements. Ist die Breite ein Vielfaches von 95 (Etiketten aus älteren Versionen oder zu wenig Platz), steht die Nummer in einer Zeile. NiimBlue kennt nur EAN-13 und Code 128 mit Nummer darunter oder ohne; andere werden dort als Bild exportiert.
 
 „Etikett aus Datei“ auf der Startseite entscheidet nach dem Inhalt (`openFile`): ZIP → `.labeldroid`, JSON → NiimBlue, sonst Zuschnitt. Ein einzelnes Etikett öffnet der Editor, mehrere kommen in die Bibliothek.

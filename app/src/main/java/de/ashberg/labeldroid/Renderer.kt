@@ -137,6 +137,11 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
     }
 
     private companion object {
+        /** Module eines EAN-13. */
+        private const val EAN = 95f
+        /** Breite einer Ziffer im Verhältnis zur Schriftgröße. */
+        private const val DIGIT = 0.572f
+
         const val MAX_TEXT = 400f
         const val BLEED = 16
         /** Größe und Versatz von Hoch- und Tiefgestelltem als Teil der Schriftgröße. */
@@ -306,8 +311,24 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     /** Punkte pro Modul; bei 1 sind Codes am D30 kaum noch lesbar. */
     fun moduleDots(e: Element): Int? = code(e).getOrNull()?.let { m ->
-        ((if (e.rot % 2 == 0) e.w else e.h) / m.width).roundToInt()
+        val w = if (e.rot % 2 == 0) e.w else e.h
+        ((w - eanLead(e, w)) / m.width).roundToInt()
     }
+
+    /** Schriftgröße der Ziffern an einem EAN-13 mit [dots] Punkten je Modul: sechs passen zwischen die langen Striche. */
+    private fun eanText(h: Float, dots: Int) = min(max(12f, 9f * dots), max(h / 3, min(18f, h / 2)))
+
+    /** Breite eines Strichcodes mit [dots] Punkten je Modul; die erste Ziffer eines EAN-13 steht links neben den Strichen. Null bei unpassendem Inhalt. */
+    fun codeWidth(e: Element, dots: Int): Float? = code(e).getOrNull()?.let { m ->
+        m.width * dots + if (e.ean && e.caption) ceil(eanText(if (e.rot % 2 == 0) e.h else e.w, dots) * DIGIT) + 1 + dots else 0f
+    }
+
+    /**
+     * Platz der ersten Ziffer links der Striche, wenn das Element die Breite [w] hat. 0 auch bei EAN-13 aus älteren Versionen und wenn
+     * der Platz nicht reicht: Dort steht die ganze Nummer in einer Zeile.
+     */
+    fun eanLead(e: Element, w: Float = if (e.rot % 2 == 0) e.w else e.h): Float =
+        if (e.kind != Kind.BARCODE || !e.ean || !e.caption || w < EAN) 0f else (w % EAN).let { if (it < 6 || it > EAN - 1) 0f else it }
 
     // ---- Größe ------------------------------------------------------------------------------
 
@@ -327,7 +348,10 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
                 s * m.width to s * m.height
             } ?: (max(16f, iw) to max(16f, iw))
             Kind.BARCODE -> (code(e).getOrNull()?.let { m ->
-                max(1, (room / m.width).toInt()) * m.width.toFloat()
+                val plain = max(1, (room / m.width).toInt())
+                val dots = (plain downTo 1).find { codeWidth(e, it)!! <= room + 0.01f }
+                // Ein lesbarer Code ist wichtiger als die Anordnung der Ziffern.
+                if (dots == null || dots == 1 && plain > 1) plain * m.width.toFloat() else codeWidth(e, dots)!!
             } ?: max(16f, iw)) to max(16f, ih)
             Kind.LINE -> max(4f, iw) to Decor.lineHeight(e.style, e.stroke) // senkrecht über rot
             Kind.IMAGE, Kind.RECT -> max(8f, iw) to max(8f, ih)
@@ -687,6 +711,8 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
                 if (m[mx, my]) c.drawRect(mx * s, my * s, (mx + 1) * s, (my + 1) * s, p)
             return
         }
+        val lead = eanLead(e, w)
+        if (lead > 0) return drawEan(c, e, m, lead, w, h, p)
         val textH = if (e.caption) minOf(18f, h / 2) else 0f
         for (mx in 0 until m.width) if (m[mx, 0]) (if (e.above) textH else 0f).let { top -> c.drawRect(mx * s, top, (mx + 1) * s, top + h - textH, p) }
         if (e.caption) {
@@ -698,6 +724,24 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             }
             // Oben stehen die Ziffern am oberen Rand, damit zu den Strichen derselbe Abstand bleibt wie unten.
             c.drawText(text, w / 2, if (e.above) textH - 4f else h - 2f, t)
+        }
+    }
+
+    /** EAN-13 wie auf Verpackungen: erste Ziffer links, dann zweimal sechs zwischen den längeren Strichen. */
+    private fun drawEan(c: Canvas, e: Element, m: BitMatrix, lead: Float, w: Float, h: Float, p: Paint) {
+        val s = (w - lead) / m.width; val size = eanText(h, s.roundToInt()); val long = (size / 2).roundToInt()
+        for (x in 0 until m.width) if (m[x, 0]) {
+            val more = if (x < 3 || x in 45..49 || x >= 92) long else 0
+            val top = if (e.above) size - more else 0f; val bottom = if (e.above) h else h - size + more
+            c.drawRect(lead + x * s, top, lead + (x + 1) * s, bottom, p)
+        }
+        // Zwölf Ziffern sind auch gültig, die Prüfziffer kommt dann dazu.
+        val text = e.expanded().let { if (it.length == 12) it + (10 - it.mapIndexed { i, d -> (d - '0') * (if (i % 2 == 0) 1 else 3) }.sum() % 10) % 10 else it }
+        val t = paint(e.copy(font = "sans", bold = false, italic = false, size = size)).apply { textAlign = Paint.Align.CENTER }
+        val y = if (e.above) size - 4f else h - 2f
+        text.forEachIndexed { i, d ->
+            val x = if (i == 0) (lead - 1 - s) / 2 else lead + s * (if (i < 7) 3 + 7 * (i - 1) + 3.5f else 50 + 7 * (i - 7) + 3.5f)
+            c.drawText(d.toString(), x, y, t)
         }
     }
 

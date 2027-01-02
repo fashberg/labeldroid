@@ -29,8 +29,8 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.18.2"
+        versionCode = 43
+        versionName = "1.18.3"
         // 32-Bit-x86 gibt es auf Telefonen nicht; die Bibliotheken der Texterkennung wären nur Ballast.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

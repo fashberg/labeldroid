@@ -39,12 +39,12 @@ class Ocr(ctx: Context) : AutoCloseable {
     companion object {
         private val DATA = mapOf("bg" to "bul", "de" to "deu", "en" to "eng", "fi" to "fin", "fr" to "fra", "hr" to "hrv", "hu" to "hun", "it" to "ita", "nb" to "nor", "no" to "nor", "nn" to "nor", "pl" to "pol", "es" to "spa", "sv" to "swe")
 
-        /** Die Sprachen der App und des Geräts, dazu immer Englisch und bis zur dritten Deutsch und Französisch: Sie bringen die häufigsten Umlaute und Akzente mit. */
+        /** Die Sprachen der App und des Geräts, dazu immer Englisch und bis zur dritten Deutsch und Französisch: Sie bringen die häufigsten Umlaute und Akzente mit. Englisch steht nie vorn, sonst würde aus ü leicht ii. */
         fun languages(ctx: Context): List<String> {
             val l = ctx.resources.configuration.locales
             val system = android.content.res.Resources.getSystem().configuration.locales
             val all = (0 until l.size()).map { l[it].language } + (0 until system.size()).map { system[it].language }
-            return (all.mapNotNull { DATA[it] }.distinct().filter { it != "eng" }.take(2) + listOf("eng", "deu", "fra")).distinct().take(3)
+            return (all.mapNotNull { DATA[it] }.distinct().filter { it != "eng" }.take(2).let { own -> own + if (own.isEmpty()) listOf("deu", "eng", "fra") else listOf("eng", "deu", "fra") }).distinct().take(3)
         }
     }
 }
