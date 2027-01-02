@@ -1,4 +1,5 @@
-Neu in 1.18.1:
+Neu in 1.18.2:
+• Scannen liest Barcodes auch auf gewölbten Flaschen und bei knappem Ausschnitt
 • Etikett scannen: Foto machen oder Bild wählen, LabelDroid baut Text, QR-Codes und Barcodes nach
 • Einzelne QR-Codes und Barcodes scannen und einfügen
 • Nummer am Barcode unten, oben oder aus; sieben weitere Barcode-Arten

@@ -124,10 +124,22 @@ object Scanner {
 
     // ---- Ablauf ------------------------------------------------------------------------------------
 
-    /** [flat]: das entzerrte Foto. [read] liest eine Zeile schwarzer Schrift auf Weiß. */
-    fun scan(flat: Gray, read: (Gray) -> Read): Scanned {
-        val g = clean(flat)
-        val codes = CodeReader.all(g)
+    /**
+     * [flat]: das entzerrte Foto mit [edge] Punkten Umgebung ringsum. Sie hilft nur beim Lesen der Codes: Sitzt der Umriss knapp, fehlte
+     * ihnen sonst der helle Rand, ohne den sie nicht lesbar sind. [read] liest eine Zeile schwarzer Schrift auf Weiß.
+     */
+    fun scan(flat: Gray, edge: Int = 0, read: (Gray) -> Read): Scanned {
+        val g = clean(if (edge > 0) flat.crop(Area(edge, edge, flat.w - 2 * edge, flat.h - 2 * edge)) else flat)
+        val codes = CodeReader.all(g).toMutableList()
+        if (edge > 0) for (c in CodeReader.all(clean(flat))) {
+            val a = c.area; val x = max(0, a.x - edge); val y = max(0, a.y - edge); val r = min(g.w, a.r - edge); val b = min(g.h, a.b - edge)
+            // Was überwiegend außerhalb liegt, gehört nicht zum Etikett.
+            if (r <= x || b <= y || (r - x).toLong() * (b - y) * 10 < a.w.toLong() * a.h * 6) continue
+            val inside = c.copy(area = Area(x, y, r - x, b - y))
+            val old = codes.filter { min(it.area.r, r) > max(it.area.x, x) && min(it.area.b, b) > max(it.area.y, y) }
+            if (old.any { it.two != null || it.same(c) && it.area.w * it.area.h >= inside.area.w * inside.area.h }) continue
+            codes -= old.toSet(); codes += inside
+        }
         fun view(q: Int) = Page(g.turned(q), codes.map { it.copy(area = CodeReader.turn(it.area, g.w, g.h, q), rot = facing(it, q)) }, read)
         var best = view(0); var turn = 0
         // Meist stimmt die Lage schon. Sonst entscheidet, wie herum sich am meisten lesen lässt.
@@ -153,6 +165,8 @@ object Scanner {
         private val captions = HashMap<Code, Pair<Area, Boolean>>()
         private val rows: List<Row>
         private val good: List<Row>
+        /** Dazu die Nummern an Strichcodes: Auch sie zeigen, wie herum das Etikett steht. */
+        private val known: List<Row>
 
         init {
             // Am Rand liegen oft noch Streifen des Untergrunds.
@@ -169,11 +183,13 @@ object Scanner {
             rows = upright(rows(ink)).map { row(g, ink, it, read) }
             val rest = caption(codes, rows) { it }
             good = rest.filter { it.good }
+            known = good + (rows - rest.toSet())
         }
 
-        val score = good.sumOf { it.read.text.length * (it.read.sure - 35) }.toFloat()
+        private val sideways = codes.count { it.one != null && it.rot != 0 }
+        val score = known.sumOf { it.read.text.length * (it.read.sure - 35) } + 100f * (codes.count { it.one != null } - sideways)
         /** Fast alles ließ sich sicher lesen, die Lage stimmt also. */
-        val clear = good.isNotEmpty() && good.size * 10 >= rows.size * 6 && good.sumOf { it.read.sure * it.read.text.length } >= 72 * good.sumOf { it.read.text.length } || rows.isEmpty()
+        val clear = known.isNotEmpty() && known.size * 10 >= rows.size * 6 && known.sumOf { it.read.sure * it.read.text.length } >= 72 * known.sumOf { it.read.text.length } || rows.isEmpty() && sideways == 0
 
         private fun wipe(c: Code) {
             val a = c.area.grown(max(2, max(w, h) / 400))
@@ -288,11 +304,26 @@ object Scanner {
             }
         }
 
+        /** Viele gleich lange Striche nebeneinander sind ein Strichcode, der sich nicht lesen ließ: Er bleibt als Bild ganz. */
+        private fun stripes(list: MutableList<Stroke>) {
+            for (s in list.toList()) {
+                if (s !in list) continue
+                val level = s.box.w >= s.box.h
+                fun span(a: Area) = if (level) a.x to a.r else a.y to a.b
+                val (from, to) = span(s.box)
+                val same = list.filter { o -> (o.box.w >= o.box.h) == level && span(o.box).let { (l, r) -> min(r, to) - max(l, from) > 0.7f * max(r - l, to - from) } }
+                if (same.size < 10) continue
+                val a = union(same.map { it.box })
+                pieces += Piece.Picture(a, g.crop(a)); ink.wipe(a.grown(2)); list -= list.filter { it.box.within(a) }.toSet()
+            }
+        }
+
         private fun rules() {
             val flat = strokes(ink.on, w, h, max(40, (w * 0.12f).toInt())).toMutableList()
             val t = BooleanArray(w * h) { ink.on[it % h * w + it / h] }
             // Senkrechte Striche müssen länger sein, sonst hielte man die Buchstaben dünner Schriften dafür.
             val tall = strokes(t, h, w, max(40, (h * 0.45f).toInt())).map { Stroke(Area(it.box.y, it.box.x, it.box.h, it.box.w), it.thick) }.toMutableList()
+            stripes(flat); stripes(tall)
             for (s in flat + tall) ink.wipe(s.box.grown(1))
             val tol = max(w, h) * 0.015f
             fun close(a: Int, b: Int, s: Stroke) = abs(a - b) < tol + 2 * s.thick

@@ -62,8 +62,12 @@ class Rebuild(private val renderer: Renderer) {
         val raw = if (c.one != null) Element(0, Kind.BARCODE, text = c.text, bars = c.one, caption = p.caption, above = p.above, rot = c.rot)
             else Element(0, Kind.QR, text = c.text, code = c.two!!, level = c.level, rot = c.rot)
         fun sized(w: Float): Element {
-            val e = raw.copy(w = if (odd) h else w, h = if (odd) w else h, maxW = w, maxH = if (c.two == Code2D.PDF417) max(h, w / 8) else 0f)
-            return renderer.fitSize(e).let { it.copy(x = b.cx - it.w / 2, y = b.cy - it.h / 2) }
+            fun fit(h: Float) = renderer.fitSize(raw.copy(w = if (odd) h else w, h = if (odd) w else h, maxW = w, maxH = if (c.two == Code2D.PDF417) max(h, w / 8) else 0f))
+            // Striche dürfen kürzer werden, damit der Code aufs Etikett passt; schmaler würde er schlechter lesbar.
+            val room = (if (odd) d.w else d.h).toFloat()
+            var e = fit(h); val over = (if (odd) e.w else e.h) - room
+            if (c.one != null && over > 0) e = fit(max(room / 3, h - over))
+            return e.copy(x = (b.cx - e.w / 2).coerceIn(0f, max(0f, d.w - e.w)), y = (b.cy - e.h / 2).coerceIn(0f, max(0f, d.h - e.h)))
         }
         val n = renderer.modules(raw) ?: return sized(w)
         fun free(e: Element) = e.x >= 0 && e.y >= 0 && e.box.r <= d.w && e.box.b <= d.h && others.none { o -> min(o.r, e.box.r) - max(o.x, e.box.x) > 1 && min(o.b, e.box.b) - max(o.y, e.box.y) > 1 && (min(o.r, b.r) - max(o.x, b.x) <= 1 || min(o.b, b.b) - max(o.y, b.y) <= 1) }

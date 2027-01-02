@@ -1241,7 +1241,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             // Zwei Punkte je Bildpunkt des Fotos brächten nichts; weniger als 900 ist für kleine Schrift zu grob.
             val long = o.size(photo.width, photo.height).coerceIn(900f, 2400f)
             val w = max(64, (if (ratio >= 1) long else long * ratio).roundToInt()); val h = max(64, (if (ratio >= 1) long / ratio else long).roundToInt())
-            val seen = Ocr(getApplication()).use { ocr -> Scanner.scan(Finder.flatten(Sheet.gray(photo), o, w, h)) { ocr.read(it) } }
+            val seen = Ocr(getApplication()).use { ocr -> (max(w, h) * 0.15f).roundToInt().let { edge -> Scanner.scan(Finder.flatten(Sheet.gray(photo), o, w, h, edge), edge) { ocr.read(it) } } }
             val d = if (s.insert) target.copy(elements = emptyList()) else {
                 // Die Größe kann sich seit dem letzten Ziehen an einer Ecke geändert haben.
                 val p = if (s.chosen) s.paper else Rebuild.paper(ratio, o.round, rollPaper ?: target.paper)

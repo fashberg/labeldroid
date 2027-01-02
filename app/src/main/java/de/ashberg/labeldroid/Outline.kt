@@ -243,12 +243,12 @@ object Finder {
         return Hit(o, good * good * good * sqrt(solid) * sqrt(full / (w * h)) * (1 - min(0.7f, mid)) * if (cut > 0.01f) 0.3f else 1f)
     }
 
-    /** Das entzerrte Etikett mit [w] × [h] Punkten; außerhalb des Fotos und einer Rundung ist es weiß. */
-    fun flatten(photo: Gray, o: Outline, w: Int, h: Int): Gray {
-        val warp = Warp(o.corners); val out = Gray(w, h)
-        Cut.parallel((h + 31) / 32) { part ->
-            for (y in part * 32 until min(h, part * 32 + 32)) for (x in 0 until w) {
-                val u = (x + 0.5f) / w; val v = (y + 0.5f) / h
+    /** Das entzerrte Etikett mit [w] × [h] Punkten; außerhalb des Fotos und einer Rundung ist es weiß. Ringsum kommen [edge] Punkte der Umgebung dazu. */
+    fun flatten(photo: Gray, o: Outline, w: Int, h: Int, edge: Int = 0): Gray {
+        val warp = Warp(o.corners); val out = Gray(w + 2 * edge, h + 2 * edge)
+        Cut.parallel((out.h + 31) / 32) { part ->
+            for (y in part * 32 until min(out.h, part * 32 + 32)) for (x in 0 until out.w) {
+                val u = (x - edge + 0.5f) / w; val v = (y - edge + 0.5f) / h
                 if (o.round && (u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f) > 0.25f * 0.97f) continue
                 val s = warp.at(u, v); val fx = s.x * photo.w - 0.5f; val fy = s.y * photo.h - 0.5f
                 if (fx < 0 || fy < 0 || fx >= photo.w - 1 || fy >= photo.h - 1) continue

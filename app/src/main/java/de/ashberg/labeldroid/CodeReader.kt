@@ -84,8 +84,31 @@ object CodeReader {
             val one = STRIPES[b.format] ?: return@mapNotNull null
             // Kurze Codes ohne Prüfzeichen lassen sich leicht aus Schrift herauslesen.
             if (one in setOf(Code1D.ITF, Code1D.CODABAR, Code1D.CODE_39, Code1D.UPC_E) && (b.hits < 6 || b.area.h < b.area.w / 20)) return@mapNotNull null
-            Code(content(b.text, b.format), one, null, -1, turn(b.area, t.w, t.h, -q), (4 - q) % 4)
+            Code(content(b.text, b.format), one, null, -1, turn(follow(t, b), t.w, t.h, -q), (4 - q) % 4)
         }
+    }
+
+    /**
+     * Ganze Fläche eines Strichcodes: Auf gewölbten Flaschen und bei ungenauen Ecken laufen die Striche schräg. Jede Zeile wird deshalb
+     * mit ihrer Nachbarin verglichen und nicht mit der Mitte.
+     */
+    private fun follow(g: Gray, b: Cut.Bars): Area {
+        var x0 = b.area.x; var x1 = b.area.r; var y0 = b.area.y; var y1 = b.area.b
+        fun edges(y: Int, l: Int, r: Int): Int { var n = 0; for (x in max(1, l) until min(g.w, r)) if (g.dark(x, y) != g.dark(x - 1, y)) n++; return n }
+        val usual = edges(b.row, b.area.x - 2, b.area.r + 2)
+        for (step in listOf(-1, 1)) {
+            var l = b.area.x; var r = b.area.r; var y = b.row
+            while (y + step in 0 until g.h) {
+                val n = y + step; var bad = 0
+                for (x in max(0, l - 2) until min(g.w, r + 2)) if (g.dark(x, n) != g.dark(x, y)) bad++
+                if (bad * 8 > r - l || edges(n, l - 2, r + 2) < usual * 0.75f) break
+                (max(0, l - 3)..min(g.w - 1, l + 3)).firstOrNull { g.dark(it, n) }?.let { l = it }
+                (min(g.w - 1, r + 2) downTo max(0, r - 4)).firstOrNull { g.dark(it, n) }?.let { r = it + 1 }
+                y = n; x0 = min(x0, l); x1 = max(x1, r)
+            }
+            y0 = min(y0, y); y1 = max(y1, y + 1)
+        }
+        return Area(x0, y0, x1 - x0, y1 - y0)
     }
 
     private fun <T> quiet(f: () -> T): T? = try { f() } catch (_: ReaderException) { null } catch (_: RuntimeException) { null }

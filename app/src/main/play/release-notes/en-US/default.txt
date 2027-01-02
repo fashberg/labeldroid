@@ -1,4 +1,5 @@
-New in 1.18.1:
+New in 1.18.2:
+• Scanning reads barcodes on curved bottles and in tight crops, too
 • Scan a label: take a photo or choose a picture, and LabelDroid rebuilds text, QR codes and barcodes
 • Scan single QR codes and barcodes into your label
 • Barcode number below, above or off; seven more barcode types

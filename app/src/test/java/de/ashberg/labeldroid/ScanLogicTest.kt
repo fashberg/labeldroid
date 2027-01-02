@@ -77,6 +77,24 @@ class ScanLogicTest {
         assertEquals("", bad.joinToString("\n"))
     }
 
+    /** Ausschnitt knapp um einen Strichcode, dessen Striche wie auf einer Flasche auseinanderlaufen. */
+    @Test fun tightAndFannedBarcode() {
+        val m = MultiFormatWriter().encode("3337875597395", Code1D.EAN_13.format, 0, 1, mapOf(EncodeHintType.MARGIN to 0)); val n = m.width
+        for (q in 0..3) {
+            val g = Gray(900, 600); val edge = 130
+            for (y in 200 until 400) for (x in 0 until 900) { val u = ((x - 450) / (1 + (y - 300) / 1800f) + n * 3) / 6; if (u >= 0 && u < n && m[u.toInt(), 0]) g[x, y] = 0 }
+            val tight = g.crop(Area(450 - n * 3 - 2 - edge, 200 - edge, n * 6 + 4 + 2 * edge, 200 + 2 * edge)).turned(q)
+            val s = Scanner.scan(tight, edge) { Read("", 0) }
+            val c = s.pieces.single() as Piece.Symbol; assertEquals("3337875597395", c.code.text); assertEquals(Code1D.EAN_13, c.code.one)
+        }
+    }
+
+    /** Nicht lesbare Striche bleiben ein Bild und zerfallen nicht in Linien. */
+    @Test fun unreadableBarcodeStaysAPicture() {
+        val g = Gray(900, 600); for (i in 0 until 30) for (y in 200 until 400) for (x in 0 until 6 + i % 2 * 4) g[150 + i * 20 + x, y] = 0
+        for (q in 0..3) { val p = Scanner.scan(g.turned(q)) { Read("", 0) }.pieces; assertEquals("$q ${p.map { it.javaClass.simpleName }}", 1, p.size); assertTrue(p[0] is Piece.Picture) }
+    }
+
     @Test fun readsSquareCodesNextToEachOther() {
         for (q in 0..3) {
             val g = Gray(1680, 1000)
