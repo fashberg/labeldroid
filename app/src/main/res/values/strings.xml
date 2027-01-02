@@ -233,7 +233,7 @@
     <string name="hint_label">Align to the label</string>
     <string name="hint_code128">For any text and numbers</string>
     <string name="hint_ean">For 13-digit product numbers</string>
-    <string name="hint_caption">Print the content below the barcode</string>
+    <string name="hint_caption">Print the content next to the barcode in readable form</string>
     <string name="hint_dither">Print grays as dots, good for photos</string>
     <string name="hint_filled">Solid black area instead of a frame</string>
     <string name="hint_white">Print in white, for black backgrounds</string>
@@ -483,7 +483,7 @@
     <string name="style_knot">Knot</string>
     <string name="head_ship">%1$s: PM-241, D450, D520, PL50E, M421</string>
     <string name="cut_title">Print part of a page</string>
-    <string name="cut_open">Label from PDF or picture</string>
+    <string name="cut_open">Label from file</string>
     <string name="cut_apply">Create label</string>
     <string name="cut_area">Crop area, drag its corners</string>
     <string name="cut_codes">Readable barcodes: %1$d of %2$d</string>
@@ -523,4 +523,31 @@
     <string name="nfc_none">no chip detected</string>
     <string name="nfc_use">Use NFC size</string>
     <string name="size_nfc" translatable="false">NFC</string>
+    <string name="scan_label">Scan label</string>
+    <string name="scan_short">Scan</string>
+    <string name="hint_scan">Scan a printed label and add its content</string>
+    <string name="scan_camera">Camera</string>
+    <string name="scan_picture">Existing picture</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="scan_barcode">Scan barcode</string>
+    <string name="scan_hint">Hold the camera straight above the label. The frame shows what was found.</string>
+    <string name="scan_hint_code">Point the camera at the code. It is added automatically.</string>
+    <string name="take_photo">Take photo</string>
+    <string name="torch">Light</string>
+    <string name="camera_denied">LabelDroid needs the camera to scan. Pictures stay on your device. You can also choose an existing picture at the top.</string>
+    <string name="camera_settings">Open app settings</string>
+    <string name="camera_failed">The camera is not available</string>
+    <string name="scan_corners">Drag the corners onto the corners of the label. The large dot marks the top left.</string>
+    <string name="scan_square">Rectangular</string>
+    <string name="scan_again">Take again</string>
+    <string name="scan_insert">Add</string>
+    <string name="scan_reading">Reading label…</string>
+    <string name="scan_none">Nothing was recognized on this label. Check the corners or take a sharper photo.</string>
+    <string name="scan_no_code">No code found</string>
+    <string name="scan_done">Please compare the scanned label with the original</string>
+    <string name="bars_invalid">This content does not fit this type of barcode</string>
+    <string name="caption_below">Below</string>
+    <string name="caption_above">Above</string>
+    <string name="caption_off">Off</string>
+    <string name="scan_unread">The label could not be read</string>
 </resources>

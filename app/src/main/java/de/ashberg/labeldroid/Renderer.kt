@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.util.LruCache
-import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
@@ -283,10 +282,10 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
 
     private fun code(e: Element): Result<BitMatrix> {
         val text = e.expanded()
-        val key = "${e.kind}|${e.ean}|${e.code}|${e.level}|$text"
+        val key = "${e.kind}|${e.bars}|${e.code}|${e.level}|$text"
         return codes[key] ?: runCatching {
             if (e.kind == Kind.QR) Codes.matrix(e.code, e.level, text, assets)
-            else MultiFormatWriter().encode(text, if (e.ean) BarcodeFormat.EAN_13 else BarcodeFormat.CODE_128, 0, 1, mapOf(EncodeHintType.MARGIN to 0))
+            else MultiFormatWriter().encode(text, e.bars.format, 0, 1, mapOf(EncodeHintType.MARGIN to 0))
         }.also { codes.put(key, it) }
     }
 
@@ -295,11 +294,15 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
         Kind.BARCODE -> when {
             code(e).isSuccess -> null
             e.ean -> R.string.ean_invalid
-            else -> R.string.code128_invalid
+            e.bars == Code1D.CODE_128 -> R.string.code128_invalid
+            else -> R.string.bars_invalid
         }
         Kind.IMAGE -> if (!File(imageDir, e.image).isFile) R.string.image_missing else null
         else -> null
     }
+
+    /** Breite des Codes in Modulen; null bei unpassendem Inhalt. */
+    fun modules(e: Element): Int? = code(e).getOrNull()?.width
 
     /** Punkte pro Modul; bei 1 sind Codes am D30 kaum noch lesbar. */
     fun moduleDots(e: Element): Int? = code(e).getOrNull()?.let { m ->
@@ -685,15 +688,16 @@ class Renderer(ctx: Context, private val fonts: Fonts) {
             return
         }
         val textH = if (e.caption) minOf(18f, h / 2) else 0f
-        for (mx in 0 until m.width) if (m[mx, 0]) c.drawRect(mx * s, 0f, (mx + 1) * s, h - textH, p)
+        for (mx in 0 until m.width) if (m[mx, 0]) (if (e.above) textH else 0f).let { top -> c.drawRect(mx * s, top, (mx + 1) * s, top + h - textH, p) }
         if (e.caption) {
-            val text = e.expanded()
+            val text = e.expanded().replace("$FNC1", "")
             val t = paint(e.copy(font = "sans", bold = false, italic = false, size = textH)).apply {
                 textAlign = Paint.Align.CENTER
                 val tw = measureText(text)
                 if (tw > w) textSize *= w / tw
             }
-            c.drawText(text, w / 2, h - 2f, t)
+            // Oben stehen die Ziffern am oberen Rand, damit zu den Strichen derselbe Abstand bleibt wie unten.
+            c.drawText(text, w / 2, if (e.above) textH - 4f else h - 2f, t)
         }
     }
 

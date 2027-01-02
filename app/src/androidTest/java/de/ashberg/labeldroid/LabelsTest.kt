@@ -41,7 +41,7 @@ class LabelsTest {
         assertArrayEquals(pixels(renderer.render(Doc(elements = listOf(renderer.fitSize(code.copy(text = "A2")))))),
             pixels(renderer.render(renderer.resolve(Doc(elements = listOf(code)), now, 1))))
         // EAN mit festem 13. Zeichen verliert beim Zählen die Prüfziffer, mit 12 Ziffern wird sie ergänzt.
-        fun ean(s: String) = renderer.resolve(Doc(elements = listOf(Element(1, Kind.BARCODE, w = 200f, h = 50f, ean = true, text = "{counter:$s}"))), now, 1).elements[0]
+        fun ean(s: String) = renderer.resolve(Doc(elements = listOf(Element(1, Kind.BARCODE, w = 200f, h = 50f, bars = Code1D.EAN_13, text = "{counter:$s}"))), now, 1).elements[0]
         assertNull(renderer.problem(ean("400638133393"))); assertNotNull(renderer.problem(ean("4006381333931")))
     }
 

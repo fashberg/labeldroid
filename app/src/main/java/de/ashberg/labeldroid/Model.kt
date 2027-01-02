@@ -74,8 +74,11 @@ data class Element(
     val back: Boolean = false,
     val filled: Boolean = false,
     val stroke: Float = 3f,
-    val ean: Boolean = false,
+    /** Bei [Kind.BARCODE]: Art der Striche. */
+    val bars: Code1D = Code1D.CODE_128,
     val caption: Boolean = true,
+    /** Die Nummer steht über statt unter den Strichen. */
+    val above: Boolean = false,
     val image: String = "",
     val dither: Boolean = true,
     val threshold: Int = 128,
@@ -146,6 +149,7 @@ data class Element(
 
     /** Text mit eingesetzten Feldern und Verweisen. */
     fun expanded(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(), step: Int = 0) = Fields.expand(text, now, step, refs)
+    val ean get() = bars == Code1D.EAN_13
     val isSymbol get() = kind == Kind.TEXT && font == SYMBOL_FONT
     /** Lage ohne [tilt]. */
     val frame get() = Box(x, y, w, h)
@@ -251,6 +255,9 @@ fun Doc.toJson(): String = JSONObject()
             .put("lineGap", e.lineGap.toDouble()).put("tilt", e.tilt.toDouble()).put("boxed", e.boxed).put("valign", e.valign.name)
             .apply {
                 if (e.back) put("back", true)
+                if (e.above) put("above", true)
+                // „ean“ bleibt für ältere Fassungen der App.
+                if (e.bars != Code1D.CODE_128 && !e.ean) put("bars", e.bars.name)
                 if (e.table != null) put("table", e.table.toJson())
                 if (e.code != Code2D.QR) put("code", e.code.name)
                 if (e.level >= 0) put("level", e.level)
@@ -284,7 +291,7 @@ fun docFromJson(json: String): Doc {
                 bold = e.getBoolean("bold"), italic = e.getBoolean("italic"),
                 align = HAlign.valueOf(e.getString("align")),
                 white = e.getBoolean("white"), back = e.optBoolean("back"), filled = e.getBoolean("filled"), stroke = f("stroke"),
-                ean = e.getBoolean("ean"), caption = e.getBoolean("caption"),
+                bars = if (e.getBoolean("ean")) Code1D.EAN_13 else Code1D.valueOf(e.optString("bars", Code1D.CODE_128.name)), caption = e.getBoolean("caption"), above = e.optBoolean("above"),
                 image = e.getString("image"), dither = e.getBoolean("dither"), threshold = e.getInt("threshold"),
                 style = e.optString("style"), placeholder = e.optBoolean("placeholder"),
                 maxW = e.optDouble("maxW", 0.0).toFloat(), maxH = e.optDouble("maxH", 0.0).toFloat(),

@@ -29,8 +29,10 @@ android {
         applicationId = "de.ashberg.labeldroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 40
-        versionName = "1.18.0"
+        versionCode = 41
+        versionName = "1.18.1"
+        // 32-Bit-x86 gibt es auf Telefonen nicht; die Bibliotheken der Texterkennung wären nur Ballast.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -48,7 +50,7 @@ android {
             signingConfig = signingConfigs.findByName("fixed") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
@@ -66,11 +68,15 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("androidx.camera:camera-camera2:1.6.2")
+    implementation("androidx.camera:camera-lifecycle:1.6.2")
+    implementation("androidx.camera:camera-view:1.6.2")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.caverock:androidsvg-aar:1.4")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1")
-    androidTestImplementation("com.google.guava:guava:33.4.0-android")
+    androidTestImplementation("com.google.guava:guava:33.3.1-android")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

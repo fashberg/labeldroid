@@ -24,6 +24,22 @@ enum class Code2D(val title: String, val auto: Int, val levels: List<Pair<Int, S
     val corrects get() = levels.isNotEmpty() && this != ARUCO
 }
 
+/** Arten von Strichcodes. [digits]: erlaubt nur Ziffern. */
+enum class Code1D(val title: String, val format: BarcodeFormat, val digits: Boolean = false) {
+    CODE_128("Code 128", BarcodeFormat.CODE_128),
+    EAN_13("EAN-13", BarcodeFormat.EAN_13, true),
+    EAN_8("EAN-8", BarcodeFormat.EAN_8, true),
+    UPC_A("UPC-A", BarcodeFormat.UPC_A, true),
+    UPC_E("UPC-E", BarcodeFormat.UPC_E, true),
+    CODE_39("Code 39", BarcodeFormat.CODE_39),
+    CODE_93("Code 93", BarcodeFormat.CODE_93),
+    ITF("ITF (2/5)", BarcodeFormat.ITF, true),
+    CODABAR("Codabar", BarcodeFormat.CODABAR);
+}
+
+/** Steuerzeichen FNC1 in Code 128, so wie ZXing es beim Schreiben erwartet. Damit beginnen GS1-Codes auf Versandetiketten. */
+const val FNC1 = '\u00f1'
+
 object Codes {
     const val MARKERS = 1000
 

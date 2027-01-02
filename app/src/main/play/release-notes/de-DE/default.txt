@@ -1,4 +1,5 @@
-Neu in 1.18.0:
-• Experimentell: Detonger P1, P2, DP23S und DP30S, mit 203 und 300 dpi
-• Versandlabel-Drucker und Detonger verbinden sich jetzt auch über klassisches Bluetooth
-• Noch nicht mit echten Druckern getestet: Rückmeldungen willkommen
+Neu in 1.18.1:
+• Etikett scannen: Foto machen oder Bild wählen, LabelDroid baut Text, QR-Codes und Barcodes nach
+• Einzelne QR-Codes und Barcodes scannen und einfügen
+• Nummer am Barcode unten, oben oder aus; sieben weitere Barcode-Arten
+• „Etikett aus Datei“ öffnet auch .labeldroid und NiimBlue (.json)

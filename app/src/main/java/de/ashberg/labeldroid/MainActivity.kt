@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
                 }
                 OpeningDialog(vm)
                 vm.sheet?.let { CutDialog(vm, it) }
+                vm.scan?.let { ScanDialog(vm, it) }
                 if (vm.askRating) RatingDialog(vm)
             }
         }

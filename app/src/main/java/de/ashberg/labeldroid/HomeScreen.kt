@@ -53,6 +53,7 @@ private val RECENT_WIDTH = 112.dp
 fun HomeScreen(vm: EditorViewModel) {
     var page by rememberSaveable { mutableStateOf(Page.NONE) }
     LaunchedEffect(Unit) { vm.loadLibrary() }
+    LaunchedEffect(vm.showLibrary) { if (vm.showLibrary) { page = Page.LIBRARY; vm.showLibrary = false } }
     Scaffold { inner ->
         Box(Modifier.padding(inner).fillMaxSize(), Alignment.TopCenter) {
             Column(
@@ -70,9 +71,15 @@ fun HomeScreen(vm: EditorViewModel) {
                     BigButton(Icons.Default.Add, R.string.new_label, true, Modifier.weight(1f)) { vm.newDoc() }
                     BigButton(Icons.Default.CollectionsBookmark, R.string.library, false, Modifier.weight(1f)) { page = Page.LIBRARY }
                 }
-                val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { vm.openSheet(it) } }
-                OutlinedButton({ pick.launch(arrayOf("application/pdf", "image/*")) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Icon(Icons.Default.Crop, null); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.cut_open))
+                val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { vm.openFile(it) } }
+                Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
+                    // Für „.labeldroid“ kennt Android keinen Dateityp, deshalb sind alle Dateien wählbar.
+                    SideButton(Icons.Default.FileOpen, R.string.cut_open, Modifier.weight(1f)) { pick.launch(arrayOf("*/*")) }
+                    Box(Modifier.weight(1f)) {
+                        var menu by remember { mutableStateOf(false) }
+                        SideButton(Icons.Default.DocumentScanner, R.string.scan_label, Modifier.fillMaxWidth()) { menu = true }
+                        ScanMenu(vm, false, menu) { menu = false }
+                    }
                 }
                 if (vm.doc.elements.isNotEmpty()) {
                     Heading(R.string.continue_label)
@@ -144,6 +151,12 @@ private fun BigButton(icon: ImageVector, label: Int, primary: Boolean, modifier:
         }
     }
 }
+
+@Composable
+private fun SideButton(icon: ImageVector, label: Int, modifier: Modifier, onClick: () -> Unit) =
+    OutlinedButton(onClick, modifier.fillMaxHeight().heightIn(min = 56.dp), contentPadding = PaddingValues(12.dp, 8.dp)) {
+        Icon(icon, null); Spacer(Modifier.width(8.dp)); Text(stringResource(label), textAlign = TextAlign.Center)
+    }
 
 @Composable
 private fun MenuRow(icon: ImageVector, label: Int, onClick: () -> Unit) = Row(

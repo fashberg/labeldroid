@@ -235,7 +235,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         if ((type == Code2D.PDF417) == (it.code == Code2D.PDF417)) n else room(n, doc)
     }
 
-    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null, text: String = "Text", shape: String? = null, type: Code2D = Code2D.QR, dither: Boolean = true) {
+    fun add(kind: Kind, image: String = "", aspect: Float = 1f, symbol: String? = null, text: String = "Text", shape: String? = null, type: Code2D = Code2D.QR, dither: Boolean = true, bars: Code1D = Code1D.CODE_128, content: String? = null, level: Int = -1) {
         // In einer Rundung ist nur das Quadrat in der Mitte überall frei.
         val part = if (doc.round) 0.7f else 1f
         val availH = (doc.h - 2 * doc.marginY) * part
@@ -247,8 +247,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val e = renderer.fitSize(when (kind) {
             Kind.TEXT -> if (symbol != null) base.copy(text = symbol, font = SYMBOL_FONT, size = 64f, bold = true)
                 else base.copy(text = text, size = 40f)
-            Kind.QR -> room(base.copy(text = if (type == Code2D.ARUCO) "0" else "https://", code = type), doc)
-            Kind.BARCODE -> base.copy(text = "12345678", w = availW, h = if (roomy) minOf(availH, 100f) else availH, maxW = availW)
+            Kind.QR -> room(base.copy(text = content ?: if (type == Code2D.ARUCO) "0" else "https://", code = type, level = level), doc)
+            Kind.BARCODE -> base.copy(text = content ?: if (bars == Code1D.EAN_13) "4012345678901" else "12345678", bars = bars, w = availW, h = if (roomy) minOf(availH, 100f) else availH, maxW = availW)
             Kind.IMAGE -> {
                 val h = minOf(availH, availW / aspect)
                 base.copy(image = image, w = h * aspect, h = h, dither = dither)
@@ -1156,6 +1156,112 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { withContext(Dispatchers.IO) { File(renderer.imageDir, name).outputStream().use { Sheet.bitmap(image).compress(Bitmap.CompressFormat.PNG, 100, it) } } }
                 .onSuccess { s.doc(name)?.let { d -> closeSheet(); load(d, null); select(null as Long?) } }.onFailure { sheetFailed() }
         }
+    }
+
+    // ---- Datei öffnen und scannen -------------------------------------------------------------
+
+    /** Bittet die Startseite, die Bibliothek zu öffnen. */
+    var showLibrary by mutableStateOf(false)
+
+    /** Öffnet eine Datei von der Startseite: Etiketten von LabelDroid und NiimBlue im Editor, alles andere zum Zuschneiden. Es zählt der Inhalt, nicht der Name. */
+    fun openFile(uri: Uri) {
+        viewModelScope.launch {
+            val label = runCatching { withContext(Dispatchers.IO) {
+                val head = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { s -> ByteArray(256).let { b -> b.copyOf(max(0, s.read(b))) } }.toString(Charsets.ISO_8859_1)
+                head.startsWith("PK") || head.removePrefix("\u00ef\u00bb\u00bf").trimStart().let { it.startsWith("{") || it.startsWith("[") }
+            } }.getOrDefault(false)
+            if (!label) return@launch openSheet(uri)
+            runCatching { withContext(Dispatchers.IO) { readFile(uri).also { c -> if (c.labels.size == 1) renderer.render(c.labels[0].doc) } } }
+                .onSuccess { c ->
+                    // Mehrere Etiketten gehören in die Bibliothek.
+                    val l = c.labels.singleOrNull() ?: run { import(uri); showTab = 1; showLibrary = true; return@launch }
+                    open(l.doc, null, from = Origin(l.name, l.doc))
+                    if (c.lossy) message = str(R.string.imported_lossy)
+                }
+                .onFailure { android.widget.Toast.makeText(getApplication(), if (it is Exchange.Newer) R.string.import_newer else R.string.import_failed, android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    var scan by mutableStateOf<Scan?>(null)
+        private set
+    private var scanWork: Job? = null
+
+    /** Beginnt einen Scan, mit [uri] gleich mit diesem Bild statt der Kamera. */
+    fun openScan(mode: Scan.Mode, insert: Boolean, uri: Uri? = null) {
+        scanWork?.cancel()
+        scan = Scan(mode, insert)
+        if (uri != null) scanPicture(uri)
+    }
+
+    fun closeScan() { scanWork?.cancel(); scan = null }
+
+    fun scanPicture(uri: Uri) { scanPhoto(whole = true) { when (val p = Pictures.open(getApplication(), uri, PHOTO)) { is Pictures.Ready -> p.bitmap; is Pictures.Pdf -> p.use { it.page(0).bitmap } } }; scan?.loading = true }
+
+    /** Führt [step] für den laufenden Scan aus; Fehler erscheinen als [failure]. */
+    private fun scanning(failure: Int, step: suspend (Scan) -> Unit) {
+        val s = scan ?: return
+        scanWork?.cancel()
+        s.busy = true; s.loading = false; s.note = null
+        scanWork = viewModelScope.launch {
+            try { step(s) } catch (e: CancellationException) { throw e }
+            catch (e: Throwable) { android.util.Log.w("LabelDroid", "Scan", e); s.note = str(failure) }
+            s.busy = false; s.loading = false
+        }
+    }
+
+    /** Übernimmt ein Foto und sucht darin das Etikett oder den Code. */
+    fun scanPhoto(whole: Boolean = false, take: () -> Bitmap) = scanning(R.string.image_failed) { s ->
+        val photo = withContext(Dispatchers.Default) { take().let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it } }
+        if (s.mode != Scan.Mode.LABEL) {
+            s.photo = photo
+            val c = withContext(Dispatchers.Default) { CodeReader.one(Sheet.gray(photo), s.mode == Scan.Mode.SQUARE, hard = true) }
+            if (c != null) useCode(c) else { s.photo = null; s.note = str(R.string.scan_no_code) }
+            return@scanning
+        }
+        val o = withContext(Dispatchers.Default) { Finder.find(Sheet.gray(photo)) }
+        s.chosen = false; s.photo = photo
+        // Ein gewähltes Bild ist oft schon zugeschnitten.
+        setOutline(o ?: if (whole) Outline(listOf(Spot(0f, 0f), Spot(1f, 0f), Spot(1f, 1f), Spot(0f, 1f)), false) else Outline.MIDDLE)
+    }
+
+    fun setOutline(o: Outline) {
+        val s = scan ?: return; val p = s.photo ?: return
+        s.outline = o
+        if (!s.chosen) s.paper = Rebuild.paper(o.ratio(p.width, p.height), o.round, rollPaper ?: doc.paper)
+    }
+
+    fun turnScan() { scan?.let { it.chosen = it.chosen && it.paper.lengthMm == it.paper.tapeMm; setOutline(it.outline.turned(1)) } }
+
+    /** Liest das Etikett und baut es nach: als neues Etikett oder im offenen. */
+    fun finishScan() = scanning(R.string.scan_unread) { s ->
+        val photo = s.photo ?: return@scanning
+        val target = doc; val o = s.outline
+        val (d, list) = withContext(Dispatchers.Default) {
+            val ratio = o.ratio(photo.width, photo.height)
+            // Zwei Punkte je Bildpunkt des Fotos brächten nichts; weniger als 900 ist für kleine Schrift zu grob.
+            val long = o.size(photo.width, photo.height).coerceIn(900f, 2400f)
+            val w = max(64, (if (ratio >= 1) long else long * ratio).roundToInt()); val h = max(64, (if (ratio >= 1) long / ratio else long).roundToInt())
+            val seen = Ocr(getApplication()).use { ocr -> Scanner.scan(Finder.flatten(Sheet.gray(photo), o, w, h)) { ocr.read(it) } }
+            val d = if (s.insert) target.copy(elements = emptyList()) else {
+                // Die Größe kann sich seit dem letzten Ziehen an einer Ecke geändert haben.
+                val p = if (s.chosen) s.paper else Rebuild.paper(ratio, o.round, rollPaper ?: target.paper)
+                Rebuild.facing(p, seen.w / seen.h.toFloat()).let { Doc(it.lengthMm, it.tapeMm, target.marginDots, endless = it.endless, upright = it.upright, round = it.round) }
+            }
+            d to Rebuild(renderer).elements(seen, o.round, d) { b -> "${UUID.randomUUID()}.png".also { n -> File(renderer.imageDir, n).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+        }
+        if (list.isEmpty()) { s.note = str(R.string.scan_none); return@scanning }
+        scan = null
+        if (!s.insert) { load(d.copy(elements = list), null); select(null as Long?); message = str(R.string.scan_done); return@scanning }
+        val first = doc.nextId()
+        val added = list.mapIndexed { i, e -> e.copy(id = first + i) }
+        change(null, doc.copy(elements = doc.elements + added))
+        selection = added.map { it.id }; message = str(R.string.scan_done)
+    }
+
+    /** Fügt einen einzeln gescannten Code mit unverändertem Inhalt ins offene Etikett ein. */
+    fun useCode(c: Code) {
+        scan = null
+        if (c.two != null) add(Kind.QR, type = c.two, content = c.text, level = c.level) else add(Kind.BARCODE, bars = c.one!!, content = c.text)
     }
 
     /** null bricht die Auswahl ab. */

@@ -1,4 +1,5 @@
-New in 1.18.0:
-• Experimental support for Detonger P1, P2, DP23S and DP30S, with 203 and 300 dpi
-• Shipping label printers and Detonger printers now also connect over Bluetooth Classic
-• Not tested on real printers yet: reports are welcome
+New in 1.18.1:
+• Scan a label: take a photo or choose a picture, and LabelDroid rebuilds text, QR codes and barcodes
+• Scan single QR codes and barcodes into your label
+• Barcode number below, above or off; seven more barcode types
+• “Label from file” also opens .labeldroid and NiimBlue (.json) files

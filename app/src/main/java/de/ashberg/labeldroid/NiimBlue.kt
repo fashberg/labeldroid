@@ -115,7 +115,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
                         else -> "Byte"
                     }).put("fill", "#ffffff").put("stroke", "#000000")
             }
-            e.kind == Kind.BARCODE && !e.white -> {
+            e.kind == Kind.BARCODE && !e.white && !(e.caption && e.above) && (e.ean || e.bars == Code1D.CODE_128) -> {
                 val odd = e.rot % 2 != 0
                 val w = if (odd) e.h else e.w
                 val h = if (odd) e.w else e.h
@@ -304,7 +304,7 @@ class NiimBlue(private val renderer: Renderer, private val fonts: Fonts) {
             val lead = if (ean && caption) ceil(o.optDouble("fontSize", 12.0).toFloat() * DIGIT) * scale else 0f
             val w = (g.w * scale - lead).coerceAtLeast(16f)
             val h = if (kind == Kind.QR) w else (g.h * scale).coerceAtLeast(16f)
-            val e = renderer.fitSize(Element(0, kind, w = w, h = h, text = text, ean = ean, caption = caption, maxW = w,
+            val e = renderer.fitSize(Element(0, kind, w = w, h = h, text = text, bars = if (ean) Code1D.EAN_13 else Code1D.CODE_128, caption = caption, maxW = w,
                 level = if (kind == Kind.QR) "MQH".indexOf(o.optString("ecl", "L")).let { if (it < 0) -1 else it + 1 } else -1))
             out += placed(e, g, rot, e.w, e.h, lead / 2)
         }

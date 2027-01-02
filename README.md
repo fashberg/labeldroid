@@ -42,7 +42,8 @@ LabelDroid designs labels and prints them over Bluetooth. Pick a template, type 
 - **More than 250 templates** for office, cables, inventory, shipping, celebrations, Christmas and the jam jars in your kitchen. Each one is laid out separately for every label size, round ones included, so ornaments stay crisp.
 - **Texts, frames, shapes, lines, symbols and photos.** 60+ fonts, or load your own (TTF, OTF). Bold, italic, underline, superscript and more work for just a part of a text, too. Text can be curved, wrap in a box, or be white on black.
 - **Tables.** Merge and split cells, drag column widths, add rows and columns, align every cell on its own.
-- **Codes.** QR, Data Matrix, Aztec, PDF417, ArUco markers, Code 128 and EAN-13.
+- **Codes.** QR, Data Matrix, Aztec, PDF417, ArUco markers, Code 128, EAN-13 and seven more barcode types, with the number below, above or left out.
+- **Scan a label.** Take a photo of a printed label, square or round, and LabelDroid rebuilds it: text in a similar font and place, QR codes and barcodes with exactly the same content. You can also scan a single code into your label. Everything is recognized on your phone.
 - **Precise when you need it.** Elements snap to edges, centers and each other, or move freely. Rulers in millimeters or inches, pinch to zoom, nudge by a single print dot (0.125 mm).
 - **What you see is what you print.** The preview shows the exact dots that go to the printer.
 
@@ -132,7 +133,7 @@ LabelDroid builds on the work of people who figured out how these printers talk.
 - [detonger](https://github.com/IvanLi-CN/detonger): the P2, its Bluetooth service and how it ends a label
 - [DzPrinterCsharpSDK](https://github.com/wx-dev/DzPrinterCsharpSDK), [dz-print](https://github.com/sb-child/dz-print) and [kaori3](https://github.com/lynzrand/kaori3): the command set, status codes and the 300 dpi models
 
-**Also inside:** the ArUco marker tables of [OpenCV](https://github.com/opencv/opencv), [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, [AndroidSVG](https://github.com/BigBadaboom/androidsvg) for SVG import, and many wonderful open fonts.
+**Also inside:** the ArUco marker tables of [OpenCV](https://github.com/opencv/opencv), [ZXing](https://github.com/zxing/zxing) for QR codes and barcodes, [Tesseract](https://github.com/tesseract-ocr/tesseract) with [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) and [Leptonica](http://www.leptonica.org) for text recognition, [AndroidSVG](https://github.com/BigBadaboom/androidsvg) for SVG import, and many wonderful open fonts.
 
 ## License
 

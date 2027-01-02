@@ -199,3 +199,17 @@ Einmalig von Hand in der Play Console, das kann die Schnittstelle nicht:
 - NiimBlue bekommt Tabellen als Bild. Ältere Versionen der App können Etiketten mit Tabellen nicht öffnen.
 
 Linien haben statt Größe und Winkel zwei Anfasser an den Enden (`dragLineEnd`): mit Einrasten nur waagrecht und senkrecht, ohne in jede Richtung.
+
+## Etiketten und Codes scannen (ab 1.18.1)
+Ablauf: Foto → `Finder.find` (Umriss) → `Finder.flatten` (Entzerrung) → `Scanner.scan` (Teile) → `Rebuild.elements` (Elemente). Alles läuft auf dem Gerät.
+- `Outline.kt`: sucht das Etikett im verkleinerten Graubild (`Finder.EDGE`), eckig oder rund. Reines Kotlin, `ScanLogicTest`.
+- `CodeReader.kt`: `all` liest alle Codes eines entzerrten Etiketts, `one` einen einzelnen (Kamera, Foto). GS1-Codes behalten ihr FNC1 (`\u00f1` im Text). Data Matrix liest `grid` selbst vom Raster ab, weil ZXing an leicht unscharfen Fotos scheitert. Die Kamera übernimmt einen Code erst nach zwei gleichen Ergebnissen.
+- `Scanner.kt`: gleicht Schatten aus, trennt Codes, schwarze Flächen, Rahmen, Linien und Textzeilen. Die Texterkennung liest nur einzelne Zeilen. Unlesbares bleibt als Bild erhalten. Nummern an Strichcodes werden zu `caption`/`above`.
+- `Ocr.kt`: Tesseract (`tesseract4android`, Apache 2.0, über JitPack; die Quelle ist in `settings.gradle.kts` auf diese Gruppe beschränkt). Sprachdaten: `tools/tessdata.py` macht aus tessdata_fast Dateien ohne Wortlisten, zusammen etwa 7 MB. Geladen werden höchstens drei Sprachen: die der App, die des Geräts, dann Englisch, Deutsch, Französisch.
+- `Rebuild.kt`: vergleicht jede Zeile mit einer Auswahl der Schriften, wählt das Papier (eingelegte Rolle, wenn die Form passt, sonst die ähnlichste übliche Größe) und setzt Codes auf ganze Druckpunkte je Modul.
+- `ScanDialog.kt`: Kamera (CameraX) und Anpassen der Ecken. Von der Startseite entsteht ein neues Etikett, im Editor kommen die Teile auf das offene (ein Schritt für „Rückgängig“).
+- `ScanTest` scannt gezeichnete Fotos (schräg, schattig, unscharf, verrauscht). Mit echten Etiketten und Kameras ist die Erkennung noch wenig erprobt.
+
+`Element.bars` ist die Barcode-Art (neun Arten), `above` stellt die Nummer über die Striche. NiimBlue kennt nur EAN-13 und Code 128 mit Nummer darunter oder ohne; andere werden dort als Bild exportiert.
+
+„Etikett aus Datei“ auf der Startseite entscheidet nach dem Inhalt (`openFile`): ZIP → `.labeldroid`, JSON → NiimBlue, sonst Zuschnitt. Ein einzelnes Etikett öffnet der Editor, mehrere kommen in die Bibliothek.

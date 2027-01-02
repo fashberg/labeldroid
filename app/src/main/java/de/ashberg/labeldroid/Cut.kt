@@ -1,6 +1,8 @@
 package de.ashberg.labeldroid
 
+import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.LuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.BitArray
@@ -70,7 +72,7 @@ data class Area(val x: Int, val y: Int, val w: Int, val h: Int) {
  */
 object Cut {
     /** Gefundener Strichcode, Lage im durchsuchten Bild. */
-    class Bars(val text: String, val kind: OneDReader, val area: Area, val row: Int, val hits: Int)
+    class Bars(val text: String, val kind: OneDReader, val area: Area, val row: Int, val hits: Int, val format: BarcodeFormat = BarcodeFormat.CODE_128)
 
     /** [codes]: gefundene Codes, [readable]: davon auf dem Etikett noch lesbar, [turn]: Drehung in Vierteln. */
     class Result(val image: Gray, val codes: Int, val readable: Int, val turn: Int)
@@ -105,10 +107,9 @@ object Cut {
     }
 
     /** Strichcodes, die von links nach rechts gelesen werden. */
-    fun scan(g: Gray): List<Bars> {
+    fun scan(g: Gray, readers: List<OneDReader> = readers(), hints: Map<DecodeHintType, *>? = null): List<Bars> {
         val step = max(2, g.h / 260)
-        val readers = readers()
-        class Hit(val text: String, val kind: OneDReader, val x: Int, val r: Int, val y: Int)
+        class Hit(val text: String, val format: BarcodeFormat, val kind: OneDReader, val x: Int, val r: Int, val y: Int)
         val hits = ArrayList<Hit>()
         for (y in 0 until g.h step step) {
             val all by lazy(LazyThreadSafetyMode.NONE) { runs(g, y) }
@@ -119,7 +120,7 @@ object Cut {
                 val row = BitArray(g.w)
                 for (x in 0 until g.w) if (g.dark(x, y)) row.set(x)
                 for (n in 0 until 6) {
-                    val r = try { kind.decodeRow(y, row, null) } catch (_: ReaderException) { break } catch (_: RuntimeException) { break }
+                    val r = try { kind.decodeRow(y, row, hints) } catch (_: ReaderException) { break } catch (_: RuntimeException) { break }
                     val p = r.resultPoints.map { it.x.toInt() }
                     val a = all.indexOfFirst { it[0] + it[1] > p.min() }; var b = all.indexOfFirst { it[0] + it[1] >= p.max() }
                     if (a < 0 || b < a) break
@@ -131,7 +132,7 @@ object Cut {
                     if (all[b][2] == 0) b--
                     if (b < i) break
                     val x0 = all[i][0]; val x1 = all[b][0] + all[b][1]
-                    hits += Hit(r.text, kind, x0, x1, y)
+                    hits += Hit(r.text, r.barcodeFormat, kind, x0, x1, y)
                     // Den gefundenen Code ausblenden und rechts wie links davon weitersuchen.
                     for (x in x0 until x1) if (row[x]) row.flip(x)
                 }
@@ -151,14 +152,14 @@ object Cut {
                 fun like(y: Int): Boolean { var bad = 0; for (x in mid.x until mid.r) if (g.dark(x, y) != g.dark(x, mid.y)) bad++; return bad * 12 < mid.r - mid.x }
                 var t = mid.y; while (t > 0 && like(t - 1)) t--
                 var b = mid.y; while (b < g.h - 1 && like(b + 1)) b++
-                found += Bars(first.text, first.kind, Area(mid.x, t, mid.r - mid.x, b - t + 1), mid.y, group.size)
+                found += Bars(first.text, first.kind, Area(mid.x, t, mid.r - mid.x, b - t + 1), mid.y, group.size, first.format)
             }
         }
         // Teile eines Codes sehen manchmal wie ein anderer aus.
         return found.filter { a -> found.none { b -> b !== a && b.hits * b.area.w > a.hits * a.area.w && min(a.area.r, b.area.r) > max(a.area.x, b.area.x) && min(a.area.b, b.area.b) > max(a.area.y, b.area.y) } }
     }
 
-    private class Source(val g: Gray) : LuminanceSource(g.w, g.h) {
+    class Source(val g: Gray) : LuminanceSource(g.w, g.h) {
         override fun getRow(y: Int, row: ByteArray?): ByteArray = (row?.takeIf { it.size >= width } ?: ByteArray(width)).also { g.px.copyInto(it, 0, y * width, (y + 1) * width) }
         override fun getMatrix(): ByteArray = g.px
     }

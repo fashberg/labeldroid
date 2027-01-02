@@ -272,9 +272,19 @@ private fun InsertTools(vm: EditorViewModel, openTemplates: () -> Unit) {
             Insert(R.string.kind_qr, R.string.hint_qr, Icons.Default.QrCode2) { menu = true }
             DropdownMenu(menu, { menu = false }) {
                 for (t in Code2D.entries) DropdownMenuItem({ Text(name(t)) }, { menu = false; vm.add(Kind.QR, type = t) })
+                HorizontalDivider()
+                DropdownMenuItem({ Text(stringResource(R.string.scan_qr)) }, { menu = false; vm.openScan(Scan.Mode.SQUARE, true) }, leadingIcon = { Icon(Icons.Default.QrCodeScanner, null) })
             }
         }
-        Insert(R.string.kind_barcode, R.string.hint_barcode, Icons.Default.ViewWeek) { vm.add(Kind.BARCODE) }
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            Insert(R.string.kind_barcode, R.string.hint_barcode, Icons.Default.ViewWeek) { menu = true }
+            DropdownMenu(menu, { menu = false }) {
+                for (t in listOf(Code1D.EAN_13, Code1D.CODE_128)) DropdownMenuItem({ Text(t.title) }, { menu = false; vm.add(Kind.BARCODE, bars = t) })
+                HorizontalDivider()
+                DropdownMenuItem({ Text(stringResource(R.string.scan_barcode)) }, { menu = false; vm.openScan(Scan.Mode.STRIPES, true) }, leadingIcon = { Icon(Icons.Default.QrCodeScanner, null) })
+            }
+        }
         Insert(R.string.kind_table, R.string.hint_table, Icons.Default.TableChart) { vm.add(Kind.TABLE) }
         Box {
             var menu by remember { mutableStateOf(false) }
@@ -291,6 +301,11 @@ private fun InsertTools(vm: EditorViewModel, openTemplates: () -> Unit) {
             var menu by remember { mutableStateOf(false) }
             Insert(R.string.field_short, R.string.hint_field, Icons.Default.DataObject) { menu = true }
             FieldMenu(menu, vm.linkTargets(null).isNotEmpty(), { menu = false }) { vm.add(Kind.TEXT, text = vm.newField(it)) }
+        }
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            Insert(R.string.scan_short, R.string.hint_scan, Icons.Default.DocumentScanner) { menu = true }
+            ScanMenu(vm, true, menu) { menu = false }
         }
     }
     if (vm.doc.elements.isEmpty()) Button(openTemplates, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp).heightIn(min = 48.dp)) {
@@ -591,7 +606,7 @@ private fun ContentField(
         singleLine = e.kind == Kind.BARCODE, maxLines = if (e.kind == Kind.BARCODE) 1 else 3,
         visualTransformation = if (e.placeholder || Mark.entries.all { e.marks(it).isEmpty() }) VisualTransformation.None else MarkedText(e),
         colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = container, unfocusedContainerColor = container),
-        keyboardOptions = if (e.kind == Kind.BARCODE && e.ean || e.kind == Kind.QR && e.code == Code2D.ARUCO) KeyboardOptions(keyboardType = KeyboardType.Number)
+        keyboardOptions = if (e.kind == Kind.BARCODE && e.bars.digits || e.kind == Kind.QR && e.code == Code2D.ARUCO) KeyboardOptions(keyboardType = KeyboardType.Number)
             else KeyboardOptions.Default,
     )
     if ('{' in shown) FieldRow(vm, e, set, ::insert)
@@ -616,10 +631,23 @@ private fun FormatTools(vm: EditorViewModel, e: Element) {
             }
             Scroller { WhiteChip(vm, e) }
         }
-        Kind.BARCODE -> Scroller {
-            Hint(stringResource(R.string.hint_code128)) { FilterChip(!e.ean, { vm.edit { it.copy(ean = false) } }, { Text("Code 128") }) }
-            Hint(stringResource(R.string.hint_ean)) { FilterChip(e.ean, { vm.edit { it.copy(ean = true) } }, { Text("EAN-13") }) }
-            Hint(stringResource(R.string.hint_caption)) { FilterChip(e.caption, { vm.edit { it.copy(caption = !e.caption) } }, { Text(stringResource(R.string.caption)) }) }
+        Kind.BARCODE -> {
+            Scroller {
+                val what = stringResource(R.string.caption)
+                Hint(stringResource(R.string.hint_caption)) { Text(what, style = MaterialTheme.typography.bodyMedium) }
+                @Composable
+                fun place(label: Int, on: Boolean, set: (Element) -> Element) = stringResource(label).let { l ->
+                    FilterChip(on, { vm.edit(f = set) }, { Text(l) }, Modifier.semantics { contentDescription = "$what: $l" })
+                }
+                place(R.string.caption_below, e.caption && !e.above) { it.copy(caption = true, above = false) }
+                place(R.string.caption_above, e.caption && e.above) { it.copy(caption = true, above = true) }
+                place(R.string.caption_off, !e.caption) { it.copy(caption = false) }
+            }
+            Scroller {
+            Hint(stringResource(R.string.hint_code128)) { FilterChip(e.bars == Code1D.CODE_128, { vm.edit { it.copy(bars = Code1D.CODE_128) } }, { Text("Code 128") }) }
+            Hint(stringResource(R.string.hint_ean)) { FilterChip(e.ean, { vm.edit { it.copy(bars = Code1D.EAN_13) } }, { Text("EAN-13") }) }
+            for (t in Code1D.entries) if (t != Code1D.CODE_128 && t != Code1D.EAN_13) FilterChip(e.bars == t, { vm.edit { it.copy(bars = t) } }, { Text(t.title) })
+            }
         }
         Kind.IMAGE -> {
             Scroller {
@@ -648,7 +676,7 @@ private fun FormatTools(vm: EditorViewModel, e: Element) {
 @Composable
 private fun name(t: Code2D) = if (t == Code2D.QR) stringResource(R.string.kind_qr) else t.title
 
-private val STARTERS = setOf("Text", "https://", "12345678", "0")
+private val STARTERS = setOf("Text", "https://", "12345678", "4012345678901", "0")
 
 @Composable
 private fun FieldMenu(open: Boolean, links: Boolean, close: () -> Unit, pick: (Fields.Type) -> Unit) = DropdownMenu(open, close) {
